@@ -1,15 +1,12 @@
-//! What this checkout needs on this machine: the package link, the Git hooks, and the harness
-//! declarations that load the package.
+//! What this checkout needs on this machine: the package link and the harness declarations that
+//! load the package.
 
-use std::fs;
 use std::path::Path;
 
 use super::report::DoctorCheck;
 use crate::commands::project::setup::{self, DeclarationState, LinkState, PIN_TOOL, Pin};
-use crate::process::Program;
 
 const LINK: &str = "package-link";
-const HOOKS: &str = "git-hooks";
 const HARNESSES: &str = "harnesses";
 
 const RELOAD_REMINDER: &str = "Claude Code asks you to trust this folder the first time you \
@@ -60,61 +57,6 @@ pub fn package_link(root: &Path) -> DoctorCheck {
             link.version.as_deref().unwrap_or("an unknown version")
         )),
     }
-}
-
-pub fn git_hooks(root: &Path) -> DoctorCheck {
-    if !root.join("hk.pkl").is_file() {
-        return DoctorCheck::ok(HOOKS, "hk is not configured in this repository");
-    }
-    let configured = git(root, &["config", "--get-regexp", r"^hook\..*\.command$"])
-        .is_some_and(|commands| commands.lines().any(runs_hk_commit_msg));
-    if configured {
-        return DoctorCheck::ok(HOOKS, "hk runs the commit-msg hook")
-            .detail("hk's hook is configured as a `hook.<name>.command` in Git's configuration");
-    }
-    let hook = git(root, &["rev-parse", "--git-path", "hooks/commit-msg"])
-        .map(|path| root.join(path.trim()))
-        .unwrap_or_else(|| root.join(".git/hooks/commit-msg"));
-    if fs::read_to_string(&hook).is_ok_and(|script| runs_hk_commit_msg(&script)) {
-        return DoctorCheck::ok(HOOKS, "hk runs the commit-msg hook")
-            .detail(format!("{} runs hk", hook.display()));
-    }
-    let hooks_path = git(root, &["config", "--get", "core.hooksPath"])
-        .map(|path| path.trim().to_string())
-        .filter(|path| !path.is_empty());
-    let fix = match &hooks_path {
-        Some(_) => {
-            "Run `git config --unset core.hooksPath`, then `mise run setup`, which installs \
-                    hk's hooks"
-        }
-        None => "Run `mise run setup`, which installs hk's hooks with `hk install --mise`",
-    };
-    let mut detail = format!(
-        "No `hook.<name>.command` runs hk, and Git's commit-msg hook {} does not",
-        hook.display()
-    );
-    if let Some(path) = hooks_path {
-        detail.push_str(&format!("; core.hooksPath points Git at {path}"));
-    }
-    DoctorCheck::fail(
-        HOOKS,
-        "No Git hook runs hk, so commit messages go unchecked",
-        fix,
-    )
-    .detail(detail)
-}
-
-fn runs_hk_commit_msg(text: &str) -> bool {
-    text.contains("hk run commit-msg")
-}
-
-/// Git's output for `args`, or `None` when it fails or finds nothing.
-fn git(root: &Path, args: &[&str]) -> Option<String> {
-    let run = Program::new("git", root)
-        .args(args.iter().copied())
-        .run()
-        .ok()?;
-    run.success().then_some(run.stdout)
 }
 
 pub fn harnesses(root: &Path) -> DoctorCheck {

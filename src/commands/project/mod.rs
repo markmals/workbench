@@ -88,8 +88,9 @@ pub static COMMANDS: &[CommandSpec] = &[
             `package-link`: `.workbench` resolves and holds the version `mise.toml` pins, as \
             `workbench project validate` checks it, with Workbench's own repository exempt. \
             `git-hooks`: when `hk.pkl` exists, a Git hook runs `hk run commit-msg`, either a \
-            `hook.<name>.command` in Git's configuration or the `commit-msg` script in the hooks \
-            directory Git uses, which honors `core.hooksPath`. `beads`: when \
+            `hook.<name>.command` whose `hook.<name>.event` is `commit-msg` in Git's \
+            configuration, or an executable `commit-msg` script in the hooks directory Git uses, \
+            which honors `core.hooksPath`. `beads`: when \
             `.beads/config.yaml` exists, `bd where` finds this machine's initialized replica, \
             without the network. `gh-auth`: `gh auth status` answers within 5 seconds that `gh` is \
             logged in; not logged in or no answer is `warn`, and a missing `gh` is `fail` when \
@@ -149,9 +150,11 @@ pub static COMMANDS: &[CommandSpec] = &[
             the Beads hook steps and syncs), `.github/workflows/workbench.yml` (commit and \
             change-file checks on every pull request but Knope's release pull request), \
             `scripts/bootstrap`, executable (mode 0755): a POSIX `sh` script that installs mise when \
-            it is missing, configures the user's shell profile for terminals and agent shells only \
-            with consent (a yes at a terminal prompt, or `--configure-shell`; never otherwise, and \
-            never with `--no-shell-config`), trusts `mise.toml`, runs `mise install` and `mise run \
+            it is missing, puts mise's directory and its shims on the agent shell's `PATH` and \
+            activates mise for terminals in the user's zsh, bash, or fish startup files only with \
+            consent (a yes at a terminal prompt, or `--configure-shell`; never otherwise, never \
+            with `--no-shell-config`, and never when both flags are given, which exits 2), trusts \
+            `mise.toml`, runs `mise install` and `mise run \
             setup`, and exits with the status of `workbench project doctor`; an `AGENTS.md` stub \
             that says Workbench loads from `.workbench` and tells an agent opened before \
             `.workbench` exists to run `./scripts/bootstrap`, read `.workbench/rules/workbench.md` \

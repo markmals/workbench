@@ -2,6 +2,7 @@
 //! in, can work on the project. `project validate` judges the repository; this judges the machine.
 
 mod checkout;
+mod hooks;
 mod mise;
 mod report;
 mod services;
@@ -33,13 +34,13 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
         bootstrap: root.join("scripts/bootstrap").is_file(),
     };
     let mise = mise::locate(machine.home.as_deref());
-    let (shell, agent_shell) = shell::check(&machine);
+    let (shell, agent_shell) = shell::check(&machine, mise.as_deref());
     let checks: Vec<DoctorCheck> = vec![
         mise::installed(&machine, mise.as_deref()),
         agent_shell,
         mise::trusted(&machine, mise.as_deref()),
         checkout::package_link(root),
-        checkout::git_hooks(root),
+        hooks::git_hooks(root),
         services::beads(root),
         services::gh_auth(root),
         checkout::harnesses(root),

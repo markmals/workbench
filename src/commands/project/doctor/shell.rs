@@ -29,8 +29,34 @@ enum Kind {
     Other,
 }
 
-/// The shell `SHELL` names, and the `agent-shell-path` check.
-pub fn check(machine: &Machine) -> (Option<String>, DoctorCheck) {
+/// The directories an agent shell needs on `PATH`, as a startup file writes them: through
+/// `$HOME` when they lie inside it.
+struct Directories {
+    /// The directory holding `mise`, or `~/.local/bin`, where its installer puts it.
+    mise: String,
+    shims: String,
+}
+
+impl Directories {
+    fn new(home: Option<&Path>, mise: Option<&Path>, shims: Option<&Path>) -> Directories {
+        let written = |path: &Path| match home.and_then(|home| path.strip_prefix(home).ok()) {
+            Some(relative) => format!("$HOME/{}", relative.display()),
+            None => path.display().to_string(),
+        };
+        let mise = mise
+            .and_then(Path::parent)
+            .map(written)
+            .unwrap_or_else(|| "$HOME/.local/bin".to_string());
+        let shims = shims
+            .map(written)
+            .unwrap_or_else(|| "$HOME/.local/share/mise/shims".to_string());
+        Directories { mise, shims }
+    }
+}
+
+/// The shell `SHELL` names, and the `agent-shell-path` check. `mise` is where this machine has
+/// it, for the lines a fix gives.
+pub fn check(machine: &Machine, mise: Option<&Path>) -> (Option<String>, DoctorCheck) {
     let program = non_empty_env("SHELL");
     let name = program
         .as_deref()
@@ -42,9 +68,14 @@ pub fn check(machine: &Machine) -> (Option<String>, DoctorCheck) {
         _ => Kind::Other,
     };
     let shims = shims_directory(machine.home.as_deref());
+    let directories = Directories::new(machine.home.as_deref(), mise, shims.as_deref());
     let check = match (kind, program) {
-        (Kind::Other, _) | (_, None) => other_shell(machine, name.as_deref(), shims.as_deref()),
-        (kind, Some(program)) => configured_shell(machine, kind, &program, shims.as_deref()),
+        (Kind::Other, _) | (_, None) => {
+            other_shell(machine, name.as_deref(), shims.as_deref(), &directories)
+        }
+        (kind, Some(program)) => {
+            configured_shell(machine, kind, &program, shims.as_deref(), &directories)
+        }
     };
     (name, check)
 }
@@ -54,6 +85,7 @@ fn configured_shell(
     kind: Kind,
     program: &str,
     shims: Option<&Path>,
+    directories: &Directories,
 ) -> DoctorCheck {
     let name = shell_name(kind);
     let plain = Probe::run(machine, program, "-c", kind, shims);
@@ -73,18 +105,24 @@ fn configured_shell(
             let summary = format!(
                 "Only a login {name} finds mise; a coding agent's non-login `{name} -c` does not"
             );
-            return DoctorCheck::warn(ID, summary, Some(fix(machine, kind, true))).detail(evidence);
+            return DoctorCheck::warn(ID, summary, Some(fix(machine, kind, true, directories)))
+                .detail(evidence);
         }
     }
     DoctorCheck::fail(
         ID,
         format!("A coding agent's {name} cannot find mise and its shims"),
-        fix(machine, kind, false),
+        fix(machine, kind, false, directories),
     )
     .detail(evidence)
 }
 
-fn other_shell(machine: &Machine, name: Option<&str>, shims: Option<&Path>) -> DoctorCheck {
+fn other_shell(
+    machine: &Machine,
+    name: Option<&str>,
+    shims: Option<&Path>,
+    directories: &Directories,
+) -> DoctorCheck {
     let probe = Probe::run(machine, "sh", "-c", Kind::Other, shims);
     let evidence = probe.describe("sh", "-c");
     if probe.passes {
@@ -97,33 +135,31 @@ fn other_shell(machine: &Machine, name: Option<&str>, shims: Option<&Path>) -> D
     DoctorCheck::warn(
         ID,
         format!("{named}, and a non-interactive sh cannot find mise and its shims"),
-        Some(
-            "Make sure the shell your coding agent runs commands in has ~/.local/bin and \
-             ~/.local/share/mise/shims on PATH, or have it prefix commands with `mise exec --`"
-                .to_string(),
-        ),
+        Some(format!(
+            "Make sure the shell your coding agent runs commands in has {} and {} on PATH, or \
+             have it prefix commands with `mise exec --`",
+            directories.mise, directories.shims
+        )),
     )
     .detail(evidence)
 }
 
-fn fix(machine: &Machine, kind: Kind, login_works: bool) -> String {
+fn fix(machine: &Machine, kind: Kind, login_works: bool, directories: &Directories) -> String {
     if kind == Kind::Bash && login_works {
         return "Start your coding agent from a terminal so it inherits mise's PATH, or have it \
                 prefix commands with `mise exec --`; a non-login `bash -c` reads no startup file"
             .to_string();
     }
+    let Directories { mise, shims } = directories;
     let (file, lines) = match kind {
-        Kind::Zsh => (
-            "~/.zshenv",
-            "export PATH=\"$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH\"",
-        ),
+        Kind::Zsh => ("~/.zshenv", format!("export PATH=\"{mise}:{shims}:$PATH\"")),
         Kind::Bash => (
             "~/.bash_profile (or ~/.profile)",
-            "export PATH=\"$HOME/.local/bin:$PATH\"\n  eval \"$(mise activate bash --shims)\"",
+            format!("export PATH=\"{mise}:{shims}:$PATH\""),
         ),
         _ => (
             "~/.config/fish/config.fish",
-            "fish_add_path $HOME/.local/bin $HOME/.local/share/mise/shims",
+            format!("fish_add_path \"{mise}\" \"{shims}\""),
         ),
     };
     let add = format!("this to {file}, then restart your coding agent:\n  {lines}");

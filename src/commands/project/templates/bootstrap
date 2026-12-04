@@ -23,11 +23,12 @@ Options:
 USAGE
 }
 
-shell_config=ask
+configure_shell=no
+no_shell_config=no
 for argument in "$@"; do
 	case "$argument" in
-	--configure-shell) shell_config=yes ;;
-	--no-shell-config) shell_config=no ;;
+	--configure-shell) configure_shell=yes ;;
+	--no-shell-config) no_shell_config=yes ;;
 	-h | --help)
 		usage
 		exit 0
@@ -39,6 +40,10 @@ for argument in "$@"; do
 		;;
 	esac
 done
+if [ "$configure_shell" = yes ] && [ "$no_shell_config" = yes ]; then
+	echo "bootstrap: --configure-shell and --no-shell-config contradict each other; pass one" >&2
+	exit 2
+fi
 
 step() { printf '\n==> %s\n' "$*"; }
 
@@ -58,60 +63,89 @@ fi
 PATH="$HOME/.local/bin:$PATH"
 export PATH
 mise=$(command -v mise)
-if [ "$mise" = "$HOME/.local/bin/mise" ]; then
-	# Written into startup files, so they keep working if the home directory moves.
-	mise_ref='"$HOME/.local/bin/mise"'
-else
-	mise_ref="\"$mise\""
-fi
 
-# 2. The shell's startup files. Agents run commands in non-interactive shells that read no
-# interactive startup file, so mise and its shims go on PATH where those shells look too.
+# 2. The shell's startup files. Coding agents run commands in non-interactive shells that read
+# no interactive startup file, often with only the system PATH, so mise's own directory and its
+# shims go on PATH in the files those shells do read.
 marker='# added by workbench bootstrap'
-shims_path='case ":$PATH:" in *":$HOME/.local/share/mise/shims:"*) ;; *) export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH" ;; esac'
 shell_path=${SHELL:-}
 shell_name=${shell_path##*/}
+shims_dir=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims
 
-# lacks FILE TEXT...: true when FILE contains none of TEXT, so mise is not set up there yet.
-lacks() {
-	file=$1
-	shift
-	[ -f "$file" ] || return 0
-	for text in "$@"; do
-		if grep -qF -- "$text" "$file"; then return 1; fi
+# in_home PATH: PATH as written in a startup file, through $HOME when it lies inside it.
+in_home() {
+	case "$1" in
+	"$HOME"/*) printf '%s' "\$HOME/${1#"$HOME"/}" ;;
+	*) printf '%s' "$1" ;;
+	esac
+}
+mise_ref="\"$(in_home "$mise")\""
+mise_dir_ref=$(in_home "$(dirname "$mise")")
+shims_ref=$(in_home "$shims_dir")
+path_block="case \":\$PATH:\" in *\":$shims_ref:\"*) ;; *) PATH=\"$shims_ref:\$PATH\" ;; esac
+case \":\$PATH:\" in *\":$mise_dir_ref:\"*) ;; *) PATH=\"$mise_dir_ref:\$PATH\" ;; esac
+export PATH"
+
+# holds FILE BLOCK: whether FILE has every line of BLOCK, as an earlier run wrote it.
+holds() {
+	[ -f "$1" ] || return 1
+	printf '%s\n' "$2" | while IFS= read -r line; do
+		grep -qF -- "$line" "$1" || exit 1
 	done
-	return 0
+}
+
+# mentions FILE TEXT: whether FILE contains TEXT.
+mentions() { [ -f "$1" ] && grep -qF -- "$2" "$1"; }
+
+# agent_finds_mise FLAG: whether this shell, started with FLAG the way a coding agent starts it
+# (a clean environment, the system PATH), finds mise and has its shims on PATH.
+agent_finds_mise() {
+	[ -x "$shell_path" ] || return 1
+	case "$shell_name" in
+	fish) probe='set -l m (command -v mise); printf "%s\n" "$m" "$PATH"' ;;
+	*) probe='printf "%s\n" "$(command -v mise)" "$PATH"' ;;
+	esac
+	answer=$(env -i HOME="$HOME" USER="${USER:-}" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
+		"$shell_path" "$1" "$probe" </dev/null 2>/dev/null) || return 1
+	[ -n "$(printf '%s\n' "$answer" | head -n 1)" ] || return 1
+	case ":$(printf '%s\n' "$answer" | tail -n 1):" in
+	*":$shims_dir:"*) return 0 ;;
+	*) return 1 ;;
+	esac
 }
 
 # each_missing ACTION: runs `ACTION FILE BLOCK` for every block the shell's startup files lack.
 each_missing() {
 	case "$shell_name" in
 	zsh)
-		lacks "$HOME/.zshenv" 'mise/shims' 'activate zsh --shims' && "$1" "$HOME/.zshenv" "$shims_path"
-		lacks "$HOME/.zprofile" 'mise/shims' 'activate zsh --shims' &&
+		holds "$HOME/.zshenv" "$path_block" || agent_finds_mise -c || "$1" "$HOME/.zshenv" "$path_block"
+		mentions "$HOME/.zprofile" 'activate zsh' ||
 			"$1" "$HOME/.zprofile" "eval \"\$($mise_ref activate zsh --shims)\""
-		lacks "$HOME/.zshrc" 'activate zsh' && "$1" "$HOME/.zshrc" "eval \"\$($mise_ref activate zsh)\""
+		mentions "$HOME/.zshrc" 'activate zsh' || "$1" "$HOME/.zshrc" "eval \"\$($mise_ref activate zsh)\""
 		;;
 	bash)
 		profile="$HOME/.bash_profile"
 		[ -f "$profile" ] || profile="$HOME/.profile"
-		lacks "$profile" 'mise/shims' 'activate bash --shims' &&
-			"$1" "$profile" "export PATH=\"\$HOME/.local/bin:\$PATH\"
+		block="$path_block
 eval \"\$($mise_ref activate bash --shims)\""
-		lacks "$HOME/.bashrc" 'activate bash' &&
+		holds "$profile" "$block" || agent_finds_mise -lc || "$1" "$profile" "$block"
+		mentions "$HOME/.bashrc" 'activate bash' ||
 			"$1" "$HOME/.bashrc" "case \$- in
 *i*) eval \"\$($mise_ref activate bash)\" ;;
-*) $shims_path ;;
+*)
+$path_block
+	;;
 esac"
 		;;
 	fish)
-		lacks "$HOME/.config/fish/config.fish" 'activate fish' &&
-			"$1" "$HOME/.config/fish/config.fish" "fish_add_path \"\$HOME/.local/bin\"
+		block="fish_add_path \"$mise_dir_ref\" \"$shims_ref\"
 if status is-interactive
     $mise_ref activate fish | source
 else
     $mise_ref activate fish --shims | source
 end"
+		config="$HOME/.config/fish/config.fish"
+		holds "$config" "$block" || agent_finds_mise -c || "$1" "$config" "$block"
 		;;
 	esac
 	return 0
@@ -136,9 +170,9 @@ case "$shell_name" in
 zsh | bash | fish)
 	if [ "$missing" -eq 0 ]; then
 		echo "Your $shell_name startup files already set up mise."
-	elif [ "$shell_config" = no ]; then
+	elif [ "$no_shell_config" = yes ]; then
 		echo "Left your $shell_name startup files alone (--no-shell-config)."
-	elif [ "$shell_config" = yes ]; then
+	elif [ "$configure_shell" = yes ]; then
 		each_missing append
 	elif [ -t 0 ]; then
 		printf 'Configure your %s profile so terminals and coding agents can find mise? [Y/n] ' "$shell_name"
@@ -153,7 +187,7 @@ zsh | bash | fish)
 	fi
 	;;
 *)
-	echo "Workbench sets up zsh, bash, and fish. Put ~/.local/bin and ~/.local/share/mise/shims on your shell's PATH yourself."
+	echo "Workbench sets up zsh, bash, and fish. Put $(dirname "$mise") and $shims_dir on your shell's PATH yourself."
 	;;
 esac
 

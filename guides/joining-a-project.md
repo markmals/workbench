@@ -89,18 +89,18 @@ Ready: 7 ok, 1 warn, 0 fail
 
 ## What the script changes
 
-The script edits only your shell's startup files, and only with your yes or `--configure-shell`. Every block it adds starts with the comment `# added by workbench bootstrap`, so you can find and delete it. It skips a file that already sets up mise, and running it again never adds a second copy.
+The script edits only your shell's startup files, and only with your yes or `--configure-shell`. Every block it adds starts with the comment `# added by workbench bootstrap`, so you can find and delete it. It leaves a file alone when your shell already finds mise and its shims the way a coding agent starts it, or when the file already activates mise, and running it again never adds a second copy. With `--no-shell-config` it never edits them, and it refuses `--configure-shell` and `--no-shell-config` together.
 
-| Shell | File                                                                  | What it adds                                                                                                                 |
-| ----- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| zsh   | `~/.zshenv`                                                           | `~/.local/bin` and mise's shims on `PATH` for every zsh, including the non-interactive ones a coding agent runs commands in. |
-| zsh   | `~/.zprofile`                                                         | `mise activate zsh --shims`, for login shells and the apps that start one.                                                   |
-| zsh   | `~/.zshrc`                                                            | `mise activate zsh`, for terminals.                                                                                          |
-| bash  | `~/.bash_profile`, or `~/.profile` when there is no `~/.bash_profile` | `~/.local/bin` on `PATH` and `mise activate bash --shims`, for login shells.                                                 |
-| bash  | `~/.bashrc`                                                           | `mise activate bash` in terminals, and mise's shims on `PATH` in the non-interactive shells that read it.                    |
-| fish  | `~/.config/fish/config.fish`                                          | `~/.local/bin` on `PATH`, `mise activate fish` in terminals, and `mise activate fish --shims` otherwise.                     |
+| Shell | File                                                                  | What it adds                                                                                                                                                      |
+| ----- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| zsh   | `~/.zshenv`                                                           | The directory holding mise (usually `~/.local/bin`) and mise's shims on `PATH` for every zsh, including the non-interactive ones a coding agent runs commands in. |
+| zsh   | `~/.zprofile`                                                         | `mise activate zsh --shims`, for login shells and the apps that start one.                                                                                        |
+| zsh   | `~/.zshrc`                                                            | `mise activate zsh`, for terminals.                                                                                                                               |
+| bash  | `~/.bash_profile`, or `~/.profile` when there is no `~/.bash_profile` | mise's directory and its shims on `PATH`, and `mise activate bash --shims`, for login shells.                                                                     |
+| bash  | `~/.bashrc`                                                           | `mise activate bash` in terminals, and mise's directory and its shims on `PATH` in the non-interactive shells that read it.                                       |
+| fish  | `~/.config/fish/config.fish`                                          | mise's directory and its shims on `PATH`, `mise activate fish` in terminals, and `mise activate fish --shims` otherwise.                                          |
 
-`./scripts/bootstrap --no-shell-config` never asks and never edits these files. `./scripts/bootstrap --help` lists the options.
+`./scripts/bootstrap --help` lists the options.
 
 ## Troubleshooting
 

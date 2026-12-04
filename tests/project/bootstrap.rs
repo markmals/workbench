@@ -67,7 +67,9 @@ fn bootstrap_in(
         .stdin(Stdio::null())
         .env("HOME", fixture.path(".fixture-bin/home"))
         .env("SHELL", shell)
-        .env("PATH", path);
+        .env("PATH", path)
+        .env_remove("MISE_DATA_DIR")
+        .env_remove("XDG_DATA_HOME");
     for (key, value) in env {
         command.env(key, value);
     }
@@ -189,7 +191,8 @@ fn bootstrap_configures_zsh_for_agent_shells_logins_and_terminals_once() {
     }
     let zshenv = home_file(&fixture, ".zshenv").unwrap();
     assert_eq!(zshenv.matches(MARKER).count(), 1, "{zshenv}");
-    assert!(zshenv.contains("$HOME/.local/bin"), "{zshenv}");
+    let mise_directory = fixture.path(".fixture-bin").display().to_string();
+    assert!(zshenv.contains(&mise_directory), "{zshenv}");
     assert!(zshenv.contains("$HOME/.local/share/mise/shims"), "{zshenv}");
     let zprofile = home_file(&fixture, ".zprofile").unwrap();
     assert_eq!(zprofile.matches(MARKER).count(), 1, "{zprofile}");
@@ -252,4 +255,51 @@ fn bootstrap_prints_usage_and_rejects_unknown_options() {
     let run = bootstrap(&fixture, "/bin/zsh", &["--frobnicate"], &[]);
     assert_eq!(run.status, 2);
     assert!(run.stderr.contains("--frobnicate"), "{}", run.stderr);
+}
+
+#[test]
+fn bootstrap_puts_a_newly_installed_mise_on_the_agent_shell_path_through_home() {
+    let fixture = project();
+    let run = bootstrap(&fixture, "/bin/zsh", &["--configure-shell"], &[]);
+    assert_eq!(run.status, 0, "{}", run.stderr);
+    let zshenv = home_file(&fixture, ".zshenv").unwrap();
+    assert!(
+        zshenv.contains("PATH=\"$HOME/.local/bin:$PATH\""),
+        "{zshenv}"
+    );
+    let zprofile = home_file(&fixture, ".zprofile").unwrap();
+    assert!(
+        zprofile.contains("\"$HOME/.local/bin/mise\" activate zsh --shims"),
+        "{zprofile}"
+    );
+}
+
+#[test]
+fn bootstrap_writes_the_shims_directory_of_a_custom_mise_data_directory() {
+    let fixture = project_with_mise();
+    let data = fixture.path(".fixture-bin/mise-data").display().to_string();
+    let run = bootstrap(
+        &fixture,
+        "/bin/zsh",
+        &["--configure-shell"],
+        &[("MISE_DATA_DIR", &data)],
+    );
+    assert_eq!(run.status, 0, "{}", run.stderr);
+    let zshenv = home_file(&fixture, ".zshenv").unwrap();
+    assert!(zshenv.contains(&format!("{data}/shims")), "{zshenv}");
+    assert!(!zshenv.contains(".local/share/mise/shims"), "{zshenv}");
+}
+
+#[test]
+fn bootstrap_refuses_to_both_configure_and_leave_the_shell() {
+    let fixture = project_with_mise();
+    let run = bootstrap(
+        &fixture,
+        "/bin/zsh",
+        &["--no-shell-config", "--configure-shell"],
+        &[],
+    );
+    assert_eq!(run.status, 2);
+    assert!(home_file(&fixture, ".zshenv").is_none());
+    assert!(mise_calls(&fixture).is_empty());
 }

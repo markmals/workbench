@@ -160,7 +160,12 @@ fn doctor_fails_when_no_agent_shell_finds_mise_and_shows_the_lines_to_add() {
     assert_eq!(status(&report, "agent-shell-path"), "fail");
     let fix_text = fix(&report, "agent-shell-path");
     assert!(fix_text.contains(".zshenv"), "{fix_text}");
-    assert!(fix_text.contains(".local/share/mise/shims"), "{fix_text}");
+    assert!(
+        fix_text.contains("$HOME/.local/share/mise/shims"),
+        "{fix_text}"
+    );
+    let mise_directory = fixture.path(".fixture-bin").display().to_string();
+    assert!(fix_text.contains(&mise_directory), "{fix_text}");
     assert!(!fix_text.contains("scripts/bootstrap"), "{fix_text}");
 
     fixture.executable("scripts/bootstrap", "exit 0");
@@ -235,6 +240,14 @@ fn doctor_finds_hk_hooks_in_git_config_or_the_hooks_directory() {
 
     fixture.git_command(&[
         "config",
+        "hook.misfiled.command",
+        "mise x -- hk run commit-msg --from-hook",
+    ]);
+    fixture.git_command(&["config", "hook.misfiled.event", "pre-commit"]);
+    assert_eq!(status(&doctor(&fixture), "git-hooks"), "fail");
+
+    fixture.git_command(&[
+        "config",
         "hook.hk-commit-msg.command",
         "mise x -- hk run commit-msg --from-hook",
     ]);
@@ -246,6 +259,10 @@ fn doctor_finds_hk_hooks_in_git_config_or_the_hooks_directory() {
 fn doctor_follows_core_hooks_path_to_the_hook_git_runs() {
     let fixture = ready_machine();
     fixture.write("hk.pkl", "hooks {}\n");
+    let hook = "#!/bin/sh\nmise x -- hk run commit-msg \"$@\"\n";
+    fixture.write(".git/hooks/commit-msg", hook);
+    assert_eq!(status(&doctor(&fixture), "git-hooks"), "fail");
+
     fixture.executable(
         ".git/hooks/commit-msg",
         "mise x -- hk run commit-msg \"$@\"",
