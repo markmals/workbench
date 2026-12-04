@@ -149,7 +149,7 @@
 			</tr>
 			<tr>
 					<td><code>git-hooks</code></td>
-					<td>There is no <code>hk.pkl</code>, or a Git hook runs <code>hk run commit-msg</code>: a <code>hook.&lt;name&gt;.command</code> in Git&rsquo;s configuration, or the <code>commit-msg</code> script in the hooks directory Git uses, which follows <code>core.hooksPath</code>.</td>
+					<td>There is no <code>hk.pkl</code>, or a Git hook runs <code>hk run commit-msg</code>: a <code>hook.&lt;name&gt;.command</code> registered for the <code>commit-msg</code> event in Git&rsquo;s configuration, or an executable <code>commit-msg</code> script in the hooks directory Git uses, which follows <code>core.hooksPath</code>.</td>
 					<td><code>fail</code>: run <code>mise run setup</code>. When <code>core.hooksPath</code> sends Git elsewhere, the fix says to unset it first.</td>
 			</tr>
 			<tr>

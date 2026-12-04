@@ -97,7 +97,7 @@
 </span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl">Ready: 7 ok, 1 warn, 0 fail</span></span></code></pre></div><p><code>mise run status</code> then tells you where the project&rsquo;s work stands and what happens next.</p>
 <h2 id="what-the-script-changes">What the script changes <a class="heading-anchor" href="#what-the-script-changes" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
-<p>The script edits only your shell&rsquo;s startup files, and only with your yes or <code>--configure-shell</code>. Every block it adds starts with the comment <code># added by workbench bootstrap</code>, so you can find and delete it. It skips a file that already sets up mise, and running it again never adds a second copy.</p>
+<p>The script edits only your shell&rsquo;s startup files, and only with your yes or <code>--configure-shell</code>. Every block it adds starts with the comment <code># added by workbench bootstrap</code>, so you can find and delete it. It leaves a file alone when your shell already finds mise and its shims the way a coding agent starts it, or when the file already activates mise, and running it again never adds a second copy. With <code>--no-shell-config</code> it never edits them, and it refuses <code>--configure-shell</code> and <code>--no-shell-config</code> together.</p>
 <table>
 	<thead>
 			<tr>
@@ -110,7 +110,7 @@
 			<tr>
 					<td>zsh</td>
 					<td><code>~/.zshenv</code></td>
-					<td><code>~/.local/bin</code> and mise&rsquo;s shims on <code>PATH</code> for every zsh, including the non-interactive ones a coding agent runs commands in.</td>
+					<td>The directory holding mise (usually <code>~/.local/bin</code>) and mise&rsquo;s shims on <code>PATH</code> for every zsh, including the non-interactive ones a coding agent runs commands in.</td>
 			</tr>
 			<tr>
 					<td>zsh</td>
@@ -125,21 +125,21 @@
 			<tr>
 					<td>bash</td>
 					<td><code>~/.bash_profile</code>, or <code>~/.profile</code> when there is no <code>~/.bash_profile</code></td>
-					<td><code>~/.local/bin</code> on <code>PATH</code> and <code>mise activate bash --shims</code>, for login shells.</td>
+					<td>mise&rsquo;s directory and its shims on <code>PATH</code>, and <code>mise activate bash --shims</code>, for login shells.</td>
 			</tr>
 			<tr>
 					<td>bash</td>
 					<td><code>~/.bashrc</code></td>
-					<td><code>mise activate bash</code> in terminals, and mise&rsquo;s shims on <code>PATH</code> in the non-interactive shells that read it.</td>
+					<td><code>mise activate bash</code> in terminals, and mise&rsquo;s directory and its shims on <code>PATH</code> in the non-interactive shells that read it.</td>
 			</tr>
 			<tr>
 					<td>fish</td>
 					<td><code>~/.config/fish/config.fish</code></td>
-					<td><code>~/.local/bin</code> on <code>PATH</code>, <code>mise activate fish</code> in terminals, and <code>mise activate fish --shims</code> otherwise.</td>
+					<td>mise&rsquo;s directory and its shims on <code>PATH</code>, <code>mise activate fish</code> in terminals, and <code>mise activate fish --shims</code> otherwise.</td>
 			</tr>
 	</tbody>
 </table>
-<p><code>./scripts/bootstrap --no-shell-config</code> never asks and never edits these files. <code>./scripts/bootstrap --help</code> lists the options.</p>
+<p><code>./scripts/bootstrap --help</code> lists the options.</p>
 <h2 id="troubleshooting">Troubleshooting <a class="heading-anchor" href="#troubleshooting" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <ul>
 <li>If the agent says <code>mise: command not found</code> or <code>workbench: command not found</code>, the doctor&rsquo;s <code>agent-shell-path</code> check names the cause and the lines to add. Run <code>./scripts/bootstrap --configure-shell</code>, then quit and reopen the agent&rsquo;s app so it starts with the new settings. Until then, the agent can prefix commands with <code>mise exec --</code>.</li>
