@@ -51,7 +51,7 @@ Work inline by default. Delegate, with the harness's own delegation, only slices
 
 ## Rules
 
-- **Stay inside the proposal.** Behavior it does not describe does not get built; if it should exist, revise the proposal with the human. Look and feel is not behavior a proposal must describe: choose what the proposal leaves open to fit the project's existing interface and its platform's conventions, and let the human refine it on the running UI. A defect outside its scope becomes a Beads item; a defect that stops the proposal from working is your work.
+- **Stay inside the proposal.** Behavior it does not describe does not get built; if it should exist, revise the proposal with the human. Look and feel is not behavior a proposal must describe: choose what the proposal leaves open with the `polishing-a-ui` skill, to fit the project's existing interface and its platform's conventions, and let the human refine it on the running UI. A defect outside its scope becomes a Beads item; a defect that stops the proposal from working is your work.
 - **Raise ambiguity.** When the proposal, a current specification, the vision, a policy, or a decision is ambiguous or conflicts with the work in a way that changes behavior, stop and raise it rather than choosing silently.
 - **Never write production code before its failing test**, when the behavior warrants a test at all.
 - **Never write a specification or guide from finished code.**
