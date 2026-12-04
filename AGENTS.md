@@ -4,6 +4,17 @@ This repository is Workbench itself: the `workbench` CLI and the plugin content 
 
 Workbench loads from `.workbench`, a gitignored link that `mise run setup` (here) or `mise install` (in a consumer) restores. Here it links to `plugin/`, the working tree's own package content, so sessions in this repository load the process as it stands on the branch.
 
+## First-run setup
+
+Before any other work, check that `.workbench/rules/workbench.md` exists. When it is missing or dangling, or `workbench` is not on `PATH`, this machine is not set up for the repository yet:
+
+1. Run `./scripts/bootstrap`. It installs mise if it is missing, trusts `mise.toml`, runs `mise install` and `mise run setup`, which here builds the CLI and links `.workbench` to `plugin/`, and finishes with `workbench project doctor`. Run without a terminal, it never edits the human's shell startup files.
+2. Read what `workbench project doctor` reported. If `agent-shell-path` failed, ask the human before running `./scripts/bootstrap --configure-shell`, or show them the lines its fix gives. If `gh-auth` warned, walk them through `gh auth login`. `mise run doctor` checks again.
+3. Stay in this session: read `.workbench/rules/workbench.md` now and follow it, reading each skill it names from `.workbench/skills/<name>/SKILL.md`. Orient with `mise run status`.
+4. Tell the human that `/reload-plugins` in Claude Code or Oh My Pi (`/restart` in Oh My Pi if that is not enough) loads Workbench's skills and contract without losing this conversation, and that in other harnesses a new session does.
+
+`scripts/bootstrap` links to `src/commands/project/templates/bootstrap`, the script `workbench project init` writes into every project, so this repository runs the same one.
+
 ## Layout
 
 | Path                                                                          | What it is                                                                                                                                                                                                                                                           |
@@ -26,6 +37,7 @@ mise run fmt          # format in place; accepts file paths
 mise run test         # cargo test
 mise run validate     # workbench records validate and workbench project validate
 mise run status       # workbench workflow status, as text
+mise run doctor       # workbench project doctor: whether this machine and its agent shells are ready
 mise run docs:build   # build the site with Hugo and index it with Pagefind
 mise run docs:dev     # serve the site with reload
 mise run cli:reference   # regenerate plugin/reference/cli.md from the registry
