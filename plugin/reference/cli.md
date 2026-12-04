@@ -1865,11 +1865,149 @@ Result schema:
 }
 ```
 
+#### `workbench project doctor`
+
+Check whether this machine and its agent shells are ready to work on the project.
+
+Checks this machine rather than the repository, and reports every check with a stable `id`, a `status` of `ok`, `warn`, or `fail`, a one-line `summary`, the observed `detail`, and a `fix`, in this order. `mise-installed`: `mise` is on `PATH` or at `~/.local/bin/mise`. `agent-shell-path`: runs the shell named by `SHELL` the way a coding agent's non-interactive tool calls do (`zsh -c`, `bash -c`, or `fish -c`) in a clean environment holding only `HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, and `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, and passes when that shell finds `mise` and either has mise's shims directory (`$MISE_DATA_DIR/shims`, else `$XDG_DATA_HOME/mise/shims`, else `~/.local/share/mise/shims`) on its `PATH` or finds `workbench`; when it does not, a login shell (`zsh -lc` or `bash -lc`) passing is `warn` and neither passing is `fail`, with the profile lines to add; a `SHELL` that is unset or names another shell probes `sh -c` and is `warn` rather than `fail`. `mise-trusted`: `mise trust --show` reports the project root trusted (`warn`, unchecked, without `mise`; `ok` without `mise.toml`). `package-link`: `.workbench` resolves and holds the version `mise.toml` pins, as `workbench project validate` checks it, with Workbench's own repository exempt. `git-hooks`: when `hk.pkl` exists, a Git hook runs `hk run commit-msg`, either a `hook.<name>.command` whose `hook.<name>.event` is `commit-msg` in Git's configuration, or an executable `commit-msg` script in the hooks directory Git uses, which honors `core.hooksPath`. `beads`: when `.beads/config.yaml` exists, `bd where` finds this machine's initialized replica, without the network. `gh-auth`: `gh auth status` answers within 5 seconds that `gh` is logged in; not logged in or no answer is `warn`, and a missing `gh` is `fail` when `mise.toml` pins it and `warn` otherwise. `harnesses`: `.claude/settings.json` and `.omp/config.yml` declare the package (`warn` otherwise), with the reminder that Claude Code asks to trust the folder and that `/reload-plugins` loads Workbench into a session that started before `.workbench` existed. Fixes name `./scripts/bootstrap` when the project has it. The result also has `ready` (no check failed), the `shell` named by `SHELL`, the `counts` of each status, and `nextSteps`, every distinct fix of a `fail` or `warn` check in check order. Any `fail` fails with CHECK_FAILED, and the result still goes to stdout; `warn` alone exits 0. Never changes anything. Its results depend on the machine, so it belongs in no CI gate.
+
+- **Effect:** reads only
+- **Requires:** `git`
+- **Dry run:** no
+- **Idempotent:** yes
+- **Errors:** `CHECK_FAILED`, `INVALID_ARGUMENT`, `PRECONDITION_FAILED`, `DEPENDENCY_MISSING`, `INTERNAL`
+
+Examples:
+
+```sh
+# Check whether this machine is ready to work on the project
+workbench project doctor
+```
+
+Result schema:
+
+```json
+{
+  "$defs": {
+    "Counts": {
+      "description": "How many checks ended in each status.",
+      "properties": {
+        "fail": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ok": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "warn": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ok",
+        "warn",
+        "fail"
+      ],
+      "type": "object"
+    },
+    "DoctorCheck": {
+      "description": "One check of the machine.",
+      "properties": {
+        "detail": {
+          "description": "What the check observed: paths, a subshell's answers, versions.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fix": {
+          "description": "The command or lines that resolve a `warn` or `fail`; null when there is nothing to do.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Stable identifier: `mise-installed`, `agent-shell-path`, `mise-trusted`, `package-link`,\n`git-hooks`, `beads`, `gh-auth`, or `harnesses`.",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "summary": {
+          "description": "One line saying what the check found.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "ok",
+        "warn",
+        "fail"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Whether this machine and its agent shells can work on the project.",
+  "properties": {
+    "checks": {
+      "description": "Every check, in the order it ran.",
+      "items": {
+        "$ref": "#/$defs/DoctorCheck"
+      },
+      "type": "array"
+    },
+    "counts": {
+      "$ref": "#/$defs/Counts"
+    },
+    "nextSteps": {
+      "description": "Every distinct fix of a `fail` or `warn` check, in check order.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ready": {
+      "description": "True when no check failed; warnings do not count.",
+      "type": "boolean"
+    },
+    "shell": {
+      "description": "The shell `SHELL` names, such as `zsh`; null when `SHELL` is unset or empty.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "ready",
+    "counts",
+    "checks",
+    "nextSteps"
+  ],
+  "title": "DoctorReport",
+  "type": "object"
+}
+```
+
 #### `workbench project init`
 
 Add Workbench to this Git repository without overwriting anything.
 
-Adds what Workbench owns to the Git repository, creating each missing item and never overwriting or deleting a file. Runs only where `mise.toml` pins `github:markmals/workbench` (otherwise PRECONDITION_FAILED; `mise use github:markmals/workbench@<version>` writes the pin). To existing structured files it adds only missing keys and entries: `mise.toml` gets the `postinstall` hook that links `.workbench`, pins for hk, gh, and Beads, and the `status`, `validate`, `beads:sync`, `beads:claim`, and `beads:close` tasks; `.gitignore` gets `.workbench`; `.claude/settings.json` gets the `workbench` marketplace and the `workbench@workbench` plugin; `.omp/config.yml` gets the `./.workbench` extension. It links `.claude/skills` and `.claude/rules` to `../.agents/skills` and `../.agents/rules` when those directories exist. It creates, when absent: `hk.pkl` (the Scoped Commits check on `commit-msg` and the Beads hook steps and syncs), `.github/workflows/workbench.yml` (commit and change-file checks on every pull request but Knope's release pull request), an `AGENTS.md` stub with the `.workbench` line, `VISION.md` from the template (`.agents/templates/VISION.md` when the project overrides it) with today's date in place of `<YYYY-MM-DD>`, so record validation accepts it, the `proposals/`, `policies/`, `decisions/`, and `guides/` READMEs, `.agents/commit-scopes`, and `docs/hugo.toml`. `--site github-pages` or `--site cloudflare` also adds the `hugo` and `github:CloudCannon/pagefind` pins, the `docs:build` and `docs:dev` tasks, `docs/.gitignore` for the build output in `docs/public`, and that host's publishing and preview workflows, `.github/workflows/docs.yml` and `preview.yml`, which pass the base URL through `HUGO_BASEURL`; Cloudflare also gets `docs/wrangler.jsonc`, the Worker that serves the site. The receipt lists what it created, what it added to with the entries added, what it left unchanged, what needs a person's attention (such as an `AGENTS.md` without the `.workbench` line), every Workbench file the project still vendors (templates marked `identical`, removable, or `different`, an override), and the project-owned pieces Workbench relies on but does not create: the `setup`, `check`, and `fmt` tasks and a release flow that consumes change files with Knope. `--dry-run` returns the same receipt with status `dry-run` and writes nothing. Exits 0 unless a file could not be written, which fails with PRECONDITION_FAILED while the receipt still reports what was written. Afterwards, `mise install` links `.workbench`, and `workbench project validate` and `workbench context show` read the setup back.
+Adds what Workbench owns to the Git repository, creating each missing item and never overwriting or deleting a file. Runs only where `mise.toml` pins `github:markmals/workbench` (otherwise PRECONDITION_FAILED; `mise use github:markmals/workbench@<version>` writes the pin). To existing structured files it adds only missing keys and entries: `mise.toml` gets the `postinstall` hook that links `.workbench`, pins for hk, gh, and Beads, and the `status`, `validate`, `doctor`, `beads:sync`, `beads:claim`, and `beads:close` tasks; `.gitignore` gets `.workbench`; `.claude/settings.json` gets the `workbench` marketplace and the `workbench@workbench` plugin; `.omp/config.yml` gets the `./.workbench` extension. It links `.claude/skills` and `.claude/rules` to `../.agents/skills` and `../.agents/rules` when those directories exist. It creates, when absent: `hk.pkl` (the Scoped Commits check on `commit-msg` and the Beads hook steps and syncs), `.github/workflows/workbench.yml` (commit and change-file checks on every pull request but Knope's release pull request), `scripts/bootstrap`, executable (mode 0755): a POSIX `sh` script that installs mise when it is missing, puts mise's directory and its shims on the agent shell's `PATH` and activates mise for terminals in the user's zsh, bash, or fish startup files only with consent (a yes at a terminal prompt, or `--configure-shell`; never otherwise, never with `--no-shell-config`, and never when both flags are given, which exits 2), trusts `mise.toml`, runs `mise install` and `mise run setup`, and exits with the status of `workbench project doctor`; an `AGENTS.md` stub that says Workbench loads from `.workbench` and tells an agent opened before `.workbench` exists to run `./scripts/bootstrap`, read `.workbench/rules/workbench.md` in the same session, and offer `/reload-plugins`; `VISION.md` from the template (`.agents/templates/VISION.md` when the project overrides it) with today's date in place of `<YYYY-MM-DD>`, so record validation accepts it, the `proposals/`, `policies/`, `decisions/`, and `guides/` READMEs, `.agents/commit-scopes`, and `docs/hugo.toml`. `--site github-pages` or `--site cloudflare` also adds the `hugo` and `github:CloudCannon/pagefind` pins, the `docs:build` and `docs:dev` tasks, `docs/.gitignore` for the build output in `docs/public`, and that host's publishing and preview workflows, `.github/workflows/docs.yml` and `preview.yml`, which pass the base URL through `HUGO_BASEURL`; Cloudflare also gets `docs/wrangler.jsonc`, the Worker that serves the site. The receipt lists what it created, what it added to with the entries added, what it left unchanged, what needs a person's attention (such as an existing `AGENTS.md` that does not say Workbench loads from `.workbench` or does not point to `scripts/bootstrap`), every Workbench file the project still vendors (templates marked `identical`, removable, or `different`, an override), and the project-owned pieces Workbench relies on but does not create: the `setup`, `check`, and `fmt` tasks and a release flow that consumes change files with Knope. `--dry-run` returns the same receipt with status `dry-run` and writes nothing. Exits 0 unless a file could not be written, which fails with PRECONDITION_FAILED while the receipt still reports what was written. Afterwards, `mise install` links `.workbench`, and `workbench project validate` and `workbench context show` read the setup back.
 
 - **Effect:** modifies project files: Workbench's mise, Git, and harness declarations, hooks, CI workflow, and record scaffolding
 - **Requires:** `git`
@@ -2146,7 +2284,7 @@ Commit subjects and their Scoped Commits scopes.
 
 Check commit subjects against Scoped Commits: one message file, or every commit in a range.
 
-Checks that each commit subject is a Scoped Commit, `<scope>: <imperative description>`, naming an accepted scope. Give exactly one form. `--message-file <path>` checks the message a commit-msg hook is about to commit: its subject is the first line that is neither blank nor a `#` comment, and a message with no such line passes. `<base> <head>` checks the subject of every commit reachable from head and not from base, and reports every bad subject, not only the first. Accepted scopes are the built-in process scopes (agents, ci, decision, deps, docs, guides, policy, proposal, release, rules, skills, templates, treewide, vision); the scopes listed one per line in the optional `.agents/commit-scopes` (blank lines and `#` comments ignored); and `<NNNN>-<slug>` for every `proposals/<NNNN>-<slug>.md`. Merge, revert, `fixup!`, and `squash!` subjects are exempt; Conventional Commits `type(scope):` subjects are rejected by name. The result lists each subject with its verdict, the violations, and every accepted scope. Any violation fails with CHECK_FAILED after the result is written. A missing message file or an unknown revision is NOT_FOUND; both forms, neither, or a base without a head is INVALID_ARGUMENT.
+Checks that each commit subject is a Scoped Commit, `<scope>: <imperative description>`, naming an accepted scope. Give exactly one form. `--message-file <path>` checks the message a commit-msg hook is about to commit: its subject is the first line that is neither blank nor a `#` comment, and a message with no such line passes. `<base> <head>` checks the subject of every commit reachable from head and not from base, and reports every bad subject, not only the first. Accepted scopes are the built-in process scopes (agents, ci, decision, deps, docs, guides, policy, release, rules, skills, templates, treewide, vision); the scopes listed one per line in the optional `.agents/commit-scopes` (blank lines and `#` comments ignored); and `<NNNN>-<slug>` for every `proposals/<NNNN>-<slug>.md`. `proposal` is not built in: work on a proposal takes the scope of the feature area it changes. Merge, revert, `fixup!`, and `squash!` subjects are exempt; Conventional Commits `type(scope):` subjects are rejected by name. The result lists each subject with its verdict, the violations, and every accepted scope. Any violation fails with CHECK_FAILED after the result is written. A missing message file or an unknown revision is NOT_FOUND; both forms, neither, or a base without a head is INVALID_ARGUMENT.
 
 - **Effect:** reads only
 - **Requires:** `git`

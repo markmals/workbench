@@ -24,7 +24,7 @@ Ask one question: **does this change decide something?** Look and feel — how a
 
 - If intent is established by a current specification, the approved change currently being implemented on this branch, or an unambiguous correction (a typo, a dead link, a bug whose fix is obvious), implement it directly and say which case applies. Completed proposals are historical evidence; they cannot authorize restoring obsolete behavior. Raise any conflict with current specifications before acting.
 - If the human is shaping look and feel — layout, sizes, spacing, type, color, motion, which control presents a choice, how it is operated, and wording whose exact words are not themselves a requirement — make the changes directly with the `polishing-a-ui` skill. Say so in one line before you start.
-- If the change decides something, ask the human whether they want a proposal for it. Only after an explicit yes: create a branch, push it, open a draft pull request, and write the proposal with the `writing-a-proposal` skill. A request to "start a feature" or "write a proposal" is not that yes, and neither is the output of `workbench workflow status`.
+- If the change decides something, ask the human whether they want a proposal for it. Only after an explicit yes: create a branch, push it, open a draft pull request, and write the proposal with the `writing-a-proposal` skill. Name the branch and the pull request for the feature area the change addresses, never `proposal`, and once the proposal is pushed, link it on the branch at the top of the pull request description. A request to "start a feature" or "write a proposal" is not that yes, and neither is the output of `workbench workflow status`.
 - If a small fix turns out to need a design decision, or polish turns out to change what the feature does, stop and ask the proposal question then.
 
 Proposal status belongs to the human. They move a proposal from `draft` to `awaiting-implementation`, and from `active-review` to `accepted`, `returned-for-revisions`, or `rejected`. You move it to `active-review` when you hand finished work to them, and to `implemented` in the accepted pull request before merge (the `completing-a-feature` skill).
@@ -70,7 +70,7 @@ mise run check   # the single blocking gate; CI runs it on every push
 mise run fmt     # format in place; accepts file paths
 ```
 
-`mise run check` is the gate. Nothing is done until it passes in this turn. No git hook runs it; CI does, on every push, and a pull request is marked ready or merged only after CI passes on its latest revision. The `status`, `validate`, `beads:sync`, `beads:claim`, and `beads:close` tasks wrap `workbench` commands for humans and git hooks. `mise tasks` lists everything the project defines.
+`mise run check` is the gate. Nothing is done until it passes in this turn. No git hook runs it; CI does, on every push, and a pull request is marked ready or merged only after CI passes on its latest revision. The `status`, `validate`, `doctor`, `beads:sync`, `beads:claim`, and `beads:close` tasks wrap `workbench` commands for humans and git hooks. When a tool, the `.workbench` link, a hook, Beads, or `gh` is missing on this machine, `workbench project doctor` (`mise run doctor`) says which and how to fix it. `mise tasks` lists everything the project defines.
 
 ## Work tracking
 

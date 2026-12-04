@@ -10,7 +10,7 @@ use toml_edit::DocumentMut;
 use super::Notice;
 use super::claude_settings;
 use super::mise;
-use super::scaffold::Site;
+use super::scaffold::{self, Site};
 use crate::commands::project::omp_config;
 use crate::commands::project::setup::{
     self, CLAUDE_SETTINGS, MARKETPLACE, OMP_CONFIG, PACKAGE_PATH, PLUGIN,
@@ -18,8 +18,12 @@ use crate::commands::project::setup::{
 
 /// One write `project init` makes.
 pub enum Operation {
-    /// Create a file that does not exist.
-    Create { path: String, contents: String },
+    /// Create a file that does not exist, executable (mode 0755) when `executable`.
+    Create {
+        path: String,
+        contents: String,
+        executable: bool,
+    },
     /// Replace an existing file's contents with the same contents plus `entries`.
     AddTo {
         path: String,
@@ -49,8 +53,16 @@ pub struct Plan {
 
 impl Plan {
     fn create(&mut self, path: &str, contents: String) {
+        self.create_file(path, contents, false);
+    }
+
+    fn create_file(&mut self, path: &str, contents: String, executable: bool) {
         let path = path.to_string();
-        self.operations.push(Operation::Create { path, contents });
+        self.operations.push(Operation::Create {
+            path,
+            contents,
+            executable,
+        });
     }
 
     fn add_to(&mut self, path: &str, contents: String, entries: Vec<String>) {
@@ -212,12 +224,12 @@ fn plan_files(plan: &mut Plan, root: &Path, files: Vec<(&'static str, Option<Str
         if fs::symlink_metadata(root.join(path)).is_ok() {
             plan.unchanged.push(path.to_string());
             if path == "AGENTS.md" {
-                check_agents_line(plan, root);
+                check_agents_file(plan, root);
             }
             continue;
         }
         match contents {
-            Some(contents) => plan.create(path, contents),
+            Some(contents) => plan.create_file(path, contents, scaffold::is_executable(path)),
             None => plan.attention(
                 path,
                 "the package at `.workbench` has no template for it, so it was not created",
@@ -226,14 +238,35 @@ fn plan_files(plan: &mut Plan, root: &Path, files: Vec<(&'static str, Option<Str
     }
 }
 
-fn check_agents_line(plan: &mut Plan, root: &Path) {
-    let says_where = fs::read_to_string(root.join("AGENTS.md"))
-        .is_ok_and(|agents| agents.contains(".workbench"));
-    if !says_where {
+/// An existing `AGENTS.md` must say where Workbench loads from and how an agent sets up a
+/// machine that does not have it yet.
+fn check_agents_file(plan: &mut Plan, root: &Path) {
+    let agents = fs::read_to_string(root.join("AGENTS.md")).unwrap_or_default();
+    let mut lacks = Vec::new();
+    let mut add = Vec::new();
+    if !agents.contains(".workbench") {
+        lacks.push("where Workbench loads from");
+        add.push(
+            "that Workbench loads from `.workbench`, a gitignored link `mise install` restores",
+        );
+    }
+    if !agents.contains("scripts/bootstrap") {
+        lacks.push("how an agent sets up a machine without `.workbench`");
+        add.push(
+            "the first-run steps from the `AGENTS.md` `project init` writes in a new project: when \
+             `.workbench/rules/workbench.md` is missing, run `./scripts/bootstrap`, ask before \
+             `--configure-shell`, read the contract in the same session, and offer \
+             `/reload-plugins`",
+        );
+    }
+    if !lacks.is_empty() {
         plan.attention(
             "AGENTS.md",
-            "it does not say where Workbench loads from; add that Workbench loads from \
-             `.workbench`, a gitignored link `mise install` restores",
+            format!(
+                "it does not say {}; add {}",
+                lacks.join(" or "),
+                add.join(", and ")
+            ),
         );
     }
 }

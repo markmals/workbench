@@ -39,6 +39,13 @@ pub struct Project {
     pub today: String,
 }
 
+/// The scaffold files created executable, mode 0755.
+const EXECUTABLE: &[&str] = &["scripts/bootstrap"];
+
+pub fn is_executable(path: &str) -> bool {
+    EXECUTABLE.contains(&path)
+}
+
 /// Every file `project init` creates when absent, in the order the receipt lists them.
 pub fn files(project: &Project, site: Option<Site>) -> Vec<(&'static str, Option<String>)> {
     let mut files = vec![
@@ -49,6 +56,10 @@ pub fn files(project: &Project, site: Option<Site>) -> Vec<(&'static str, Option
         (
             ".github/workflows/workbench.yml",
             Some(include_str!("../templates/workbench.yml").to_string()),
+        ),
+        (
+            "scripts/bootstrap",
+            Some(include_str!("../templates/bootstrap").to_string()),
         ),
         (
             "AGENTS.md",

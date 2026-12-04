@@ -52,6 +52,7 @@ fn init_sets_up_an_empty_repository_that_validate_and_context_read_back() {
             ".omp/config.yml",
             "hk.pkl",
             ".github/workflows/workbench.yml",
+            "scripts/bootstrap",
             "AGENTS.md",
             "VISION.md",
             "proposals/README.md",
@@ -73,6 +74,7 @@ fn init_sets_up_an_empty_repository_that_validate_and_context_read_back() {
                 "tools.\"github:gastownhall/beads\"",
                 "tasks.status",
                 "tasks.validate",
+                "tasks.doctor",
                 "tasks.\"beads:sync\"",
                 "tasks.\"beads:claim\"",
                 "tasks.\"beads:close\"",
@@ -300,4 +302,41 @@ fn init_reports_a_file_it_could_not_write() {
             .unwrap()
             .contains(".github/workflows/workbench.yml")
     );
+}
+
+#[test]
+fn init_creates_an_executable_bootstrap_script_and_never_replaces_one() {
+    let fixture = pinned_repository();
+    init(&fixture, &[]);
+    let mode = fs::metadata(fixture.path("scripts/bootstrap"))
+        .unwrap()
+        .permissions()
+        .mode();
+    assert_eq!(mode & 0o777, 0o755);
+    assert!(fixture.read("scripts/bootstrap").starts_with("#!/bin/sh\n"));
+
+    fixture.write("scripts/bootstrap", "#!/bin/sh\necho ours\n");
+    let receipt = init(&fixture, &[]);
+    assert!(paths(&receipt["unchanged"]).contains(&"scripts/bootstrap".to_string()));
+    assert_eq!(fixture.read("scripts/bootstrap"), "#!/bin/sh\necho ours\n");
+}
+
+#[test]
+fn init_points_out_an_agents_file_without_the_bootstrap_step() {
+    let fixture = pinned_repository();
+    fixture.write(
+        "AGENTS.md",
+        "# Ours\n\nWorkbench loads from `.workbench`; run `mise install`.\n",
+    );
+    let receipt = init(&fixture, &[]);
+    let attention = receipt["attention"].to_string();
+    assert_eq!(paths(&receipt["attention"]), ["AGENTS.md"], "{attention}");
+    assert!(attention.contains("scripts/bootstrap"), "{attention}");
+
+    fixture.write(
+        "AGENTS.md",
+        "# Ours\n\nWorkbench loads from `.workbench`. Before `.workbench` exists, run `./scripts/bootstrap`.\n",
+    );
+    let receipt = init(&fixture, &[]);
+    assert_eq!(receipt["attention"], json!([]));
 }
