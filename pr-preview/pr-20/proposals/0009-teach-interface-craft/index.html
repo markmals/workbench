@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Teach the Craft of a Finished Interface · Workbench</title>
+<meta name="description" content="A platform-agnostic, harness-agnostic agentic development process kit.">
+<link rel="icon" href="/workbench/pr-preview/pr-20/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/workbench/pr-preview/pr-20/css/site.min.6858dcfd9ef536c6838cfcac556c73c4c9472c5186119967c658c25bd331e2b8.css" integrity="sha256-aFjc/Z71NsaDjPysVWxzxMlHLFGGEZlnxljCW9Mx4rg=">
+<script src="/workbench/pr-preview/pr-20/js/search.min.91c03ab0618e873fdf0408644ae4cec995e27513bfe7aefce72be2867e757830.js" integrity="sha256-kcA6sGGOhz/fBAhkSuTOyZXidRO/56785yvihn51eDA=" defer></script>
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="site-header__brand" href="/workbench/pr-preview/pr-20/"><img src="/workbench/pr-preview/pr-20/workbench-icon.png" alt="" width="32" height="32"><span>Workbench</span>
+  </a>
+  <nav class="site-header__nav" aria-label="Main">
+    <a href="/workbench/pr-preview/pr-20/vision/">Vision</a>
+    <a href="/workbench/pr-preview/pr-20/process/">Process</a>
+    <a href="/workbench/pr-preview/pr-20/guides/">Guides</a>
+    <a href="/workbench/pr-preview/pr-20/proposals/" class="is-active">Change history</a>
+    <a href="/workbench/pr-preview/pr-20/policies/">Policies</a>
+    <a href="/workbench/pr-preview/pr-20/decisions/">Decisions</a>
+  </nav>
+  <button class="site-header__search" type="button" data-search-open aria-haspopup="dialog">
+    <span>Search</span><kbd>/</kbd>
+  </button>
+</header>
+
+    <main id="main">
+<div class="layout">
+<nav class="sidebar" aria-label="Proposals">
+  <a class="sidebar__section" href="/workbench/pr-preview/pr-20/proposals/">Proposals</a>
+  <ul>
+    <li><a href="/workbench/pr-preview/pr-20/proposals/0009-teach-interface-craft/" aria-current="page">Teach the Craft of a Finished Interface</a></li>
+    <li><a href="/workbench/pr-preview/pr-20/proposals/0008-collaborator-onboarding/">Collaborator Onboarding and Cold-Start Bootstrap</a></li>
+    <li><a href="/workbench/pr-preview/pr-20/proposals/0007-depend-on-workbench/">Depend on Workbench Instead of Copying It</a></li>
+    <li><a href="/workbench/pr-preview/pr-20/proposals/0006-drop-harness-hooks-and-sync-beads/">Drop Harness Hooks and Sync Beads Across Machines</a></li>
+    <li><a href="/workbench/pr-preview/pr-20/proposals/0005-current-specifications/">Keep Current Specifications Alongside Change Proposals</a></li>
+    <li><a href="/workbench/pr-preview/pr-20/proposals/0004-make-room-for-ui-polish/">Make Room for UI Polish</a></li>
+    <li><a href="/workbench/pr-preview/pr-20/proposals/0003-fit-the-harness-to-current-models/">Fit the Harness to Current Models</a></li>
+    <li><a href="/workbench/pr-preview/pr-20/proposals/0001-workbench-2/">Workbench 2.0</a></li>
+  </ul>
+</nav>
+
+  <article class="content" data-pagefind-body><h1 id="teach-the-craft-of-a-finished-interface">Teach the Craft of a Finished Interface</h1>
+<aside class="record-header" aria-label="Record metadata" data-pagefind-ignore>
+  <p class="record-header__note">This proposal records a change. The <a href="/workbench/pr-preview/pr-20/guides/current-specifications/">current specifications</a> state what applies now.</p>
+  <div class="record-header__summary"><code class="record-header__id">proposal.0009</code><span class="status status--implemented">Implemented</span>
+  </div>
+  <dl class="record-header__details">
+    <div><dt>Authors</dt><dd><span>markmals</span><span>claude-opus-5-5</span></dd></div>
+    <div><dt>Pull request</dt><dd><a href="https://github.com/markmals/workbench/pull/18">#18</a></dd></div>
+  </dl>
+</aside>
+
+<h2 id="summary">Summary <a class="heading-anchor" href="#summary" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p><code>polishing-a-ui</code> teaches the polish loop but not what good look and feel is. Extend it to guide the agent&rsquo;s first choices: design every state, follow platform conventions, keep visual values restrained, check before showing. Add an Apple construction reference. Web follows after a separate research session.</p>
+<h2 id="motivation">Motivation <a class="heading-anchor" href="#motivation" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p><a href="/workbench/pr-preview/pr-20/proposals/0004-make-room-for-ui-polish/">Proposal 0004</a> settled who decides look and feel: the human, on the running UI. It also left the agent a job. During implementation, &ldquo;the agent chooses the look and feel a proposal leaves open to fit the project&rsquo;s existing interface and its platform&rsquo;s conventions&rdquo; (<a href="/workbench/pr-preview/pr-20/process/#feature-development"><code>PROCESS.md</code></a>). Nothing tells the agent how to make those choices well, so it makes them from generic defaults.</p>
+<p>The polish loop is only as fast as its first draft is good. When every draft starts from generic defaults, the human spends polish rounds asking for things a careful engineer would have done unprompted. Some of those things are never asked for, because nobody looks at that state during review: a window that looks the same active and inactive, a control with no disabled appearance, an error that says what failed but not what to do, a hairline at whatever width the API defaulted to, a shadow that shows through its own translucent surface, a custom control that VoiceOver cannot read.</p>
+<p>This is not a feature anyone would propose. &ldquo;Make the app polished&rdquo; describes no capability, and a proposal must not record look and feel. The work belongs inside the work that already happens: implementation, where the agent makes first choices, and polish, where it makes the changes the human directs and suggests others. Both already run through <code>polishing-a-ui</code> or name it. The skill holds the loop and its boundaries, and nothing about the craft.</p>
+<h2 id="domain-grounding">Domain grounding <a class="heading-anchor" href="#domain-grounding" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<h3 id="established-context">Established context <a class="heading-anchor" href="#established-context" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p>Mark named Rex 1.0.0 (Superlogical&rsquo;s terminal multiplexer for macOS and iOS, build 2275, generally available 3 December 2026) as the most polished app they use. It was studied in a disposable macOS 27 virtual machine through its accessibility and view trees, about 120 screenshots, and 30 Core Animation layer dumps of its running windows; through static analysis of its shipped bundle (style data, asset catalogs, strings, type metadata); and through its public website, documentation, changelog and press coverage. The evidence stays on Mark&rsquo;s Mac and is not published.</p>
+<p>What generalizes, as observed in the running app:</p>
+<ul>
+<li>Every state is designed. Chrome has values for light and dark, active and inactive window, focused and unfocused regions, two densities and two material styles. An inactive window drops its live backdrop blur and dims its tab strip to 50 percent; an unfocused pane dims everything it draws to 70 percent.</li>
+<li>Platform conventions come first. Switches, steppers, segmented controls, menus and alerts are stock, at the size that fits their context. Custom styling is limited to one capsule button style with fixed heights per control size, toolbar icon buttons, text fields and keycaps. Glass is applied to containers, never to buttons.</li>
+<li>Visual values are few and relative. Nested corners are concentric (an outer radius of 17 with a selection of 15 at a 2-point inset). Hairlines are 0.5 to 1 point at 5 to 15 percent of the text color, offset by half their width so they land on pixels. Shadows are small and paired (a tight contact shadow and a soft ambient one) and are masked so they never show through their own translucent surface. Hover, divider and secondary-text colors are opacities of the foreground color, so every theme inherits them.</li>
+<li>Choices apply live, and previews reflect the user&rsquo;s other current choices.</li>
+<li>Where the system is awkward, the app guides the user through it. Granting Full Disk Access opens the right System Settings pane, docks a helper beside it with a looping demonstration of the drag, and updates as permission is granted.</li>
+<li>Copy names the real actor in privacy prompts, states the consequence in confirmations and gives the next step in errors.</li>
+<li>One registry of about 246 actions feeds the command palette, menus with live shortcuts, Shortcuts and AppleScript, a command-line tool and scripting. Settings are searchable by synonyms and reachable directly.</li>
+<li>Robustness reads as polish. Quitting asks nothing because relaunch restores every window, tab and pane.</li>
+<li>Custom controls report their state to accessibility, visual previews have spoken descriptions, Reduce Motion turns animation off, and every theme keeps secondary text near 5:1 contrast.</li>
+<li>Polish is uneven where attention was not paid: a stock diagnostics window with clipped text, noisy search ranking, website copy still saying &ldquo;beta&rdquo; after launch. Craft is a habit applied surface by surface, not a property of a brand.</li>
+</ul>
+<p>Apple&rsquo;s guidance agrees where it speaks: <a href="https://developer.apple.com/design/human-interface-guidelines/materials">Materials</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/motion">Motion</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/writing">Writing</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/privacy">Privacy</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Accessibility</a>, <a href="https://developer.apple.com/documentation/appkit/nsglasseffectview"><code>NSGlassEffectView</code></a>, and concentricity in <a href="https://developer.apple.com/videos/play/wwdc2025/356/">Get to know the new design system</a> (WWDC25).</p>
+<p>There is no equivalent reference for the web. Mark cannot name a web app with Rex&rsquo;s level of polish; ChatGPT is the closest candidate they have used.</p>
+<h3 id="relevant-constraints-and-principles">Relevant constraints and principles <a class="heading-anchor" href="#relevant-constraints-and-principles" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li><a href="/workbench/pr-preview/pr-20/proposals/0004-make-room-for-ui-polish/">Proposal 0004</a> is binding. Proposals specify what a feature does; look and feel is decided by the human on the running UI and never recorded in a proposal; outside an approved proposal, the agent suggests look-and-feel changes and makes only the ones the human directs; recurring conventions may become policies after discussion. It kept &ldquo;design systems, and design tokens&rdquo; out of Workbench as project and stack choices.</li>
+<li>The vision says Workbench &ldquo;must not assume a language, a framework, a platform, or a particular coding harness&rdquo;, and that it is &ldquo;not a project scaffold&rdquo;. Platform knowledge that loads only on that platform assumes nothing, but it is new for Workbench.</li>
+<li>The vision&rsquo;s &ldquo;enforce mechanically or not at all&rdquo; cannot apply to taste. As in proposal 0004, the line lives in a skill, and the check is the human looking at the running UI.</li>
+<li>Some of what makes Rex feel finished is what the feature does, not look and feel: a guided permission flow, searchable settings, an action registry, lossless relaunch. Under proposal 0004 the agent may not build these under the name of polish.</li>
+</ul>
+<h3 id="quality-bar">Quality bar <a class="heading-anchor" href="#quality-bar" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p>Given the same proposal-sized interface task, an agent with the revised skill produces a first build in which the human finds fewer things to ask for than one built with the current skill: states designed beyond the happy path, stock controls where they fit, consistent and restrained visual values, accessible custom controls, and copy that gives the next step. It suggests, and does not build, capabilities the task does not describe. The comparison is judged by Mark on screenshots and running builds, not by reading the skill.</p>
+<h3 id="remaining-uncertainty">Remaining uncertainty <a class="heading-anchor" href="#remaining-uncertainty" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li>Rex&rsquo;s iOS app was not inspected at runtime, so iOS guidance rests on Apple&rsquo;s documentation and the macOS evidence.</li>
+<li>Animation timing could not be recorded in the virtual machine.</li>
+<li>Whether one study generalizes to apps unlike a terminal multiplexer. The habits are stated without terminal-specific detail, and the preview uses a different kind of app.</li>
+</ul>
+<h2 id="existing-baseline">Existing baseline <a class="heading-anchor" href="#existing-baseline" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Workbench at <code>47c6e3d</code>:</p>
+<ul>
+<li><a href="https://github.com/markmals/workbench/blob/main/plugin/skills/polishing-a-ui/SKILL.md"><code>polishing-a-ui</code></a> (63 lines) holds the line between look and feel and what a feature does, the polish loop, keeping other representations true, landing, and red flags. It says nothing about what makes a choice good. Preserve all of it.</li>
+<li><a href="/workbench/pr-preview/pr-20/process/#feature-development"><code>PROCESS.md</code></a>, the <a href="https://github.com/markmals/workbench/blob/main/plugin/rules/workbench.md">process contract</a> (&ldquo;Stay inside the proposal&rdquo;), <a href="https://github.com/markmals/workbench/blob/main/plugin/skills/implementing-a-proposal/SKILL.md"><code>implementing-a-proposal</code></a> and <a href="/workbench/pr-preview/pr-20/guides/running-a-feature/">Running a Feature</a> step 4 each say the agent chooses open look and feel to fit the project and platform. Only <code>implementing-a-proposal</code> names <code>polishing-a-ui</code>, and only for the human&rsquo;s refinement.</li>
+<li>Proposal 0004&rsquo;s Future directions anticipated &ldquo;a shared starting policy for common look-and-feel conventions, such as following the platform&rsquo;s interface guidelines&rdquo;.</li>
+<li>Outside Workbench, Mark&rsquo;s global <code>impeccable</code> skill is a broad web design skill. It shows that design vocabulary helps agents, but it is web-only, not part of Workbench, and not grounded in a measured native app. A template-owned skill was drafted for Mark&rsquo;s Apple templates as <a href="https://github.com/markmals/agentic-projects/pull/5">agentic-projects proposal 0011</a> and withdrawn in favor of this change, because two skills about the same interface work would overlap.</li>
+</ul>
+<h2 id="proposed-solution">Proposed solution <a class="heading-anchor" href="#proposed-solution" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Make <code>polishing-a-ui</code> the one skill for interface look and feel, from the agent&rsquo;s first choices to the human&rsquo;s last adjustment. It keeps everything it holds now. It gains a short, platform-neutral account of the craft, a check the agent runs before showing anything, a rule for capabilities the craft suggests, and platform references loaded on demand. The first reference is Apple. Web gets its reference after a separate research session finds a reference worth studying.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">Proposal: &#34;The user chooses a folder for the library and is told when access is missing&#34;
+</span></span><span class="line"><span class="cl">  current skill → one settings row and one error string, happy path only
+</span></span><span class="line"><span class="cl">  revised skill → the same behavior, plus inactive, empty, disabled and denied states designed;
+</span></span><span class="line"><span class="cl">                  stock controls at the right size; copy that gives the next step;
+</span></span><span class="line"><span class="cl">                  a one-line suggestion that a guided permission flow could be its own proposal</span></span></code></pre></div><p>The skill and its platform references ship in the Workbench package, so every project gets them through its pin. Mark chose this over keeping platform references in project templates (see <em>Alternatives considered</em>).</p>
+<h2 id="detailed-design">Detailed design <a class="heading-anchor" href="#detailed-design" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<h3 id="polishing-a-ui"><code>polishing-a-ui</code> <a class="heading-anchor" href="#polishing-a-ui" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p><a href="https://github.com/markmals/workbench/blob/main/plugin/skills/polishing-a-ui/SKILL.md"><code>plugin/skills/polishing-a-ui/SKILL.md</code></a> keeps its name, its line between look and feel and what a feature does, its loop, its rules for keeping other representations true, its landing table and its stop rule. It changes as follows, and stays under about 140 lines.</p>
+<ul>
+<li>Description: triggers also when choosing look and feel a proposal leaves open during implementation, and before showing an interface to the human. The description contains no <code>: </code>, as <code>tests/package.rs</code> requires.</li>
+<li>Opening: the skill covers the agent&rsquo;s first choices as well as the loop. The agent&rsquo;s choices are provisional until the human has seen them on the running UI.</li>
+<li>New section, &ldquo;Choosing look and feel&rdquo;. Platform-neutral habits, each with its reason: follow the platform&rsquo;s conventions and stock controls before customizing; design every state of each surface you touch (appearance, window and focus activity, hover, pressed, disabled, empty, loading, error, denied, first run); keep visual values few and relative (concentric radii, hairlines aligned to pixels, small paired shadows that do not show through their surface, state colors as opacities of the foreground); keep motion short, purposeful, and off under the reduced-motion setting; build accessibility into custom work; make wording name the actor, state consequences and give the next step, conveying what the proposal says the message must convey.</li>
+<li>New section, &ldquo;Before you show it&rdquo;. A short checklist the agent walks on the running UI before each handoff: every state above, both appearances, the platform&rsquo;s accessibility settings, contrast, and the screen reader on custom controls.</li>
+<li>New section, &ldquo;When craft points to a capability&rdquo;. Guided system flows, searchable settings, a shared action model, restored sessions and status surfaced across the system are what a feature does. Inside a proposal, the agent mentions the idea in one line and builds nothing the proposal does not describe. Between proposals, it suggests the idea, and the human decides whether it gets the proposal question or a Beads item.</li>
+<li>New section, &ldquo;Platform references&rdquo;. Which reference to read for which platform; on a platform without one, the habits above still apply.</li>
+<li>Red flags gains rows: showing only the happy-path state; building a custom control where a stock one fits; building a capability the proposal does not describe because polish suggested it; presenting a measured value from a reference as a decision rather than a default.</li>
+</ul>
+<h3 id="new-pluginskillspolishing-a-uireferencesapplemd">New: <code>plugin/skills/polishing-a-ui/references/apple.md</code> <a class="heading-anchor" href="#new-pluginskillspolishing-a-uireferencesapplemd" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p>Construction on Apple platforms, read when the project builds with AppKit, UIKit or SwiftUI:</p>
+<ul>
+<li>Surfaces as separate layer planes: shadow, fill, material, strokes, clipped content, rim. Masking a shadow out of its own surface. Concentric radii derived from the container, and from the window&rsquo;s corner radii where the system reports them. Hairlines offset by half their width and composited with <code>plusDarker</code> or <code>plusLighter</code>. Opacity ladders for state colors. One dimming factor for unfocused regions. Inactive-window behavior. Glass on containers only.</li>
+<li>Controls: which stock controls to use at which control size, and when one custom button style with fixed heights per size is justified.</li>
+<li>Integration surfaces the human will judge: menus and shortcuts, Settings layout and search, system permission prompts, Dock and menu bar status, notifications, the installer and the About window.</li>
+<li>Accessibility settings in custom drawing: Reduce Motion, Reduce Transparency, Increase Contrast.</li>
+<li>Checking a build: the view debugger and a debug build&rsquo;s layer tree for radii, strokes, shadows and opacities; Accessibility Inspector; appearance and accessibility overrides.</li>
+<li>Rex as a named case study: its values with the reason for each, from the running app and its shipped bundle, offered as defaults to show the human.</li>
+</ul>
+<h3 id="naming-the-skill-where-look-and-feel-is-chosen">Naming the skill where look and feel is chosen <a class="heading-anchor" href="#naming-the-skill-where-look-and-feel-is-chosen" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p>Each of these already says the agent chooses open look and feel to fit the project and platform. Each adds that it does so with <code>polishing-a-ui</code>:</p>
+<ul>
+<li><a href="/workbench/pr-preview/pr-20/process/#feature-development"><code>PROCESS.md</code></a>, the paragraph on polish.</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/plugin/rules/workbench.md"><code>plugin/rules/workbench.md</code></a>, &ldquo;Stay inside the proposal&rdquo;, and the same sentence in <a href="https://github.com/markmals/workbench/blob/main/plugin/output-styles/workbench.md"><code>plugin/output-styles/workbench.md</code></a>, whose body must match.</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/plugin/skills/implementing-a-proposal/SKILL.md"><code>implementing-a-proposal</code></a>, the paragraph on production code, which now names the skill for the agent&rsquo;s choices as well as the human&rsquo;s refinement.</li>
+<li><a href="/workbench/pr-preview/pr-20/guides/running-a-feature/">Running a Feature</a>, step 4 of implementation, for the human reader.</li>
+</ul>
+<h3 id="supporting-changes">Supporting changes <a class="heading-anchor" href="#supporting-changes" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li>A change file in <code>.changeset/</code> describes the change for adopters.</li>
+<li><code>mise run check</code> passes.</li>
+</ul>
+<h2 id="compatibility">Compatibility <a class="heading-anchor" href="#compatibility" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>No artifact, frontmatter field, validator rule, status, phase or command changes. Existing proposals and projects are unaffected until they update their Workbench pin, after which agents read the longer skill. No rule in the current skill is removed or weakened.</p>
+<h2 id="implications-on-adoption">Implications on adoption <a class="heading-anchor" href="#implications-on-adoption" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Projects get the change by updating their Workbench pin. Nothing to migrate. A project without a user interface never triggers the skill. Reverting is pinning the previous release.</p>
+<h2 id="scope">Scope <a class="heading-anchor" href="#scope" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li>Revise <code>polishing-a-ui</code> and add <code>references/apple.md</code> as described.</li>
+<li>Name the skill in <code>PROCESS.md</code>, the process contract and its output style, <code>implementing-a-proposal</code>, and Running a Feature.</li>
+<li>Add a change file.</li>
+<li>Produce the preview below.</li>
+</ul>
+<h3 id="out-of-scope">Out of scope <a class="heading-anchor" href="#out-of-scope" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li>A web reference. There is no agreed reference web app to study yet. A separate research session follows this proposal: Mark chooses one or more candidates (ChatGPT, and others proposed at that time), they are studied as Rex was, through their running interfaces, computed styles, states, flows and copy, and the result is proposed as <code>references/web.md</code>. Until then, web projects get the platform-neutral habits only.</li>
+<li>Design tokens, design systems or starting policies. They remain project choices, as proposal 0004 decided.</li>
+<li>Building any capability the craft points to. Each one is a feature for a project&rsquo;s own proposal.</li>
+<li>Publishing the raw Rex evidence (layer dumps, screenshots, extracted files). The reference carries the findings.</li>
+<li>Changes to the line between look and feel and what a feature does.</li>
+</ul>
+<h2 id="preview">Preview <a class="heading-anchor" href="#preview" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li>Artifact: before-and-after screenshots and a command to run each build locally. Two throwaway apps are made from the <code>apple-utility</code> template in Mark&rsquo;s agentic-projects, one with <code>.workbench</code> linked to Workbench <code>main</code> and one linked to this branch&rsquo;s <code>plugin/</code>. A fresh agent in each implements the same short, proposal-sized interface task from the same brief, with no other guidance. Screenshots show both builds in light and dark, active and inactive, and in their empty, error and denied states. Each build runs with <code>mise run dev</code> from its checkout, whose path the pull request gives.</li>
+<li>Reason: the change alters what an agent builds, and the human judges look and feel by seeing it. The same task under both skills isolates the skill&rsquo;s effect.</li>
+<li>Cleanup: delete both throwaway apps after acceptance, with explicit confirmation.</li>
+</ul>
+<h2 id="policies-and-decisions-checked">Policies and decisions checked <a class="heading-anchor" href="#policies-and-decisions-checked" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li><code>policies/</code> and <code>decisions/</code> contain only their READMEs.</li>
+<li><a href="/workbench/pr-preview/pr-20/proposals/0004-make-room-for-ui-polish/">Proposal 0004</a>: this change keeps its line, its loop, its landing rules and its exclusion of design tokens. It adds knowledge to the skill 0004 created and does not move look and feel into proposals.</li>
+<li><a href="/workbench/pr-preview/pr-20/vision/"><code>VISION.md</code></a>: addressed under <em>Relevant constraints and principles</em>. Keeping platform references in Workbench tests &ldquo;must not assume a platform&rdquo;; each reference loads only on its platform.</li>
+</ul>
+<h2 id="future-directions">Future directions <a class="heading-anchor" href="#future-directions" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li>The web research session and <code>references/web.md</code>, described under <em>Out of scope</em>.</li>
+<li>References for other platforms (Android, terminal interfaces) when a project needs them and a reference worth studying exists.</li>
+<li>A starting policy for look-and-feel conventions, as proposal 0004 anticipated, if polish sessions keep applying the same rules across projects.</li>
+</ul>
+<h2 id="alternatives-considered">Alternatives considered <a class="heading-anchor" href="#alternatives-considered" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li>A separate craft skill beside <code>polishing-a-ui</code>. Two skills about the same interface work would trigger together, overlap and drift. Mark chose to combine them.</li>
+<li>A template-owned skill in Mark&rsquo;s Apple templates (<a href="https://github.com/markmals/agentic-projects/pull/5">agentic-projects proposal 0011</a>). It reaches only projects made from those templates, and it duplicates <code>polishing-a-ui</code>&rsquo;s territory. Withdrawn.</li>
+<li>Rely on the global <code>impeccable</code> skill. It is web-only, not part of Workbench, and not grounded in a measured native app.</li>
+<li>Core in Workbench, platform references owned by project templates, loaded when a project has one. It keeps platform detail out of Workbench, but the craft lives in two places and versions twice. Mark chose to keep everything in Workbench.</li>
+<li>Encode the values as design tokens. Tokens fix one product&rsquo;s look; they do not teach an agent to design states, wording or accessibility, and proposal 0004 left tokens to projects.</li>
+<li>Wait for the web reference and ship both together. The Apple evidence is ready, and the platform-neutral habits help web projects now.</li>
+</ul>
+<h2 id="open-questions">Open questions <a class="heading-anchor" href="#open-questions" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li>None. Mark chose to keep platform references in Workbench and to name Rex and its values in the Apple reference.</li>
+</ul>
+<h2 id="acknowledgments">Acknowledgments <a class="heading-anchor" href="#acknowledgments" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Rex by Superlogical is the reference throughout. Its makers did not take part in this work.</p>
+
+<p class="source-link" data-pagefind-ignore><a href="https://github.com/markmals/workbench/blob/main/proposals/0009-teach-interface-craft.md">View source</a></p>
+
+  </article>
+<aside class="toc" aria-label="On this page">
+  <p class="toc__title">On this page</p>
+  <nav id="TableOfContents">
+  <ul>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#motivation">Motivation</a></li>
+    <li><a href="#domain-grounding">Domain grounding</a>
+      <ul>
+        <li><a href="#established-context">Established context</a></li>
+        <li><a href="#relevant-constraints-and-principles">Relevant constraints and principles</a></li>
+        <li><a href="#quality-bar">Quality bar</a></li>
+        <li><a href="#remaining-uncertainty">Remaining uncertainty</a></li>
+      </ul>
+    </li>
+    <li><a href="#existing-baseline">Existing baseline</a></li>
+    <li><a href="#proposed-solution">Proposed solution</a></li>
+    <li><a href="#detailed-design">Detailed design</a>
+      <ul>
+        <li><a href="#polishing-a-ui"><code>polishing-a-ui</code></a></li>
+        <li><a href="#new-pluginskillspolishing-a-uireferencesapplemd">New: <code>plugin/skills/polishing-a-ui/references/apple.md</code></a></li>
+        <li><a href="#naming-the-skill-where-look-and-feel-is-chosen">Naming the skill where look and feel is chosen</a></li>
+        <li><a href="#supporting-changes">Supporting changes</a></li>
+      </ul>
+    </li>
+    <li><a href="#compatibility">Compatibility</a></li>
+    <li><a href="#implications-on-adoption">Implications on adoption</a></li>
+    <li><a href="#scope">Scope</a>
+      <ul>
+        <li><a href="#out-of-scope">Out of scope</a></li>
+      </ul>
+    </li>
+    <li><a href="#preview">Preview</a></li>
+    <li><a href="#policies-and-decisions-checked">Policies and decisions checked</a></li>
+    <li><a href="#future-directions">Future directions</a></li>
+    <li><a href="#alternatives-considered">Alternatives considered</a></li>
+    <li><a href="#open-questions">Open questions</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ul>
+</nav>
+</aside>
+
+</div>
+
+    </main><footer class="site-footer">
+  <span>Workbench</span>
+  <a href="https://github.com/markmals/workbench">Repository</a>
+</footer>
+<dialog class="search" aria-label="Search" data-search-base="/workbench/pr-preview/pr-20/" data-search-bundle="/workbench/pr-preview/pr-20/pagefind/">
+  <div class="search__ui" id="search-ui"></div>
+  <p class="search__unavailable" hidden>Search runs over a built site. Build it with <code>mise run docs:build</code> and serve <code>docs/public</code>.</p>
+</dialog>
+
+  </body>
+</html>
