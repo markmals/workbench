@@ -3,7 +3,7 @@ id: proposal.0008
 title: Collaborator Onboarding and Cold-Start Bootstrap
 authors: [markmals, antigravity]
 status: draft
-pull-request: ""
+pull-request: https://github.com/markmals/workbench/pull/17
 issues: []
 supersedes: []
 ---
@@ -291,7 +291,7 @@ No breaking compatibility impact. This is a **minor** release (`3.x.0`):
 ## Preview
 
 - **Repository shape:** CLI, harness plugin, and documentation site.
-- **Artifact:** A built release archive (or manually dispatched `3.x.0-rc.<n>` prerelease, with owner confirmation if published) exercised in a disposable fresh-clone fixture, plus this pull request's documentation site preview (`https://markmals.github.io/workbench/pr-preview/pr-<N>/`).
+- **Artifact:** A built release archive (or manually dispatched `3.x.0-rc.<n>` prerelease, with owner confirmation if published) exercised in a disposable fresh-clone fixture, plus this pull request's documentation site preview (`https://markmals.github.io/workbench/pr-preview/pr-17/`).
 - **Reason:** Onboarding and agent-shell `PATH` bugs only show up when executed on a clean `HOME` and minimal `PATH` inside a real clone and real harness sessions; prose or unit tests alone cannot prove the end-to-end collaborator experience.
 - **Exercise:**
   1. In a disposable `HOME` with `mise` absent from `PATH`, clone a fixture Workbench project and run `./scripts/bootstrap` interactively; confirm `mise` installs, shell setup prompts cleanly, `.workbench` links, hooks and Beads initialize, and `workbench project doctor` reports `agent-shell-path: ok`.
