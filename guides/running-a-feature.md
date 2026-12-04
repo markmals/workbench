@@ -91,7 +91,7 @@ The order is fixed:
 1. Revise the current specification that owns report export, and any policy or decision you agreed to change, so it states the behavior you approved.
 2. Write failing tests for the export that specification now requires.
 3. Write guides from the intended contract and compare them with the tests.
-4. Implement the code. Where the proposal leaves look and feel open, the agent chooses it to fit the project's existing interface and its platform's conventions, for you to refine in review.
+4. Implement the code. Where the proposal leaves look and feel open, the agent chooses it with the `polishing-a-ui` skill to fit the project's existing interface and its platform's conventions, and checks each state on the running UI, for you to refine in review.
 5. Run the gate with `mise run check`.
 
 `mise run check` is the project's single gate, and each project defines what it runs: typically its tests, `hk check --all` for formatting and lint, `validate`, and the site build.

@@ -1,11 +1,13 @@
 ---
 name: polishing-a-ui
-description: Use when the human is refining how an interface looks or is operated (layout, spacing, sizes, type, color, motion, controls, wording), whether during implementation, during human review, or between proposals, or asks to make a screen look or feel right.
+description: Use when choosing or refining how an interface looks or is operated (layout, spacing, sizes, type, color, motion, controls, states, wording), whether choosing look and feel a proposal leaves open during implementation, checking an interface before showing it to the human, during human review, or between proposals, or when asked to make a screen look, feel, or seem finished.
 ---
 
 # Polishing a UI
 
 Look and feel — how an interface looks and how it is operated — is decided by the human on the running UI, not in a proposal. Polish is that loop: the human looks, asks, and looks again. Keep the loop fast, and notice when a request stops being polish.
+
+The loop is only as fast as its first draft is good. When you choose look and feel a proposal leaves open, choose as a careful engineer would and check it on the running UI before the human sees it. Your choices are a draft; the human decides.
 
 ## What counts
 
@@ -20,6 +22,39 @@ Look and feel — how an interface looks and how it is operated — is decided b
 The test: would the sentence change if the screen were redesigned while the feature did the same thing? A change that removes something a user could do or find out is never polish. When a request could be either, ask the human which it is in one line before acting.
 
 A look-and-feel detail an earlier proposal happens to pin, such as a window width or a button's color, is still polish. Change it and leave the proposal alone; it is the history of what was decided then.
+
+## Choosing look and feel
+
+Apply these to every surface you build or touch, not only the one in the request.
+
+- Follow the platform's conventions before inventing: its controls, menus, shortcuts, settings layout, alert and sheet patterns, terminology, and the ellipsis on commands that ask for more input. Use a stock control at the size that fits its context, and build a custom one only where the platform has none or the stock one looks wrong there. Users already know stock controls, and they inherit accessibility and new system versions for free.
+- Design every state a surface can reach: light and dark; active and inactive window; focused and unfocused regions; hover, pressed, selected and disabled; empty, loading, partial, error, offline, permission denied and first run. A state you did not design is still shown, by accident. Disable a command that would do nothing right now rather than letting it fail.
+- Keep visual values few and relative. Derive a nested corner radius from its container: the inner radius is the outer radius minus the inset. Draw hairlines thin, translucent and aligned to device pixels. Keep shadows small and soft, pair a tight contact shadow with a wider ambient one, and never let a shadow show through its own translucent surface. Express hover, pressed, divider, secondary-text and disabled colors as opacities of the foreground color from one short ladder, so every appearance and theme inherits them. Dim unfocused regions by one factor. Prefer the system font and the system's semantic colors.
+- Keep motion short and purposeful: about 0.1 to 0.3 seconds, highly damped, and interruptible from wherever it is. Turn it off under the reduced-motion setting, and stop what is offscreen.
+- Write each message to say who is acting, what will happen, and what to do next. Errors name what is accepted, confirmations state the consequence, and permission prompts name the real requester. What a message must convey comes from the proposal; its words are your draft. Use real content in previews, placeholders and empty states (a plausible host name, a real file name), and real typography: curly quotes, the ellipsis character, keycap glyphs.
+- Build accessibility into custom work. Every custom control reports its role, state and label; a visual-only preview gets a spoken description; contrast holds at every opacity you use; custom drawing honors reduced motion, reduced transparency and increased contrast.
+
+## Before you show it
+
+On the running UI, before each handoff to the human:
+
+1. Walk every state the surface can reach, in both appearances, with the window active and inactive.
+2. Check the contrast of every text color against the surface it sits on, including text drawn at an opacity. Then turn on the platform's reduced-motion, reduced-transparency and increased-contrast settings, and enlarge text where the platform supports it.
+3. Operate each custom control with the keyboard alone and with the screen reader.
+4. Look for clipped, truncated or stale text at every size the window allows.
+5. Fix what you find, then tell the human what to look at.
+
+## When craft points to a capability
+
+Some of what makes an app feel finished is what it does, not how it looks: guiding the user through a system settings flow, searchable settings, one action model behind menus, shortcuts and a command palette, restoring every window on relaunch, status surfaced across the system. These are features. Inside a proposal, mention the idea in one line and build nothing the proposal does not describe. Between proposals, suggest it, and the human decides whether it gets the proposal question or a Beads item.
+
+## Platform references
+
+| Platform                       | Read                                       |
+| ------------------------------ | ------------------------------------------ |
+| Apple (AppKit, UIKit, SwiftUI) | [references/apple.md](references/apple.md) |
+
+Other platforms have no reference yet; the habits above still apply. A reference's values are defaults to show the human, not decisions.
 
 ## The loop
 
@@ -61,3 +96,7 @@ Stop on that request and keep polishing the rest. In review, it goes through the
 | Polish without a running UI the human can see                                                        | Start one first                                           |
 | Update a test's expected color, size, or label to match the new look                                 | Rewrite the test to assert behavior                       |
 | Call a change to what a user can do "polish"                                                         | Stop and take the proposal path                           |
+| Show the human only the happy-path state                                                             | Walk every state first, as in _Before you show it_        |
+| Build a custom control where a stock one fits                                                        | Use the stock control at the size that fits               |
+| Build a capability because polish suggested it                                                       | Mention it in one line; the human decides                 |
+| Present a reference's value as the decision                                                          | Offer it as a default and show it running                 |

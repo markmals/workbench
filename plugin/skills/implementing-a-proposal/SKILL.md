@@ -64,7 +64,7 @@ Then compare the guide with the failing tests and the specification. Anything on
 
 ## 4. Code
 
-Write the minimum production code that makes the tests pass and matches the specification and guide. Add no behavior the specification does not state. Look and feel the proposal leaves open is yours to choose, fitting the project's existing interface and its platform's conventions, and the human's to refine with the `polishing-a-ui` skill. When an unexplained failure appears, find its cause with the `systematic-debugging` skill before changing code.
+Write the minimum production code that makes the tests pass and matches the specification and guide. Add no behavior the specification does not state. Look and feel the proposal leaves open is yours to choose with the `polishing-a-ui` skill, fitting the project's existing interface and its platform's conventions, and the human's to refine with the same skill. When an unexplained failure appears, find its cause with the `systematic-debugging` skill before changing code.
 
 ## 5. Gates and commits
 
