@@ -2,7 +2,7 @@
 id: proposal.0008
 title: Collaborator Onboarding and Cold-Start Bootstrap
 authors: [markmals, antigravity]
-status: draft
+status: awaiting-implementation
 pull-request: https://github.com/markmals/workbench/pull/17
 issues: []
 supersedes: []
@@ -136,7 +136,7 @@ Opens Claude Code / OMP / Codex / Cursor → says "help me get set up" (or start
 
 ### 1. Zero-prerequisite bootstrap shim (`scripts/bootstrap`)
 
-Add a new embedded template `src/commands/project/templates/bootstrap` scaffolded by `workbench project init` to `scripts/bootstrap` (see [Open questions](#open-questions) on the exact path) with executable permissions (`0o755` on Unix).
+Add a new embedded template `src/commands/project/templates/bootstrap` scaffolded by `workbench project init` to `scripts/bootstrap` with executable permissions (`0o755` on Unix).
 
 The script is portable POSIX `sh` (`#!/bin/sh`, `set -eu`), requires no tools beyond POSIX utilities and `curl`, and contains no project-specific build or dependency logic:
 
@@ -323,4 +323,4 @@ No breaking compatibility impact. This is a **minor** release (`3.x.0`):
 
 ## Open questions
 
-- [NEEDS CLARIFICATION: Should the bootstrap shim live at `scripts/bootstrap` (keeping the repository root tidy) or at `./bootstrap` in the repository root (shorter for less-technical collaborators to find and type)?]
+None. On 2026-12-03 the owner confirmed `scripts/bootstrap` as the path for the bootstrap shim.
