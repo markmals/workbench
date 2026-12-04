@@ -1,4 +1,16 @@
 # Changelog
+## 3.2.0 (2026-12-04)
+
+### Features
+
+#### Onboard collaborators with scripts/bootstrap and workbench project doctor
+
+A collaborator can now go from a fresh clone to a working setup with one command. `workbench project init` writes `scripts/bootstrap`, which installs mise when it is missing, offers to configure the shell so terminals and coding agents find mise, runs `mise install` and `mise run setup`, and finishes with the new `workbench project doctor`. The doctor (`mise run doctor`) checks this machine: mise, the shells coding agents run commands in, trust, the `.workbench` link, Git hooks, Beads, `gh` login, and harness declarations, and names the fix for each problem. The `AGENTS.md` that `project init` writes now tells an agent opened before `.workbench` exists to run the bootstrap and keep working in the same session, and `project init` points out an existing `AGENTS.md` without those steps. New guide: Joining a Workbench Project.
+
+#### Teach `polishing-a-ui` the craft of a finished interface
+
+`polishing-a-ui` now guides the agent's first look-and-feel choices during implementation, not only the polish loop. It adds habits that apply on any platform: follow platform conventions and stock controls first, design every state, keep visual values few and relative, keep motion short, write messages that give the next step, and build accessibility into custom work. It also adds a check the agent runs on the running UI before showing it, and a rule that capabilities the craft suggests, such as guided permission flows or searchable settings, are suggested rather than built. A new reference, `references/apple.md`, covers building these on AppKit, UIKit, SwiftUI and Core Animation, with values measured from Rex as defaults to show the human. The process contract, `implementing-a-proposal`, `PROCESS.md` and Running a Feature name the skill where the agent chooses look and feel.
+
 ## 3.1.0 (2026-12-04)
 
 ### Features
