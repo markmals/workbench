@@ -2,7 +2,7 @@
 id: proposal.0009
 title: Teach the Craft of a Finished Interface
 authors: [markmals, claude-opus-5-5]
-status: draft
+status: awaiting-implementation
 pull-request: https://github.com/markmals/workbench/pull/18
 issues: []
 supersedes: []
@@ -26,7 +26,7 @@ This is not a feature anyone would propose. "Make the app polished" describes no
 
 ### Established context
 
-Mark named Rex 1.0.0 (Superlogical's terminal multiplexer for macOS and iOS, build 2275, generally available 3 December 2026) as the most polished app they use. It was studied in a disposable macOS 27 virtual machine through its accessibility and view trees, about 120 screenshots, and 30 Core Animation layer dumps of its running windows, and through its public website, documentation, changelog and press coverage. The evidence stays on Mark's Mac and is not published.
+Mark named Rex 1.0.0 (Superlogical's terminal multiplexer for macOS and iOS, build 2275, generally available 3 December 2026) as the most polished app they use. It was studied in a disposable macOS 27 virtual machine through its accessibility and view trees, about 120 screenshots, and 30 Core Animation layer dumps of its running windows; through static analysis of its shipped bundle (style data, asset catalogs, strings, type metadata); and through its public website, documentation, changelog and press coverage. The evidence stays on Mark's Mac and is not published.
 
 What generalizes, as observed in the running app:
 
@@ -83,12 +83,7 @@ Proposal: "The user chooses a folder for the library and is told when access is 
                   a one-line suggestion that a guided permission flow could be its own proposal
 ```
 
-Approaches, for the human to choose:
-
-- A, recommended: everything in Workbench. The skill and its platform references ship in the package, so every project gets them through its pin.
-- B: core in Workbench, platform references owned by project templates. The skill loads a project's platform reference when one exists. Workbench stays free of platform detail, but the craft lives in two places and versions twice.
-
-[NEEDS CLARIFICATION: Approach A or B? A gives one home and one version; B keeps platform detail out of Workbench, as its vision prefers for stacks.]
+The skill and its platform references ship in the Workbench package, so every project gets them through its pin. Mark chose this over keeping platform references in project templates (see _Alternatives considered_).
 
 ## Detailed design
 
@@ -113,7 +108,7 @@ Construction on Apple platforms, read when the project builds with AppKit, UIKit
 - Integration surfaces the human will judge: menus and shortcuts, Settings layout and search, system permission prompts, Dock and menu bar status, notifications, the installer and the About window.
 - Accessibility settings in custom drawing: Reduce Motion, Reduce Transparency, Increase Contrast.
 - Checking a build: the view debugger and a debug build's layer tree for radii, strokes, shadows and opacities; Accessibility Inspector; appearance and accessibility overrides.
-- Rex as a case study: measured values with the reason for each, offered as defaults to show the human. Values come only from observing the running app (its rendered output, view tree and layer state), never from its code, binaries or bundled files, and no screenshots, assets or strings are included.
+- Rex as a named case study: its values with the reason for each, from the running app and its shipped bundle, offered as defaults to show the human.
 
 ### Naming the skill where look and feel is chosen
 
@@ -149,7 +144,7 @@ Projects get the change by updating their Workbench pin. Nothing to migrate. A p
 - A web reference. There is no agreed reference web app to study yet. A separate research session follows this proposal: Mark chooses one or more candidates (ChatGPT, and others proposed at that time), they are studied as Rex was, through their running interfaces, computed styles, states, flows and copy, and the result is proposed as `references/web.md`. Until then, web projects get the platform-neutral habits only.
 - Design tokens, design systems or starting policies. They remain project choices, as proposal 0004 decided.
 - Building any capability the craft points to. Each one is a feature for a project's own proposal.
-- Publishing the Rex evidence, or anything taken from Rex's code, binaries or bundled files.
+- Publishing the raw Rex evidence (layer dumps, screenshots, extracted files). The reference carries the findings.
 - Changes to the line between look and feel and what a feature does.
 
 ## Preview
@@ -162,7 +157,7 @@ Projects get the change by updating their Workbench pin. Nothing to migrate. A p
 
 - `policies/` and `decisions/` contain only their READMEs.
 - [Proposal 0004](0004-make-room-for-ui-polish.md): this change keeps its line, its loop, its landing rules and its exclusion of design tokens. It adds knowledge to the skill 0004 created and does not move look and feel into proposals.
-- [`VISION.md`](../VISION.md): addressed under _Relevant constraints and principles_. Approach A is the one that tests "must not assume a platform"; references load only on their platform.
+- [`VISION.md`](../VISION.md): addressed under _Relevant constraints and principles_. Keeping platform references in Workbench tests "must not assume a platform"; each reference loads only on its platform.
 
 ## Future directions
 
@@ -175,13 +170,13 @@ Projects get the change by updating their Workbench pin. Nothing to migrate. A p
 - A separate craft skill beside `polishing-a-ui`. Two skills about the same interface work would trigger together, overlap and drift. Mark chose to combine them.
 - A template-owned skill in Mark's Apple templates ([agentic-projects proposal 0011](https://github.com/markmals/agentic-projects/pull/5)). It reaches only projects made from those templates, and it duplicates `polishing-a-ui`'s territory. Withdrawn.
 - Rely on the global `impeccable` skill. It is web-only, not part of Workbench, and not grounded in a measured native app.
+- Core in Workbench, platform references owned by project templates, loaded when a project has one. It keeps platform detail out of Workbench, but the craft lives in two places and versions twice. Mark chose to keep everything in Workbench.
 - Encode the values as design tokens. Tokens fix one product's look; they do not teach an agent to design states, wording or accessibility, and proposal 0004 left tokens to projects.
 - Wait for the web reference and ship both together. The Apple evidence is ready, and the platform-neutral habits help web projects now.
 
 ## Open questions
 
-- The choice between approaches A and B, under _Proposed solution_.
-- [NEEDS CLARIFICATION: Workbench is public. Should the Apple reference name Rex and give its measured values, or state the same defaults without naming their source?]
+- None. Mark chose to keep platform references in Workbench and to name Rex and its values in the Apple reference.
 
 ## Acknowledgments
 
