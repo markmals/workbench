@@ -1,4 +1,22 @@
 # Changelog
+## 3.1.0 (2026-12-04)
+
+### Features
+
+#### Link the proposal on its branch from the pull request description
+
+Once a proposal is pushed, the agent puts a link to it at the top of the pull request description, at `https://github.com/<owner>/<repo>/blob/<branch>/proposals/<NNNN>-<slug>.md`. The link opens the rendered proposal on the feature branch rather than at one commit, so refreshing it shows each revision the agent pushes. The readiness report links the proposal the same way, and after the merge the agent repoints the description's link to the default branch.
+
+#### Stop accepting `proposal` as a built-in commit scope
+
+A scope names the feature area a change addresses, and `proposal` names a step of the process instead, so `workbench commits check` no longer accepts it without an entry in `.agents/commit-scopes`. Commits that draft, revise, or implement a proposal take the scope of the feature it changes, or the proposal's own `<NNNN>-<slug>` once the file exists: `0007-export-queue: propose queuing report exports`, not `proposal: add an export queue`. An open pull request with a `proposal:` commit fails the commit check once the project moves to this version; reword that commit, or list `proposal` in `.agents/commit-scopes` if proposals really are a feature of the project.
+
+### Fixes
+
+#### Name branches and pull requests for the feature area they change
+
+Agents titled pull requests `proposal: …` and named branches `proposal/…`, which says only that the work starts with a proposal. The process contract, the commit-discipline rule, and the `writing-a-proposal` skill now have agents title a pull request as a Scoped Commits subject for the feature area it changes and name its branch for the same area, such as `exports: queue report exports` on `export-queue`.
+
 ## 3.0.1 (2026-11-17)
 
 ### Fixes
