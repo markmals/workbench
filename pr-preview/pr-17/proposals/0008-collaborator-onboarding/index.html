@@ -46,7 +46,7 @@
   <article class="content" data-pagefind-body><h1 id="collaborator-onboarding-and-cold-start-bootstrap">Collaborator Onboarding and Cold-Start Bootstrap</h1>
 <aside class="record-header" aria-label="Record metadata" data-pagefind-ignore>
   <p class="record-header__note">This proposal records a change. The <a href="/workbench/pr-preview/pr-17/guides/current-specifications/">current specifications</a> state what applies now.</p>
-  <div class="record-header__summary"><code class="record-header__id">proposal.0008</code><span class="status status--draft">Draft</span>
+  <div class="record-header__summary"><code class="record-header__id">proposal.0008</code><span class="status status--awaiting-implementation">Awaiting implementation</span>
   </div>
   <dl class="record-header__details">
     <div><dt>Authors</dt><dd><span>markmals</span><span>antigravity</span></dd></div>
@@ -196,7 +196,7 @@
 </span></span><span class="line"><span class="cl">  → reads .workbench/rules/workbench.md immediately so work can proceed in this session
 </span></span><span class="line"><span class="cl">  → tells user they can run /reload-plugins (or /restart) to activate native plugin skills in place</span></span></code></pre></div><h2 id="detailed-design">Detailed design <a class="heading-anchor" href="#detailed-design" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <h3 id="1-zero-prerequisite-bootstrap-shim-scriptsbootstrap">1. Zero-prerequisite bootstrap shim (<code>scripts/bootstrap</code>) <a class="heading-anchor" href="#1-zero-prerequisite-bootstrap-shim-scriptsbootstrap" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
-<p>Add a new embedded template <code>src/commands/project/templates/bootstrap</code> scaffolded by <code>workbench project init</code> to <code>scripts/bootstrap</code> (see <a href="#open-questions">Open questions</a> on the exact path) with executable permissions (<code>0o755</code> on Unix).</p>
+<p>Add a new embedded template <code>src/commands/project/templates/bootstrap</code> scaffolded by <code>workbench project init</code> to <code>scripts/bootstrap</code> with executable permissions (<code>0o755</code> on Unix).</p>
 <p>The script is portable POSIX <code>sh</code> (<code>#!/bin/sh</code>, <code>set -eu</code>), requires no tools beyond POSIX utilities and <code>curl</code>, and contains no project-specific build or dependency logic:</p>
 <ul>
 <li><strong>Flags:</strong>
@@ -453,9 +453,7 @@
 <li><strong>Switching Claude Code to a remote <code>github</code> marketplace source.</strong> Does not auto-install plugins from <code>.claude/settings.json</code>, still requires <code>mise</code> for the <code>workbench</code> CLI binary and OMP, and introduces a second version pin that can drift from <code>mise.toml</code>.</li>
 </ul>
 <h2 id="open-questions">Open questions <a class="heading-anchor" href="#open-questions" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
-<ul>
-<li><mark class="needs-clarification" title="Resolve with the human before acceptance"><span class="needs-clarification__label">Needs clarification</span> Should the bootstrap shim live at <code>scripts/bootstrap</code> (keeping the repository root tidy) or at <code>./bootstrap</code> in the repository root (shorter for less-technical collaborators to find and type)?</mark></li>
-</ul>
+<p>None. On 2026-12-03 the owner confirmed <code>scripts/bootstrap</code> as the path for the bootstrap shim.</p>
 
 <p class="source-link" data-pagefind-ignore><a href="https://github.com/markmals/workbench/blob/main/proposals/0008-collaborator-onboarding.md">View source</a></p>
 
