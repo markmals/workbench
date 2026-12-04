@@ -1,6 +1,6 @@
 ---
 title: A Vision for Workbench
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # A Vision for Workbench
@@ -74,6 +74,7 @@ Directions worth considering once the core is proven:
 
 ## Revision history
 
+- **2026-12-04** — Taught the polish skill how to make the agent's first look-and-feel choices and check them before the human sees them, with platform references that load only on their platform, starting with Apple, after human acceptance of [proposal.0009](proposals/0009-teach-interface-craft.md).
 - **2026-12-03** — Made joining an existing project as easy as adopting one: a committed bootstrap script and a machine check ready a collaborator's machine and their coding agent's shells, after human acceptance of [proposal.0008](proposals/0008-collaborator-onboarding.md).
 - **2026-11-16** — Made Workbench a versioned package that projects pin and update, with a command-line tool and plugin content in place of copied files, after human acceptance of [proposal.0007](proposals/0007-depend-on-workbench.md).
 - **2026-11-15** — Took every check out of the agent's loop and its git hooks, leaving the gate to continuous integration, and synced the Beads work graph across machines through each project's own repository, after human acceptance of [proposal.0006](proposals/0006-drop-harness-hooks-and-sync-beads.md).
