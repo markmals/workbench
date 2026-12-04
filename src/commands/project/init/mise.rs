@@ -40,6 +40,11 @@ const TASKS: &[Task] = &[
         ],
     },
     Task {
+        name: "doctor",
+        description: "Check whether this machine and its agent shells are ready for this Workbench project",
+        run: &["workbench project doctor --output text"],
+    },
+    Task {
         name: "beads:sync",
         description: "Sync this machine's Beads replica with the project's remote",
         run: &["workbench beads sync --output text"],
@@ -265,7 +270,7 @@ mod tests {
         assert!(!text.contains("[tasks]\n"), "{text}");
         assert!(text.contains("[tasks.\"beads:sync\"]"), "{text}");
         assert!(additions.conflicts.is_empty());
-        assert_eq!(additions.added.len(), 9);
+        assert_eq!(additions.added.len(), 10);
     }
 
     #[test]

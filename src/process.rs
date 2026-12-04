@@ -31,12 +31,14 @@ pub enum RunError {
     Spawn(String),
 }
 
-/// One program invocation. Environment entries apply on top of the inherited environment.
+/// One program invocation. Environment entries apply on top of the inherited environment, or of
+/// an empty one after `clear_env`.
 pub struct Program<'a> {
     program: &'a str,
     args: Vec<String>,
     cwd: &'a Path,
     timeout: Option<Duration>,
+    clear_env: bool,
     env: Vec<(String, String)>,
 }
 
@@ -47,6 +49,7 @@ impl<'a> Program<'a> {
             args: Vec::new(),
             cwd,
             timeout: None,
+            clear_env: false,
             env: Vec::new(),
         }
     }
@@ -81,6 +84,12 @@ impl<'a> Program<'a> {
         self
     }
 
+    /// Starts the program with no inherited environment: only what `env` sets.
+    pub fn clear_env(mut self) -> Program<'a> {
+        self.clear_env = true;
+        self
+    }
+
     pub fn run(self) -> Result<Run, RunError> {
         let mut command = Command::new(self.program);
         command
@@ -89,6 +98,9 @@ impl<'a> Program<'a> {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        if self.clear_env {
+            command.env_clear();
+        }
         for (key, value) in &self.env {
             command.env(key, value);
         }

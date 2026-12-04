@@ -1,7 +1,12 @@
-//! `workbench project init` and `workbench project validate`.
+//! `workbench project init`, `workbench project validate`, `workbench project doctor`, and the
+//! `scripts/bootstrap` script `project init` creates.
 
 mod support;
 
+#[path = "project/bootstrap.rs"]
+mod bootstrap;
+#[path = "project/doctor.rs"]
+mod doctor;
 #[path = "project/fixtures.rs"]
 mod fixtures;
 #[path = "project/init.rs"]

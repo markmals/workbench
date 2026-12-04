@@ -12,7 +12,7 @@ pub mod report;
 pub mod repository;
 pub mod sync;
 mod sync_command;
-mod workspace;
+pub mod workspace;
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};

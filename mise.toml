@@ -81,6 +81,11 @@ description = "Check the records and this project's use of Workbench"
 depends = ["build", "link"]
 run = ["workbench records validate --output text", "workbench project validate --output text"]
 
+[tasks.doctor]
+description = "Check whether this machine and its agent shells are ready to work on Workbench"
+depends = ["build"]
+run = "workbench project doctor --output text"
+
 [tasks."beads:sync"]
 description = "Sync this machine's Beads replica with the project's remote"
 depends = ["build"]

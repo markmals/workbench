@@ -1,6 +1,6 @@
 ---
 title: A Vision for Workbench
-updated: 2026-11-16
+updated: 2026-12-03
 ---
 
 # A Vision for Workbench
@@ -39,7 +39,7 @@ A versioned package a project pins and sets up with one command, which gives it,
 - a documentation site that publishes the vision, the process, the record, and the guides;
 - a preview mechanism appropriate to what the project is.
 
-It must be adoptable by an agent in a single session, it must reach every project as an update to that pin rather than as a copy to merge by hand, and it must not assume a language, a framework, a platform, or a particular coding harness.
+It must be adoptable by an agent in a single session, a collaborator joining a project must be able to ready their machine with one command or by asking their agent, it must reach every project as an update to that pin rather than as a copy to merge by hand, and it must not assume a language, a framework, a platform, or a particular coding harness.
 
 ## Design principles
 
@@ -74,6 +74,7 @@ Directions worth considering once the core is proven:
 
 ## Revision history
 
+- **2026-12-03** — Made joining an existing project as easy as adopting one: a committed bootstrap script and a machine check ready a collaborator's machine and their coding agent's shells, after human acceptance of [proposal.0008](proposals/0008-collaborator-onboarding.md).
 - **2026-11-16** — Made Workbench a versioned package that projects pin and update, with a command-line tool and plugin content in place of copied files, after human acceptance of [proposal.0007](proposals/0007-depend-on-workbench.md).
 - **2026-11-15** — Took every check out of the agent's loop and its git hooks, leaving the gate to continuous integration, and synced the Beads work graph across machines through each project's own repository, after human acceptance of [proposal.0006](proposals/0006-drop-harness-hooks-and-sync-beads.md).
 - **2026-11-15** — Made current specifications the owners of current requirements, kept proposals as the record of each change, and treated policies and decisions as current files revised in place, after human acceptance of [proposal.0005](proposals/0005-current-specifications.md).
