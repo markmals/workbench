@@ -2,7 +2,7 @@
 id: proposal.0009
 title: Teach the Craft of a Finished Interface
 authors: [markmals, claude-opus-5-5]
-status: active-review
+status: implemented
 pull-request: https://github.com/markmals/workbench/pull/18
 issues: []
 supersedes: []
