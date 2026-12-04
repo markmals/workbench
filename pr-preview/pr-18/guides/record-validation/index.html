@@ -37,6 +37,7 @@
     <li><a href="/workbench/pr-preview/pr-18/guides/choosing-a-preview/">Choosing a Preview</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/cli-reference/">CLI Reference</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/getting-started/">Getting Started</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/guides/joining-a-project/">Joining a Workbench Project</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/current-specifications/">Keeping Current Specifications</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/keeping-the-record/">Keeping the Record</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/record-validation/" aria-current="page">Record Validation and Workflow Status</a></li>
@@ -114,6 +115,61 @@
 </li>
 </ul>
 <p><code>workbench context show</code> reports the same setup without judging it: the project root, branch, <code>origin</code>, and pull request; the pin, the running <code>workbench</code> version, and where <code>.workbench</code> points; the harness declarations; the Beads workspace, its remote, and the claimant; and the documentation site&rsquo;s configuration.</p>
+<h2 id="check-this-machine">Check this machine <a class="heading-anchor" href="#check-this-machine" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p><code>workbench project validate</code> judges the repository, so it gives the same answer on every machine and CI runs it. <code>workbench project doctor</code> judges the machine it runs on: whether this collaborator&rsquo;s tools, the shells their coding agent runs commands in, and their checkout can work on the project. <code>mise run doctor</code> runs it with <code>--output text</code>, and <code>scripts/bootstrap</code> runs it last. Its answer depends on the machine, so it belongs in no CI gate. It never changes anything.</p>
+<p>It runs these checks, in this order. Each reports a <code>status</code> of <code>ok</code>, <code>warn</code>, or <code>fail</code>, a one-line <code>summary</code>, the <code>detail</code> it observed, and a <code>fix</code>. A fix names <code>./scripts/bootstrap</code> only when the project has it.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Check</th>
+					<th>Passes when</th>
+					<th>Otherwise</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>mise-installed</code></td>
+					<td><code>mise</code> is on <code>PATH</code> or at <code>~/.local/bin/mise</code>.</td>
+					<td><code>fail</code>: run <code>./scripts/bootstrap</code>, or install mise from <a href="https://mise.jdx.dev">mise.jdx.dev</a>.</td>
+			</tr>
+			<tr>
+					<td><code>agent-shell-path</code></td>
+					<td>The shell named by <code>SHELL</code>, run as <code>zsh -c</code>, <code>bash -c</code>, or <code>fish -c</code> in a clean environment whose <code>PATH</code> is <code>/usr/bin:/bin:/usr/sbin:/sbin</code>, finds <code>mise</code> and either has mise&rsquo;s shims directory on its <code>PATH</code> or finds <code>workbench</code>.</td>
+					<td><code>warn</code> when only a login shell (<code>zsh -lc</code> or <code>bash -lc</code>) passes; <code>fail</code> when neither does, with the lines to add to the shell&rsquo;s profile. A <code>SHELL</code> that is unset or names another shell probes <code>sh -c</code> and warns rather than fails.</td>
+			</tr>
+			<tr>
+					<td><code>mise-trusted</code></td>
+					<td><code>mise trust --show</code> reports the project root trusted, or there is no <code>mise.toml</code>.</td>
+					<td><code>fail</code>: run <code>mise trust --yes</code>. Without <code>mise</code> it is <code>warn</code>, unchecked.</td>
+			</tr>
+			<tr>
+					<td><code>package-link</code></td>
+					<td><code>.workbench</code> resolves to the version <code>mise.toml</code> pins. Workbench&rsquo;s own repository, linked to its working tree, is exempt, as in <code>project validate</code>.</td>
+					<td><code>fail</code>: run <code>mise install</code>, or pin Workbench with <code>mise use github:markmals/workbench@&lt;version&gt;</code>.</td>
+			</tr>
+			<tr>
+					<td><code>git-hooks</code></td>
+					<td>There is no <code>hk.pkl</code>, or a Git hook runs <code>hk run commit-msg</code>: a <code>hook.&lt;name&gt;.command</code> registered for the <code>commit-msg</code> event in Git&rsquo;s configuration, or an executable <code>commit-msg</code> script in the hooks directory Git uses, which follows <code>core.hooksPath</code>.</td>
+					<td><code>fail</code>: run <code>mise run setup</code>. When <code>core.hooksPath</code> sends Git elsewhere, the fix says to unset it first.</td>
+			</tr>
+			<tr>
+					<td><code>beads</code></td>
+					<td>There is no <code>.beads/config.yaml</code>, or <code>bd where</code> finds this machine&rsquo;s initialized replica. It does not use the network.</td>
+					<td><code>fail</code>: run <code>mise run setup</code>, after <code>mise install</code> when <code>bd</code> itself is missing.</td>
+			</tr>
+			<tr>
+					<td><code>gh-auth</code></td>
+					<td><code>gh auth status</code> answers within 5 seconds that <code>gh</code> is logged in.</td>
+					<td><code>warn</code>: run <code>gh auth login</code>. A missing <code>gh</code> is <code>fail</code> when <code>mise.toml</code> pins it (run <code>mise install</code>) and <code>warn</code> otherwise.</td>
+			</tr>
+			<tr>
+					<td><code>harnesses</code></td>
+					<td><code>.claude/settings.json</code> and <code>.omp/config.yml</code> declare the package. Its detail reminds you that Claude Code asks to trust the folder, and that <code>/reload-plugins</code> loads Workbench into a session that started before <code>.workbench</code> existed.</td>
+					<td><code>warn</code>: run <code>workbench project init</code>.</td>
+			</tr>
+	</tbody>
+</table>
+<p>The result also has <code>ready</code>, true when no check failed; <code>shell</code>, the shell <code>SHELL</code> names; the <code>counts</code> of each status; and <code>nextSteps</code>, every distinct fix of a <code>fail</code> or <code>warn</code> check in check order. With no failure it exits zero, warnings included. With any, it still writes the result to stdout, reports <code>CHECK_FAILED</code> on stderr, and exits 1.</p>
 <h2 id="find-the-next-actor">Find the next actor <a class="heading-anchor" href="#find-the-next-actor" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p>Run <code>workbench workflow status</code> with no arguments. It reads the branch, pull request, and active proposal, then reports the phase, situation, next action, and whether the agent or human acts next, with the facts it derived them from. <code>mise run status</code> prints the same report as text.</p>
 <p>An approved proposal routes to updating current specifications, then failing tests, guides, implementation, and review. The human still owns approval to implement and acceptance of the result. <code>implemented</code> records accepted implementation before merge; it does not prove integration or release. A closed, unmerged PR with accepted work requires human reconciliation rather than being treated as delivered.</p>
@@ -175,6 +231,7 @@
     <li><a href="#validate-the-record">Validate the record</a></li>
     <li><a href="#revise-and-retire-a-policy">Revise and retire a policy</a></li>
     <li><a href="#validate-the-projects-workbench-setup">Validate the project&rsquo;s Workbench setup</a></li>
+    <li><a href="#check-this-machine">Check this machine</a></li>
     <li><a href="#find-the-next-actor">Find the next actor</a>
       <ul>
         <li><a href="#beads-in-the-status-report">Beads in the status report</a></li>

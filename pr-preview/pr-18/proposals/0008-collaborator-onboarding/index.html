@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Collaborator Onboarding and Cold-Start Bootstrap · Workbench</title>
+<meta name="description" content="A platform-agnostic, harness-agnostic agentic development process kit.">
+<link rel="icon" href="/workbench/pr-preview/pr-18/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/workbench/pr-preview/pr-18/css/site.min.6858dcfd9ef536c6838cfcac556c73c4c9472c5186119967c658c25bd331e2b8.css" integrity="sha256-aFjc/Z71NsaDjPysVWxzxMlHLFGGEZlnxljCW9Mx4rg=">
+<script src="/workbench/pr-preview/pr-18/js/search.min.91c03ab0618e873fdf0408644ae4cec995e27513bfe7aefce72be2867e757830.js" integrity="sha256-kcA6sGGOhz/fBAhkSuTOyZXidRO/56785yvihn51eDA=" defer></script>
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="site-header__brand" href="/workbench/pr-preview/pr-18/"><img src="/workbench/pr-preview/pr-18/workbench-icon.png" alt="" width="32" height="32"><span>Workbench</span>
+  </a>
+  <nav class="site-header__nav" aria-label="Main">
+    <a href="/workbench/pr-preview/pr-18/vision/">Vision</a>
+    <a href="/workbench/pr-preview/pr-18/process/">Process</a>
+    <a href="/workbench/pr-preview/pr-18/guides/">Guides</a>
+    <a href="/workbench/pr-preview/pr-18/proposals/" class="is-active">Change history</a>
+    <a href="/workbench/pr-preview/pr-18/policies/">Policies</a>
+    <a href="/workbench/pr-preview/pr-18/decisions/">Decisions</a>
+  </nav>
+  <button class="site-header__search" type="button" data-search-open aria-haspopup="dialog">
+    <span>Search</span><kbd>/</kbd>
+  </button>
+</header>
+
+    <main id="main">
+<div class="layout">
+<nav class="sidebar" aria-label="Proposals">
+  <a class="sidebar__section" href="/workbench/pr-preview/pr-18/proposals/">Proposals</a>
+  <ul>
+    <li><a href="/workbench/pr-preview/pr-18/proposals/0009-teach-interface-craft/">Teach the Craft of a Finished Interface</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/proposals/0008-collaborator-onboarding/" aria-current="page">Collaborator Onboarding and Cold-Start Bootstrap</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/proposals/0007-depend-on-workbench/">Depend on Workbench Instead of Copying It</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/proposals/0006-drop-harness-hooks-and-sync-beads/">Drop Harness Hooks and Sync Beads Across Machines</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/proposals/0005-current-specifications/">Keep Current Specifications Alongside Change Proposals</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/proposals/0004-make-room-for-ui-polish/">Make Room for UI Polish</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/proposals/0003-fit-the-harness-to-current-models/">Fit the Harness to Current Models</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/proposals/0001-workbench-2/">Workbench 2.0</a></li>
+  </ul>
+</nav>
+
+  <article class="content" data-pagefind-body><h1 id="collaborator-onboarding-and-cold-start-bootstrap">Collaborator Onboarding and Cold-Start Bootstrap</h1>
+<aside class="record-header" aria-label="Record metadata" data-pagefind-ignore>
+  <p class="record-header__note">This proposal records a change. The <a href="/workbench/pr-preview/pr-18/guides/current-specifications/">current specifications</a> state what applies now.</p>
+  <div class="record-header__summary"><code class="record-header__id">proposal.0008</code><span class="status status--implemented">Implemented</span>
+  </div>
+  <dl class="record-header__details">
+    <div><dt>Authors</dt><dd><span>markmals</span><span>antigravity</span></dd></div>
+    <div><dt>Pull request</dt><dd><a href="https://github.com/markmals/workbench/pull/17">#17</a></dd></div>
+  </dl>
+</aside>
+
+<h2 id="summary">Summary <a class="heading-anchor" href="#summary" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Add a tiny zero-prerequisite bootstrap shim, a <code>workbench project doctor</code> machine-readiness check (including agent-shell <code>mise</code> PATH verification), a self-bootstrapping <code>AGENTS.md</code> template, and a collaborator onboarding guide so new teammates and coding agents can set up a cloned Workbench project smoothly without restarting from scratch.</p>
+<h2 id="motivation">Motivation <a class="heading-anchor" href="#motivation" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Workbench 3.0 (<a href="/workbench/pr-preview/pr-18/proposals/0007-depend-on-workbench/">proposal.0007</a>) solved version drift across projects by moving the process contract, skills, rules, templates, and CLI into a pinned <code>mise</code> package linked at a gitignored <code>.workbench</code> path. That architecture works cleanly once a machine is set up, but onboarding a new collaborator—especially a less technical teammate—onto an existing Workbench project currently fails in several compounding ways:</p>
+<ol>
+<li><strong>Hidden prerequisites.</strong> Nothing in a freshly cloned repository explains to a newcomer that they need <code>mise</code> installed, <code>mise.toml</code> trusted, <code>mise install</code> run to materialize <code>.workbench</code>, <code>mise run setup</code> run to restore Beads and install <code>hk</code> hooks, and <code>gh auth login</code> run so workflow status can read pull requests. Both <a href="/workbench/pr-preview/pr-18/guides/getting-started/">Getting Started</a> and <a href="/workbench/pr-preview/pr-18/guides/adopting-workbench/">Adopting Workbench</a> are written for repository owners creating or migrating a project, not collaborators joining one.</li>
+<li><strong>Passive <code>AGENTS.md</code> instructions.</strong> The <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/templates/AGENTS.md"><code>AGENTS.md</code> template</a> generated by <code>workbench project init</code> contains only one passive sentence noting that <code>.workbench</code> is restored by <code>mise install</code>. When a collaborator clones the repository and opens a coding agent directly, the user still has to know they need <code>mise</code> and ask the agent to install it.</li>
+<li><strong>Cold-session plugin loading trap.</strong> Because <code>.workbench</code> does not exist when a fresh clone is opened in Claude Code or Oh My Pi, the harness loads no process contract and no Workbench skills at session start. Even after an agent runs <code>mise install</code>, the agent ends up telling a confused user to close the conversation and start a brand-new session so the harness can see the skills.</li>
+<li><strong>Non-interactive agent shell <code>PATH</code> gaps.</strong> Even after a user installs <code>mise</code> (for example with <code>curl https://mise.run | sh</code> or <code>https://mise.run/zsh</code>), <code>mise</code> lands in <code>~/.local/bin/mise</code> and interactive activation lands in <code>~/.zshrc</code> or <code>~/.bashrc</code>. Coding agents run commands in non-interactive shells that skip interactive rc files, so <code>mise</code> and shimmed tools (<code>workbench</code>, <code>bd</code>, <code>hk</code>, <code>gh</code>) remain missing on <code>PATH</code> inside agent tool calls unless login/non-interactive profiles expose <code>~/.local/bin</code> and <code>mise</code> shims.</li>
+</ol>
+<p>Today&rsquo;s workaround is an experienced maintainer sitting beside the teammate, walking them through installing <code>mise</code>, editing shell profiles, trusting <code>mise.toml</code>, running <code>mise install</code>, <code>mise run setup</code>, and <code>gh auth login</code>, and restarting their agent session.</p>
+<h2 id="domain-grounding">Domain grounding <a class="heading-anchor" href="#domain-grounding" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<h3 id="established-context">Established context <a class="heading-anchor" href="#established-context" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li><strong>Claude Code plugin loading and reload lifecycle</strong> (<a href="https://code.claude.com/docs/en/plugins/loading">plugin loading</a>, <a href="https://code.claude.com/docs/en/plugins/organization">organization plugins</a>, <a href="https://code.claude.com/docs/en/hooks">hooks</a>):
+<ul>
+<li>Startup runs settings and workspace-trust resolution first, then synchronously loads local plugins from disk (including relative-path <code>directory</code> marketplaces like <code>./.workbench</code>), then runs <code>SessionStart</code> hooks, and only afterwards processes remote <code>extraKnownMarketplaces</code> in the background.</li>
+<li>Project-scoped <code>extraKnownMarketplaces</code> are ignored until the user accepts the interactive workspace trust dialog, and remote <code>github</code> marketplaces declared in <code>.claude/settings.json</code> do not auto-install plugins without a per-clone <code>claude plugin install</code> step. Relative <code>directory</code> marketplaces remain the only project-scoped form that loads in place with no separate install step.</li>
+<li>Because <code>SessionStart</code> hooks execute <em>after</em> synchronous plugin loading, a hook that creates <code>.workbench</code> on startup still cannot load plugin skills or output styles before the first turn.</li>
+<li>Claude Code supports <code>/reload-plugins</code> (interactive CLI, Desktop, Agent SDK, and <code>-p</code> since v2.1.260+), which reloads plugin skills, hooks, and <code>output-styles/</code> in place without starting a new session. It is a user slash command rather than an agent-callable tool.</li>
+</ul>
+</li>
+<li><strong>Oh My Pi (<code>omp</code>) mid-session reload</strong> (<code>omp</code> documentation and issues <code>#4996</code>, <code>#5515</code>, <code>#7260</code>):
+<ul>
+<li><code>/reload-plugins</code> refreshes disk-backed skills, prompt templates, and activated context files and rebuilds the system prompt in place without terminating the process.</li>
+<li><code>/restart</code> relaunches <code>omp</code> in place and automatically resumes the current session transcript; it is needed for TypeScript extension modules (which Workbench does not ship) and acts as a fallback whenever startup-only discovery must rerun.</li>
+</ul>
+</li>
+<li><strong>Cross-harness <code>AGENTS.md</code> support</strong> (<a href="https://agents.md/">AGENTS.md</a>, <a href="https://agentskills.io/">Agent Skills</a>):
+<ul>
+<li><code>AGENTS.md</code> is loaded eagerly at session start across Claude Code (when no overriding <code>CLAUDE.md</code> omits <code>@AGENTS.md</code>), Oh My Pi, Pico, OpenAI Codex, Cursor, and GitHub Copilot. Once <code>.workbench</code> exists on disk, any <code>AGENTS.md</code>-aware agent can read <code>.workbench/rules/workbench.md</code> and <code>.workbench/skills/&lt;name&gt;/SKILL.md</code> directly even before plugins are reloaded or in harnesses without plugin declarations.</li>
+</ul>
+</li>
+<li><strong><code>mise</code> fresh-clone trust, installation, and non-interactive shells</strong> (<a href="https://mise.jdx.dev/getting-started.html">mise getting started</a>, <a href="https://mise.jdx.dev/dev-tools/shims.html">shims and activation</a>, <a href="https://mise.jdx.dev/ide-integration.html">coding agents</a>):
+<ul>
+<li>Freshly cloned <code>mise.toml</code> files are untrusted by default until <code>mise trust</code> runs (outside CI). In non-interactive shells without a TTY, commands against an untrusted <code>mise.toml</code> fail rather than prompting unless <code>mise trust</code> (or <code>--yes</code> / <code>MISE_YES=1</code>) has run.</li>
+<li><code>curl -fsSL https://mise.run | sh</code> installs the binary to <code>~/.local/bin/mise</code> without modifying shell profiles. Shell-specific installers (<code>https://mise.run/zsh</code>, <code>/bash</code>) append interactive activation (<code>mise activate &lt;shell&gt;</code>) to <code>~/.zshrc</code> or <code>~/.bashrc</code>, which non-interactive agent shells do not source.</li>
+<li>Making <code>mise</code> and managed tools visible to both interactive terminals and non-interactive/GUI/agent shells requires combining login/non-interactive shim configuration (<code>~/.local/bin</code> on <code>PATH</code> and <code>mise activate &lt;shell&gt; --shims</code> in <code>~/.zprofile</code>/<code>~/.zshenv</code> for zsh, <code>~/.bash_profile</code>/<code>~/.profile</code> for bash, or the <code>else</code> branch of <code>config.fish</code> for fish) with interactive <code>mise activate &lt;shell&gt;</code> in <code>~/.zshrc</code>/<code>~/.bashrc</code>.</li>
+</ul>
+</li>
+</ul>
+<h3 id="repository-observations">Repository observations <a class="heading-anchor" href="#repository-observations" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li><a href="https://github.com/markmals/workbench/blob/main/src/commands/project/templates/AGENTS.md"><code>src/commands/project/templates/AGENTS.md</code></a> is 18 lines long and mentions <code>.workbench</code> and <code>mise install</code> in a single descriptive sentence; it gives no cold-start procedure for an agent or human.</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/src/commands/project/init/plan.rs"><code>src/commands/project/init/plan.rs</code></a> creates files with default permissions via <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/init/apply.rs"><code>src/commands/project/init/apply.rs</code></a> (<code>Operation::Create</code> does not currently support setting executable file mode <code>0o755</code>), and <code>check_agents_line</code> only checks whether an existing <code>AGENTS.md</code> contains the substring <code>.workbench</code>.</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/src/commands/project/validate.rs"><code>src/commands/project/validate.rs</code></a> runs inside <code>mise run check</code> on CI and checks repository-level invariants (pin, <code>.workbench</code> link, harness declarations, skill/rule name collisions, vendored copies). It intentionally cannot check machine-local state like <code>gh auth login</code>, local <code>.git/hooks</code>, or user shell profiles.</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/src/commands/project/mod.rs"><code>src/commands/project/mod.rs</code></a> currently registers <code>&quot;doctor&quot;</code> as a synonym of <code>project.validate</code>, and defines no machine-readiness command.</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/.config/wt.toml"><code>.config/wt.toml</code></a> already encodes the real fresh-checkout sequence for Worktrunk worktrees: <code>mise trust --yes</code>, <code>mise install</code>, and <code>mise run setup</code>.</li>
+<li><a href="/workbench/pr-preview/pr-18/guides/getting-started/"><code>guides/getting-started.md</code></a> and <a href="/workbench/pr-preview/pr-18/guides/adopting-workbench/"><code>guides/adopting-workbench.md</code></a> document adding or migrating Workbench; neither documents joining an already-configured Workbench repository.</li>
+</ul>
+<h3 id="relevant-constraints-and-principles">Relevant constraints and principles <a class="heading-anchor" href="#relevant-constraints-and-principles" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p>This proposal introduces one conceptual distinction that should stay sharp:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Concept</th>
+					<th>Identity and lifetime</th>
+					<th>Checked by</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Repository validity</td>
+					<td>Whether the checked-in repository declares Workbench correctly (pin, <code>.workbench</code> link matching the pin, harness declarations, no collisions or copies).</td>
+					<td><code>workbench project validate</code></td>
+			</tr>
+			<tr>
+					<td>Machine readiness</td>
+					<td>Whether <em>this collaborator&rsquo;s machine and shell environment</em> can run Workbench and its agents (<code>mise</code> + agent-shell <code>PATH</code>/shims, trust, link, <code>hk</code>, Beads, <code>gh</code>).</td>
+					<td><code>workbench project doctor</code></td>
+			</tr>
+			<tr>
+					<td>Bootstrap shim</td>
+					<td>A tiny, committed POSIX <code>sh</code> launcher (<code>scripts/bootstrap</code>) that gets a zero-prerequisite machine from <code>git clone</code> to <code>mise</code> + <code>mise run setup</code> + <code>doctor</code>.</td>
+					<td>Created by <code>project init</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>Ontology check: <strong>ALIGN.</strong> Adding <em>machine readiness</em> beside <em>repository validity</em> avoids overloading <code>project validate</code> (which must remain CI-safe and deterministic across environments) and avoids stuffing diagnostic logic into a copied shell script (which would recreate the drift <a href="/workbench/pr-preview/pr-18/proposals/0007-depend-on-workbench/">proposal.0007</a> eliminated).</p>
+<p>Other constraints:</p>
+<ul>
+<li><strong>Vision (<a href="/workbench/pr-preview/pr-18/vision/"><code>VISION.md</code></a>).</strong> Keep Workbench package-driven, harness-neutral, Node-free, and mechanically verified where possible.</li>
+<li><strong>No harness hooks (<a href="/workbench/pr-preview/pr-18/proposals/0006-drop-harness-hooks-and-sync-beads/">proposal.0006</a>, <a href="/workbench/pr-preview/pr-18/proposals/0007-depend-on-workbench/">proposal.0007</a>).</strong> Do not introduce Claude Code or OMP lifecycle hooks; keep the agent&rsquo;s turn loop clean and harness-neutral.</li>
+<li><strong>Keep <code>.workbench</code> gitignored (<a href="/workbench/pr-preview/pr-18/proposals/0007-depend-on-workbench/">proposal.0007</a>).</strong> Never vendor skills, rules, or templates back into consumer repositories.</li>
+<li><strong>Non-destructive <code>project init</code> and non-breaking adoption.</strong> <code>workbench project init</code> never overwrites existing files, and <code>workbench project validate</code> must not start failing existing Workbench 3.0 projects that have not yet added the bootstrap shim.</li>
+</ul>
+<h3 id="quality-bar">Quality bar <a class="heading-anchor" href="#quality-bar" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li>A collaborator with only <code>git</code> and <code>curl</code> on macOS or Linux can go from a fresh clone to a verified, working Workbench setup (including agent-shell <code>mise</code> access) via one command, or by opening their coding agent and asking for help.</li>
+<li>Opening an agent before bootstrapping never forces the user to abandon their conversation: the agent bootstraps the repo, immediately follows <code>.workbench/rules/workbench.md</code> in the current session, and offers <code>/reload-plugins</code> (or <code>/restart</code> / a new session) only to activate native plugin UI/skills.</li>
+<li>Agent shells (non-interactive subshells) reliably resolve <code>mise</code> and shimmed tools (<code>workbench</code>, <code>bd</code>, <code>hk</code>, <code>gh</code>), and <code>workbench project doctor</code> catches when they do not by probing an actual non-interactive subshell rather than guessing.</li>
+<li>The committed bootstrap shim stays tiny and boring; all real diagnostics and guidance live in the pinned <code>workbench</code> CLI and update automatically with the pin.</li>
+</ul>
+<h3 id="remaining-uncertainty">Remaining uncertainty <a class="heading-anchor" href="#remaining-uncertainty" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li><strong>OMP <code>/reload-plugins</code> after cold start.</strong> Published OMP behavior confirms <code>/reload-plugins</code> reloads skills and context files in place, while <code>/restart</code> resumes the current session transcript. Whether OMP&rsquo;s <code>/reload-plugins</code> discovers a <code>./.workbench</code> symlink that was completely absent when <code>omp</code> started—or whether <code>/restart</code> is required in that specific case—must be verified against a real OMP session during implementation/preview, and the wording in <code>AGENTS.md</code> and the collaborator guide adjusted to match the observed behavior.</li>
+<li><strong>macOS GUI-launched harnesses vs. login profiles.</strong> Terminal-launched agents inherit login-shell <code>PATH</code> (<code>~/.zprofile</code> / <code>~/.bash_profile</code>) and non-interactive zsh shells read <code>~/.zshenv</code>, while macOS desktop apps launched from Finder/Dock vary in whether they read <code>~/.zprofile</code> via <code>$SHELL -lc</code>. <code>doctor</code> probing both non-interactive and login subshells catches the common cases cleanly, though desktop-app quirks may still need a short troubleshooting note in the guide.</li>
+</ul>
+<h2 id="existing-baseline">Existing baseline <a class="heading-anchor" href="#existing-baseline" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>The closest existing baselines in this repository are:</p>
+<ul>
+<li><a href="https://github.com/markmals/workbench/blob/main/.config/wt.toml"><code>.config/wt.toml</code></a>, which runs <code>mise trust --yes</code>, <code>mise install</code>, and <code>mise run setup</code> for Worktrunk worktrees (assuming <code>mise</code> is already installed and on <code>PATH</code>).</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/src/commands/project/validate.rs"><code>src/commands/project/validate.rs</code></a> and <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/setup.rs"><code>src/commands/project/setup.rs</code></a>, which already inspect the <code>mise.toml</code> pin, <code>.workbench</code> link, and <code>.claude/settings.json</code> / <code>.omp/config.yml</code> declarations.</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/src/commands/project/init/mod.rs"><code>src/commands/project/init/</code></a>, which scaffolds Workbench-owned files non-destructively and returns a structured receipt.</li>
+</ul>
+<p>Preserve:</p>
+<ul>
+<li><code>.workbench</code> remaining a gitignored, <code>mise</code>-managed symlink.</li>
+<li><code>workbench project validate</code> remaining CI-safe and checking repository invariants.</li>
+<li><code>workbench project init</code> never overwriting existing files and remaining idempotent.</li>
+<li>The hook-free harness declarations (<code>.claude/settings.json</code> and <code>.omp/config.yml</code>).</li>
+</ul>
+<p>Compromised or missing today:</p>
+<ul>
+<li>No zero-prerequisite bootstrap entrypoint exists for a machine without <code>mise</code>.</li>
+<li>No machine-readiness check (<code>doctor</code>) exists to verify agent-shell <code>PATH</code>/shims, <code>hk</code> hooks, Beads replica state, or <code>gh</code> auth.</li>
+<li><code>AGENTS.md</code> gives no actionable cold-start recovery sequence for an agent session opened before <code>mise install</code>.</li>
+<li>No guide explains joining an existing Workbench project to a new collaborator.</li>
+</ul>
+<h2 id="proposed-solution">Proposed solution <a class="heading-anchor" href="#proposed-solution" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Support both entry paths—<strong>terminal-first</strong> and <strong>agent-first</strong>—equally through four coordinated pieces:</p>
+<ol>
+<li><strong>A tiny POSIX bootstrap shim (<code>scripts/bootstrap</code>)</strong> scaffolded by <code>workbench project init</code> that ensures <code>mise</code> is installed, optionally configures shell profiles for both interactive terminals and non-interactive agent shells, trusts <code>mise.toml</code>, runs <code>mise install</code> and <code>mise run setup</code>, and hands off to <code>workbench project doctor</code>.</li>
+<li><strong><code>workbench project doctor</code> (wrapped as <code>mise run doctor</code>)</strong> inside the pinned CLI, which checks machine readiness—including spawning a clean non-interactive subshell to prove agent shells can find <code>mise</code> and its shims—and outputs structured JSON or plain-English next steps.</li>
+<li><strong>A self-bootstrapping <code>AGENTS.md</code> template</strong> that instructs any coding agent to check <code>.workbench/rules/workbench.md</code> first, run the bootstrap shim when missing, check <code>doctor</code> output (asking before configuring dotfiles), immediately read <code>.workbench/rules/workbench.md</code> to work in the current session without losing context, and offer <code>/reload-plugins</code> to activate native plugin skills.</li>
+<li><strong>A plain-language collaborator guide (<code>guides/joining-a-project.md</code>)</strong> covering both paths, linked from <code>README.md</code> and existing guides.</li>
+</ol>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">Terminal-first collaborator (fresh machine, no mise)
+</span></span><span class="line"><span class="cl">git clone &lt;repo&gt; &amp;&amp; cd &lt;repo&gt; &amp;&amp; ./scripts/bootstrap
+</span></span><span class="line"><span class="cl">  → installs mise if missing → offers guarded shell/agent-PATH setup
+</span></span><span class="line"><span class="cl">  → runs mise trust, mise install (.workbench linked), mise run setup
+</span></span><span class="line"><span class="cl">  → runs workbench project doctor --output text (shows any remaining steps like gh auth login)
+</span></span><span class="line"><span class="cl">  → opens agent harness → Workbench contract &amp; skills load immediately on turn 1
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">Agent-first collaborator (cloned repo, opened agent immediately)
+</span></span><span class="line"><span class="cl">Opens Claude Code / OMP / Codex / Cursor → says &#34;help me get set up&#34; (or starts working)
+</span></span><span class="line"><span class="cl">  → agent reads AGENTS.md → sees .workbench/rules/workbench.md is missing
+</span></span><span class="line"><span class="cl">  → runs ./scripts/bootstrap (non-interactive; does not touch dotfiles silently)
+</span></span><span class="line"><span class="cl">  → inspects workbench project doctor → asks user before running --configure-shell if agent PATH is missing
+</span></span><span class="line"><span class="cl">  → reads .workbench/rules/workbench.md immediately so work can proceed in this session
+</span></span><span class="line"><span class="cl">  → tells user they can run /reload-plugins (or /restart) to activate native plugin skills in place</span></span></code></pre></div><h2 id="detailed-design">Detailed design <a class="heading-anchor" href="#detailed-design" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<h3 id="1-zero-prerequisite-bootstrap-shim-scriptsbootstrap">1. Zero-prerequisite bootstrap shim (<code>scripts/bootstrap</code>) <a class="heading-anchor" href="#1-zero-prerequisite-bootstrap-shim-scriptsbootstrap" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p>Add a new embedded template <code>src/commands/project/templates/bootstrap</code> scaffolded by <code>workbench project init</code> to <code>scripts/bootstrap</code> with executable permissions (<code>0o755</code> on Unix).</p>
+<p>The script is portable POSIX <code>sh</code> (<code>#!/bin/sh</code>, <code>set -eu</code>), requires no tools beyond POSIX utilities and <code>curl</code>, and contains no project-specific build or dependency logic:</p>
+<ul>
+<li><strong>Flags:</strong>
+<ul>
+<li><code>--configure-shell</code>: configure the detected user shell&rsquo;s startup files idempotently without prompting (intended for agents after obtaining human confirmation, or scripted setups).</li>
+<li><code>--no-shell-config</code>: skip shell-profile inspection and prompts entirely.</li>
+<li><code>--help</code> / <code>-h</code>: print usage and exit 0.</li>
+</ul>
+</li>
+<li><strong>Step 1 — Locate or install <code>mise</code>.</strong>
+<ul>
+<li>Check <code>command -v mise</code>, then <code>&quot;$HOME/.local/bin/mise&quot;</code>.</li>
+<li>If absent, verify <code>curl</code> is available (otherwise exit non-zero with a clear message telling the user how to install <code>mise</code> via <code>https://mise.jdx.dev</code> or Homebrew), then run <code>curl -fsSL https://mise.run | sh</code>.</li>
+<li>Prepend <code>&quot;$HOME/.local/bin&quot;</code> to <code>PATH</code> for the remainder of the script so every subsequent <code>mise</code> call succeeds in the same process.</li>
+</ul>
+</li>
+<li><strong>Step 2 — Shell and agent-shell <code>PATH</code> / shims setup.</strong>
+<ul>
+<li>Detect the user&rsquo;s shell from <code>basename &quot;${SHELL:-}&quot;</code> (<code>zsh</code>, <code>bash</code>, <code>fish</code>).</li>
+<li>Define exact, marker-commented (<code># added by workbench bootstrap</code>), idempotent blocks so both interactive shells and non-interactive/login agent shells find <code>mise</code> and its shims:
+<ul>
+<li><strong>zsh:</strong>
+<ul>
+<li><code>~/.zshenv</code>: prepend <code>&quot;$HOME/.local/bin&quot;</code> and <code>&quot;$HOME/.local/share/mise/shims&quot;</code> to <code>PATH</code> when not already present (runs in <em>every</em> zsh invocation, including non-interactive agent subshells).</li>
+<li><code>~/.zprofile</code>: <code>eval &quot;$(&quot;$HOME/.local/bin/mise&quot; activate zsh --shims)&quot;</code> (or <code>mise</code> if on <code>PATH</code>) for macOS/Linux login and GUI-launched environments.</li>
+<li><code>~/.zshrc</code>: <code>eval &quot;$(&quot;$HOME/.local/bin/mise&quot; activate zsh)&quot;</code> for interactive terminals.</li>
+</ul>
+</li>
+<li><strong>bash:</strong>
+<ul>
+<li><code>~/.bash_profile</code> (or <code>~/.profile</code> if <code>~/.bash_profile</code> does not exist): prepend <code>&quot;$HOME/.local/bin&quot;</code> to <code>PATH</code> and <code>eval &quot;$(&quot;$HOME/.local/bin/mise&quot; activate bash --shims)&quot;</code>.</li>
+<li><code>~/.bashrc</code>: prepend <code>&quot;$HOME/.local/bin&quot;</code> and <code>&quot;$HOME/.local/share/mise/shims&quot;</code> to <code>PATH</code> for non-interactive shells that source it, and <code>eval &quot;$(&quot;$HOME/.local/bin/mise&quot; activate bash)&quot;</code> in interactive shells.</li>
+</ul>
+</li>
+<li><strong>fish:</strong>
+<ul>
+<li><code>~/.config/fish/config.fish</code>: <code>fish_add_path &quot;$HOME/.local/bin&quot;</code> plus the official <code>if status is-interactive ... mise activate fish | source; else ... mise activate fish --shims | source; end</code> block.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Guard every edit so running the script repeatedly never duplicates lines, and never write if equivalent <code>mise activate</code> / shim configuration is already present.</li>
+<li><strong>Consent boundary:</strong>
+<ul>
+<li>If <code>--no-shell-config</code> is passed, skip this step.</li>
+<li>If <code>--configure-shell</code> is passed, apply missing shell entries non-interactively and report each modified file.</li>
+<li>Otherwise, if stdin is a TTY (<code>[ -t 0 ]</code>), check whether any required entry is missing and prompt once (<code>Configure your &lt;shell&gt; profile so terminals and coding agents can find mise? [Y/n]</code>). Apply on yes; skip on no.</li>
+<li>Otherwise (non-interactive shell without <code>--configure-shell</code>, such as an agent running <code>./scripts/bootstrap</code>), do not edit dotfiles; let <code>workbench project doctor</code> report the missing agent-shell <code>PATH</code> and the exact remediation (<code>./scripts/bootstrap --configure-shell</code> or manual snippet).</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Step 3 — Trust, install, and set up the repository.</strong>
+<ul>
+<li>Resolve the repository root relative to the script&rsquo;s own directory (<code>cd</code> to repo root) so invoking <code>./scripts/bootstrap</code> from any working directory works.</li>
+<li>Run <code>mise trust --yes</code> on the repository root&rsquo;s <code>mise.toml</code>.</li>
+<li>Run <code>mise install</code> (installing <code>workbench</code>, <code>hk</code>, <code>gh</code>, <code>bd</code>, and project tools, and triggering the <code>postinstall</code> hook that links <code>.workbench</code>).</li>
+<li>If <code>mise tasks ls</code> includes <code>setup</code>, run <code>mise run setup</code>.</li>
+</ul>
+</li>
+<li><strong>Step 4 — Hand off to <code>workbench project doctor</code>.</strong>
+<ul>
+<li>Run <code>mise exec -- workbench project doctor --output text</code> as the final step.</li>
+<li>Exit with <code>doctor</code>&rsquo;s exit status so any remaining manual action (such as <code>gh auth login</code> or unconfigured agent-shell <code>PATH</code>) is surfaced clearly rather than silently swallowed, while printing a brief summary of next steps when <code>doctor</code> exits 0.</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-machine-readiness-check-workbench-project-doctor-and-mise-run-doctor">2. Machine-readiness check (<code>workbench project doctor</code> and <code>mise run doctor</code>) <a class="heading-anchor" href="#2-machine-readiness-check-workbench-project-doctor-and-mise-run-doctor" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p>Affecting <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/mod.rs"><code>src/commands/project/mod.rs</code></a>, <a href="/workbench/pr-preview/pr-18/guides/cli-reference/"><code>plugin/reference/cli.md</code></a>, <a href="/workbench/pr-preview/pr-18/guides/record-validation/"><code>guides/record-validation.md</code></a>, and <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/init/mise.rs"><code>src/commands/project/init/mise.rs</code></a>:</p>
+<ul>
+<li><strong>New command:</strong> <code>workbench project doctor</code> (<code>id: &quot;project.doctor&quot;</code>, <code>Effect::Reads</code>, <code>requires: &amp;[Requirement::Git]</code>, <code>dry_run: false</code>, <code>idempotent: true</code>).
+<ul>
+<li>Move <code>&quot;doctor&quot;</code> out of <code>project.validate</code>&rsquo;s <code>synonyms</code> and give <code>project.doctor</code> synonyms <code>[&quot;doctor&quot;, &quot;onboard&quot;, &quot;bootstrap&quot;, &quot;machine&quot;, &quot;ready&quot;, &quot;path&quot;, &quot;shims&quot;, &quot;diagnose&quot;, &quot;setup&quot;]</code>.</li>
+<li>Errors: <code>CheckFailed</code> (exit 1 when one or more checks have status <code>fail</code>), <code>InvalidArgument</code>, <code>PreconditionFailed</code> (not in a Git repository), <code>DependencyMissing</code> (no <code>git</code>).</li>
+<li><strong>Result schema (<code>DoctorReport</code>):</strong>
+<ul>
+<li><code>ready: bool</code> (<code>true</code> when <code>counts.fail == 0</code>),</li>
+<li><code>shell: Option&lt;String&gt;</code> (detected user shell name from <code>SHELL</code>, if any),</li>
+<li><code>counts: { ok: usize, warn: usize, fail: usize }</code>,</li>
+<li><code>checks: Vec&lt;DoctorCheck&gt;</code>, where each <code>DoctorCheck</code> has:
+<ul>
+<li><code>id: String</code> (stable kebab-case identifier),</li>
+<li><code>status: &quot;ok&quot; | &quot;warn&quot; | &quot;fail&quot;</code>,</li>
+<li><code>summary: String</code> (one-line status description),</li>
+<li><code>detail: Option&lt;String&gt;</code> (observed evidence: paths, subshell probe result, version mismatch),</li>
+<li><code>fix: Option&lt;String&gt;</code> (concrete command or snippet to resolve <code>warn</code>/<code>fail</code>).</li>
+</ul>
+</li>
+<li><code>nextSteps: Vec&lt;String&gt;</code> (deduplicated ordered human/agent actions when <code>ready</code> is false or warnings exist).</li>
+</ul>
+</li>
+<li><strong>Checks performed (in order):</strong>
+<ol>
+<li><code>mise-installed</code>: checks whether <code>mise</code> is available via <code>PATH</code> or <code>~/.local/bin/mise</code>. <code>fail</code> if missing (<code>fix</code>: run <code>./scripts/bootstrap</code> or install from <code>https://mise.jdx.dev</code>).</li>
+<li><code>agent-shell-path</code>: <strong>proves non-interactive agent shells can find <code>mise</code> and its shims.</strong>
+<ul>
+<li>Spawns a clean subshell for the detected shell (<code>zsh -c</code>, <code>bash -c</code>, or <code>fish -c</code> — plus a login subshell <code>zsh -lc</code> / <code>bash -lc</code> when applicable) with a minimal baseline <code>PATH</code> (<code>/usr/bin:/bin:/usr/sbin:/sbin</code>, matching how GUI/non-interactive agent runners start when user rc files are not inherited) to test:
+<ul>
+<li>whether <code>command -v mise</code> succeeds, and</li>
+<li>whether <code>mise</code>&rsquo;s shims directory (<code>~/.local/share/mise/shims</code>, or <code>MISE_DATA_DIR/shims</code>) is on <code>PATH</code> (or <code>workbench</code> resolves on <code>PATH</code>).</li>
+</ul>
+</li>
+<li>If both succeed in the clean non-interactive subshell: <code>ok</code>.</li>
+<li>If only the login subshell succeeds (e.g., bash where <code>~/.bash_profile</code> is configured for login/GUI apps, but plain non-interactive <code>bash -c</code> does not source rc files): <code>warn</code> with clear explanation that terminals/login-shell harnesses work while non-login <code>bash -c</code> runners need <code>mise exec --</code> or <code>PATH</code> inherited from the parent environment.</li>
+<li>If neither finds <code>mise</code> or its shims: <code>fail</code>, with <code>fix</code> naming <code>./scripts/bootstrap --configure-shell</code> and showing the exact lines for the user&rsquo;s shell.</li>
+<li>When <code>$SHELL</code> is unrecognized or unset: probes <code>sh -c</code> and reports <code>warn</code> if <code>mise</code>/shims are absent from baseline <code>PATH</code>.</li>
+</ul>
+</li>
+<li><code>mise-trusted</code>: checks whether the repository root&rsquo;s <code>mise.toml</code> is trusted by <code>mise</code> (when <code>mise</code> is installed and <code>mise.toml</code> exists). <code>fail</code> if untrusted (<code>fix</code>: <code>mise trust --yes</code>).</li>
+<li><code>package-link</code>: reuses <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/setup.rs"><code>src/commands/project/setup.rs</code></a> (<code>read_pin</code> and <code>read_link</code>). Verifies <code>.workbench</code> exists, is not dangling, and matches the pinned <code>mise.toml</code> version (exempting Workbench&rsquo;s working-tree repository as <code>project validate</code> does). <code>fail</code> if missing, dangling, or mismatched (<code>fix</code>: <code>mise install</code>).</li>
+<li><code>git-hooks</code>: verifies <code>hk</code> hooks are installed for this checkout:
+<ul>
+<li>Checks <code>git config --get core.hooksPath</code>: if set to a non-empty path (such as <code>.beads/hooks</code>), <code>fail</code> because Git will bypass <code>hk</code>-managed hooks (<code>fix</code>: unset <code>core.hooksPath</code> and run <code>hk install --mise</code>).</li>
+<li>If <code>hk.pkl</code> exists in the repo, checks that <code>.git/hooks/commit-msg</code> (resolved via <code>git rev-parse --git-path hooks/commit-msg</code>, so worktrees work correctly) exists and invokes <code>hk</code>. <code>fail</code> if missing (<code>fix</code>: <code>mise run setup</code> or <code>hk install --mise</code>).</li>
+</ul>
+</li>
+<li><code>beads</code>: if <code>.beads/config.yaml</code> exists in the repository, verifies <code>bd</code> is reachable and this machine&rsquo;s Beads replica is initialized and readable (e.g., <code>bd status</code> or checking the local Dolt database without touching the network). <code>fail</code> if <code>bd</code> is missing or the replica is uninitialized (<code>fix</code>: <code>mise run setup</code>). If the repository has no <code>.beads/config.yaml</code>, <code>ok</code> (&ldquo;Beads is not configured in this repository&rdquo;).</li>
+<li><code>gh-auth</code>: if <code>gh</code> is available, runs <code>gh auth status</code> with a bounded timeout (5 seconds, non-interactive). Reports <code>ok</code> when authenticated; reports <code>warn</code> (keeping exit status 0 so offline work is not blocked) when unauthenticated or unreachable, surfacing <code>gh auth login</code> in <code>nextSteps</code> and text output. If the <code>gh</code> binary itself is missing while pinned in <code>mise.toml</code>, reports <code>fail</code> (<code>fix</code>: <code>mise install</code>).</li>
+<li><code>harnesses</code>: reads <code>.claude/settings.json</code> and <code>.omp/config.yml</code> via <code>setup.rs</code>. Always <code>ok</code> when declared (or <code>warn</code> if missing, pointing to <code>workbench project init</code>), and includes a concise reminder in <code>detail</code>/text output for first-time Claude Code users (accept workspace trust) and mid-session bootstraps (run <code>/reload-plugins</code> in Claude Code or Oh My Pi).</li>
+</ol>
+</li>
+</ul>
+</li>
+<li><strong>Text output (<code>--output text</code>):</strong> Renders each check with a clear status marker (<code>ok</code>, <code>warn</code>, <code>fail</code>), one-line summary, and indented fix instructions, followed by a concise <code>Next steps</code> block when any action remains.</li>
+<li><strong>New <code>mise</code> task (<code>[tasks.doctor]</code>):</strong>
+<ul>
+<li><a href="https://github.com/markmals/workbench/blob/main/src/commands/project/init/mise.rs"><code>src/commands/project/init/mise.rs</code></a> adds <code>[tasks.doctor]</code> (<code>description = &quot;Check whether this machine and its agent shells are ready for this Workbench project&quot;</code>, <code>run = &quot;workbench project doctor --output text&quot;</code>) alongside <code>status</code> and <code>validate</code> when absent.</li>
+<li><code>workbench project doctor</code> is <strong>never</strong> added to <code>mise run check</code> or CI workflows.</li>
+</ul>
+</li>
+</ul>
+<h3 id="3-self-bootstrapping-agentsmd-and-workbench-project-init-updates">3. Self-bootstrapping <code>AGENTS.md</code> and <code>workbench project init</code> updates <a class="heading-anchor" href="#3-self-bootstrapping-agentsmd-and-workbench-project-init-updates" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<p>Affecting <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/templates/AGENTS.md"><code>src/commands/project/templates/AGENTS.md</code></a>, <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/init/plan.rs"><code>src/commands/project/init/plan.rs</code></a>, <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/init/apply.rs"><code>src/commands/project/init/apply.rs</code></a>, <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/init/scaffold.rs"><code>src/commands/project/init/scaffold.rs</code></a>, and <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/mod.rs"><code>src/commands/project/mod.rs</code></a>:</p>
+<ul>
+<li><strong>Executable file support in <code>project init</code>:</strong> Extend <code>Operation::Create</code> in <code>plan.rs</code> / <code>apply.rs</code> with an <code>executable: bool</code> flag (setting mode <code>0o755</code> on Unix when <code>true</code>), used for <code>scripts/bootstrap</code>.</li>
+<li><strong>Upgraded <code>AGENTS.md</code> init template:</strong> Replace the single passive sentence in <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/templates/AGENTS.md"><code>src/commands/project/templates/AGENTS.md</code></a> with a concise, imperative <strong>First-run setup</strong> section:
+<ul>
+<li>Instructs the agent to check whether <code>.workbench/rules/workbench.md</code> exists before beginning work.</li>
+<li>If <code>.workbench/rules/workbench.md</code> is missing or dangling (or <code>workbench</code> is not on <code>PATH</code>):
+<ol>
+<li>Run <code>./scripts/bootstrap</code> (which installs <code>mise</code> if absent, trusts <code>mise.toml</code>, runs <code>mise install</code> to link <code>.workbench</code>, runs <code>mise run setup</code>, and runs <code>workbench project doctor</code>).</li>
+<li>Inspect <code>workbench project doctor</code> output: if <code>agent-shell-path</code> fails, ask the human for permission to update their shell profile and run <code>./scripts/bootstrap --configure-shell</code> (or share the printed lines); if <code>gh-auth</code> warns, guide them through <code>gh auth login</code>.</li>
+<li><strong>Stay in the current session:</strong> immediately read <code>.workbench/rules/workbench.md</code> and follow it (reading any needed skill from <code>.workbench/skills/&lt;name&gt;/SKILL.md</code>), and orient with <code>workbench workflow status</code> (using <code>mise exec -- workbench workflow status</code> if <code>workbench</code> is not yet on <code>PATH</code> in this shell).</li>
+<li>Let the human know they can run <code>/reload-plugins</code> (in Claude Code or Oh My Pi; or <code>/restart</code> in Oh My Pi if needed) to load Workbench&rsquo;s native skills and contract in place without losing the conversation, or start a new session if their harness does not support hot reload.</li>
+</ol>
+</li>
+<li>Notes that in harnesses without Workbench plugin declarations (such as Cursor, Codex, or GitHub Copilot), the agent reads <code>.workbench/rules/workbench.md</code> and <code>.workbench/skills/&lt;name&gt;/SKILL.md</code> directly after bootstrap.</li>
+</ul>
+</li>
+<li><strong>Non-destructive <code>attention</code> check for existing <code>AGENTS.md</code>:</strong> Update <code>check_agents_line</code> in <code>plan.rs</code> so that when <code>AGENTS.md</code> already exists, <code>project init</code> reports an <code>attention</code> notice if it lacks <code>.workbench</code> or does not mention <code>scripts/bootstrap</code> (never modifying an existing <code>AGENTS.md</code>).</li>
+<li><strong>Keep <code>workbench project validate</code> backwards-compatible:</strong> <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/validate.rs"><code>src/commands/project/validate.rs</code></a> does <strong>not</strong> require <code>scripts/bootstrap</code> or the new <code>AGENTS.md</code> wording, so upgrading Workbench from <code>3.0.x</code> to <code>3.1.0</code> breaks no existing repository&rsquo;s CI.</li>
+</ul>
+<h3 id="4-collaborator-guide-contract-updates-and-dogfooding">4. Collaborator guide, contract updates, and dogfooding <a class="heading-anchor" href="#4-collaborator-guide-contract-updates-and-dogfooding" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li><strong>New guide <code>guides/joining-a-project.md</code></strong> (<code>id: guide.joining-a-project</code>, <code>title: Joining a Workbench Project</code>):
+<ul>
+<li>Written in plain, approachable language for someone joining an existing Workbench repository (assuming only that they can clone a repo or open it in an editor/agent).</li>
+<li>Covers both equal starting paths:
+<ul>
+<li><strong>Option 1 — Run one command first (<code>./scripts/bootstrap</code>)</strong> before opening your coding agent (the smoothest path: <code>.workbench</code> already exists before session 1 starts).</li>
+<li><strong>Option 2 — Open your coding agent first</strong> and ask it to help you get set up (explains what the agent will do, why it may ask to configure your shell profile for <code>mise</code>, and how <code>/reload-plugins</code> avoids starting over).</li>
+</ul>
+</li>
+<li>Explains <code>gh auth login</code>, Claude Code&rsquo;s workspace trust dialog, <code>mise run doctor</code>, and <code>mise run status</code> in plain English.</li>
+<li>Includes a short troubleshooting section (agent shell can&rsquo;t find <code>mise</code> or <code>workbench</code>, dangling <code>.workbench</code>, Claude Code trust in worktrees).</li>
+</ul>
+</li>
+<li><strong>Updates to existing docs:</strong>
+<ul>
+<li><a href="https://github.com/markmals/workbench/blob/main/README.md"><code>README.md</code></a>, <a href="/workbench/pr-preview/pr-18/guides/getting-started/"><code>guides/getting-started.md</code></a>, and <a href="/workbench/pr-preview/pr-18/guides/adopting-workbench/"><code>guides/adopting-workbench.md</code></a>: add a clear pointer at the top distinguishing &ldquo;Joining an existing Workbench project&rdquo; (<code>guides/joining-a-project.md</code>) from &ldquo;Adding Workbench to a project&rdquo;, and document <code>scripts/bootstrap</code> and <code>mise run doctor</code>.</li>
+<li><a href="/workbench/pr-preview/pr-18/guides/record-validation/"><code>guides/record-validation.md</code></a>: add a section specifying <code>workbench project doctor</code> alongside <code>workbench project validate</code> and <code>workbench context show</code>.</li>
+<li><a href="https://github.com/markmals/workbench/blob/main/plugin/rules/workbench.md"><code>plugin/rules/workbench.md</code></a> and <a href="https://github.com/markmals/workbench/blob/main/plugin/output-styles/workbench.md"><code>plugin/output-styles/workbench.md</code></a> (keeping both bodies identical): list <code>doctor</code> alongside <code>status</code>, <code>validate</code>, <code>beads:sync</code>, <code>beads:claim</code>, and <code>beads:close</code> in the Tasks section, and mention <code>workbench project doctor</code> for diagnosing machine setup issues.</li>
+</ul>
+</li>
+<li><strong>Dogfooding in Workbench itself:</strong>
+<ul>
+<li>Add <code>scripts/bootstrap</code> to this repository, add <code>[tasks.doctor]</code> to <a href="https://github.com/markmals/workbench/blob/main/mise.toml"><code>mise.toml</code></a>, and update <a href="https://github.com/markmals/workbench/blob/main/AGENTS.md"><code>AGENTS.md</code></a> with the self-bootstrapping cold-start section (tailored to Workbench&rsquo;s working-tree <code>mise run setup</code> link).</li>
+</ul>
+</li>
+</ul>
+<h2 id="acceptance-criteria">Acceptance criteria <a class="heading-anchor" href="#acceptance-criteria" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> In a clean environment with no <code>mise</code> installed and a minimal <code>PATH</code>, running <code>./scripts/bootstrap</code> in a freshly cloned Workbench project installs <code>mise</code>, trusts <code>mise.toml</code>, runs <code>mise install</code> (linking <code>.workbench</code>) and <code>mise run setup</code>, and runs <code>workbench project doctor</code>.</li>
+<li><input disabled="" type="checkbox"> In non-interactive mode (no TTY), <code>./scripts/bootstrap</code> never edits shell dotfiles unless <code>--configure-shell</code> is explicitly passed; with <code>--configure-shell</code> (or interactive confirmation), it idempotently configures interactive activation and non-interactive/login <code>PATH</code>/shims for <code>zsh</code>, <code>bash</code>, and <code>fish</code> without duplicating lines on reruns.</li>
+<li><input disabled="" type="checkbox"> <code>workbench project doctor</code> verifies <code>mise-installed</code>, <code>agent-shell-path</code> (by probing a clean non-interactive subshell for both <code>mise</code> and shims), <code>mise-trusted</code>, <code>package-link</code>, <code>git-hooks</code>, <code>beads</code>, <code>gh-auth</code>, and <code>harnesses</code>, returns schema-validated JSON and readable <code>--output text</code>, exits <code>0</code> when all checks are <code>ok</code>/<code>warn</code>, and exits <code>1</code> (<code>CHECK_FAILED</code>) when any check is <code>fail</code>.</li>
+<li><input disabled="" type="checkbox"> <code>workbench project init</code> creates <code>scripts/bootstrap</code> with executable permissions (<code>0o755</code>), adds <code>[tasks.doctor]</code> to <code>mise.toml</code>, writes the self-bootstrapping <code>AGENTS.md</code> template when absent, and never overwrites existing files; <code>workbench project validate</code> continues to pass on existing Workbench 3.0 projects that lack <code>scripts/bootstrap</code>.</li>
+<li><input disabled="" type="checkbox"> An agent session opened in a fresh clone <em>before</em> <code>.workbench</code> exists follows the self-bootstrapping <code>AGENTS.md</code> to run <code>./scripts/bootstrap</code>, surface any <code>doctor</code> follow-ups, read <code>.workbench/rules/workbench.md</code> immediately in the same session, and instruct the user on <code>/reload-plugins</code> (or <code>/restart</code>).</li>
+<li><input disabled="" type="checkbox"> <code>guides/joining-a-project.md</code>, <code>guides/record-validation.md</code>, <code>plugin/reference/cli.md</code>, <code>plugin/rules/workbench.md</code>, <code>plugin/output-styles/workbench.md</code>, <code>README.md</code>, and Workbench&rsquo;s own <code>AGENTS.md</code> and <code>scripts/bootstrap</code> pass <code>mise run check</code> (including Hugo dead-link checking and CLI reference/example registry tests).</li>
+</ul>
+<h2 id="compatibility">Compatibility <a class="heading-anchor" href="#compatibility" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>No breaking compatibility impact. This is a <strong>minor</strong> release (<code>3.x.0</code>):</p>
+<ul>
+<li>Existing Workbench 3.0 repositories continue to pass <code>workbench project validate</code> and <code>mise run check</code> unchanged.</li>
+<li>Existing repositories adopt the new onboarding pieces opt-in by bumping their <code>mise.toml</code> pin, running <code>mise install</code>, and running <code>workbench project init</code> (which creates <code>scripts/bootstrap</code> and adds <code>[tasks.doctor]</code> without touching existing files, and reports an <code>attention</code> notice if <code>AGENTS.md</code> lacks the bootstrap pointer).</li>
+<li><code>workbench project doctor</code> is additive; existing CLI commands keep their arguments, output schemas, and exit codes (only <code>&quot;doctor&quot;</code> moves from <code>project.validate</code>&rsquo;s search synonyms to <code>project.doctor</code>).</li>
+</ul>
+<h2 id="implications-on-adoption">Implications on adoption <a class="heading-anchor" href="#implications-on-adoption" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li><strong>Requirements:</strong> No new runtime dependencies. <code>scripts/bootstrap</code> requires only POSIX <code>sh</code> and <code>curl</code> (macOS and Linux).</li>
+<li><strong>Existing projects:</strong> Rerunning <code>workbench project init</code> after updating the Workbench pin adds <code>scripts/bootstrap</code> and <code>[tasks.doctor]</code> automatically and flags <code>AGENTS.md</code> under <code>attention</code> so the maintainer can add the self-bootstrapping block.</li>
+<li><strong>Collaborator machines:</strong> Shell-profile edits are always opt-in (prompted in interactive runs, gated behind <code>--configure-shell</code> in non-interactive/agent runs) and clearly marked with <code># added by workbench bootstrap</code> so they are easy to inspect or remove.</li>
+<li><strong>Reversal:</strong> Delete <code>scripts/bootstrap</code>, remove <code>[tasks.doctor]</code> from <code>mise.toml</code>, and revert <code>AGENTS.md</code>; pinning an earlier <code>3.0.x</code> release removes <code>workbench project doctor</code>.</li>
+</ul>
+<h2 id="scope">Scope <a class="heading-anchor" href="#scope" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li>The <code>scripts/bootstrap</code> POSIX shim template and executable-file creation in <code>workbench project init</code>.</li>
+<li>The <code>workbench project doctor</code> command, its registry entry, output schema, unit/integration tests, and <code>[tasks.doctor]</code> in <code>mise.toml</code> init scaffolding.</li>
+<li>The self-bootstrapping <code>AGENTS.md</code> template and <code>project init</code> attention check.</li>
+<li><code>guides/joining-a-project.md</code>, updates to <code>guides/record-validation.md</code>, <code>guides/getting-started.md</code>, <code>guides/adopting-workbench.md</code>, <code>README.md</code>, <code>plugin/rules/workbench.md</code>, <code>plugin/output-styles/workbench.md</code>, and generated <code>plugin/reference/cli.md</code>.</li>
+<li>Dogfooding <code>scripts/bootstrap</code>, <code>[tasks.doctor]</code>, and updated <code>AGENTS.md</code> in Workbench itself.</li>
+</ul>
+<h3 id="out-of-scope">Out of scope <a class="heading-anchor" href="#out-of-scope" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
+<ul>
+<li><strong>Git forge visibility for <code>.workbench</code> skills/rules</strong> (such as generating a committed skill catalog or pinned GitHub links in <code>.agents/</code>): deliberately separated so this proposal stays focused on machine and session onboarding.</li>
+<li><strong>Harness lifecycle hooks</strong> (such as a Claude Code <code>SessionStart</code> hook for <code>mise hook-env</code> or auto-bootstrap): excluded to keep Proposals 0006 and 0007&rsquo;s hook-free contract intact.</li>
+<li><strong>Windows native bootstrap scripts (<code>.ps1</code> / <code>.cmd</code>):</strong> Workbench does not currently ship Windows release targets (<a href="/workbench/pr-preview/pr-18/proposals/0007-depend-on-workbench/">proposal.0007</a>).</li>
+<li><strong>Requiring <code>scripts/bootstrap</code> or self-bootstrapping <code>AGENTS.md</code> in <code>workbench project validate</code>:</strong> would break existing Workbench 3.0 repositories on a minor upgrade.</li>
+<li><strong>Project-specific credentials or external service onboarding</strong> (e.g., 1Password/Varlock vault setup, cloud tokens, VPNs): each project owns those in its own <code>setup</code> task and <code>AGENTS.md</code>.</li>
+</ul>
+<h2 id="preview">Preview <a class="heading-anchor" href="#preview" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li><strong>Repository shape:</strong> CLI, harness plugin, and documentation site.</li>
+<li><strong>Artifact:</strong> A built release archive (or manually dispatched <code>3.x.0-rc.&lt;n&gt;</code> prerelease, with owner confirmation if published) exercised in a disposable fresh-clone fixture, plus this pull request&rsquo;s documentation site preview (<code>https://markmals.github.io/workbench/pr-preview/pr-17/</code>).</li>
+<li><strong>Reason:</strong> Onboarding and agent-shell <code>PATH</code> bugs only show up when executed on a clean <code>HOME</code> and minimal <code>PATH</code> inside a real clone and real harness sessions; prose or unit tests alone cannot prove the end-to-end collaborator experience.</li>
+<li><strong>Exercise:</strong>
+<ol>
+<li>In a disposable <code>HOME</code> with <code>mise</code> absent from <code>PATH</code>, clone a fixture Workbench project and run <code>./scripts/bootstrap</code> interactively; confirm <code>mise</code> installs, shell setup prompts cleanly, <code>.workbench</code> links, hooks and Beads initialize, and <code>workbench project doctor</code> reports <code>agent-shell-path: ok</code>.</li>
+<li>In a second disposable <code>HOME</code> without running <code>./scripts/bootstrap</code> first, open a fresh agent session (Claude Code and OMP), ask it to help get set up, observe it run <code>./scripts/bootstrap</code>, ask before <code>--configure-shell</code>, read <code>.workbench/rules/workbench.md</code>, and verify <code>/reload-plugins</code> (and <code>/restart</code> in OMP if needed).</li>
+<li>Read <code>guides/joining-a-project.md</code> and the updated CLI reference on the PR documentation site preview.</li>
+</ol>
+</li>
+<li><strong>Cleanup:</strong> Remove disposable <code>HOME</code> and fixture directories; if a public prerelease tag was created, delete it with owner confirmation after acceptance.</li>
+</ul>
+<h2 id="policies-and-decisions-checked">Policies and decisions checked <a class="heading-anchor" href="#policies-and-decisions-checked" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li><strong><code>policies/</code> and <code>decisions/</code>:</strong> Checked both directories; both currently contain only their <code>README.md</code> indexes, so no active policy or decision constrains or conflicts with this proposal.</li>
+<li><strong><a href="/workbench/pr-preview/pr-18/vision/"><code>VISION.md</code></a>:</strong> Honors every principle—no single artifact defines a feature, harness neutrality, mechanical verification (<code>workbench project doctor</code> checks real subshells rather than trusting prose), and ceremony earning its cost.</li>
+<li><strong><a href="https://github.com/markmals/workbench/blob/main/plugin/rules/enforcement-hierarchy.md"><code>plugin/rules/enforcement-hierarchy.md</code></a>:</strong> Uses Tier 1 (<code>scripts/bootstrap</code>, <code>workbench project doctor</code>, <code>mise run doctor</code>) and Tier 2 (<code>AGENTS.md</code> template) to catch setup failures deterministically instead of relying on Tier 3 reminders alone.</li>
+<li><strong><a href="/workbench/pr-preview/pr-18/proposals/0006-drop-harness-hooks-and-sync-beads/">Proposal 0006</a> &amp; <a href="/workbench/pr-preview/pr-18/proposals/0007-depend-on-workbench/">Proposal 0007</a>:</strong> Preserves the gitignored <code>.workbench</code> package model, hook-free harness declarations, and zero-Node footprint; limits the single committed shim to a tiny launcher while keeping all diagnostic logic in the pinned CLI.</li>
+</ul>
+<h2 id="future-directions">Future directions <a class="heading-anchor" href="#future-directions" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li><strong>Git forge browsability for pinned Workbench content:</strong> A separate proposal could explore surfacing pinned links (e.g., to <code>markmals/workbench/tree/v&lt;version&gt;/plugin/skills</code>) in a committed file or on the project&rsquo;s docs site so readers browsing a repository on GitHub can inspect active Workbench skills without vendoring them.</li>
+<li><strong>Windows onboarding:</strong> If Workbench adds Windows release targets, <code>workbench project init</code> could scaffold a companion PowerShell bootstrap shim and teach <code>doctor</code> to probe PowerShell profiles.</li>
+<li><strong>Optional Claude Code <code>mise hook-env</code> recipe:</strong> Power users who rely on project <code>[env]</code> variables inside non-interactive Claude Code Bash calls (beyond what <code>mise</code> shims provide) could opt into a documented user-level <code>~/.claude/settings.json</code> <code>SessionStart</code> snippet in the collaborator guide.</li>
+</ul>
+<h2 id="alternatives-considered">Alternatives considered <a class="heading-anchor" href="#alternatives-considered" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<ul>
+<li><strong>Hosted <code>curl ... | sh</code> one-liner only (no committed shim).</strong> Avoids adding any file to consumer repos, but asks less-technical users to find and paste a remote shell pipe URL from documentation rather than running a discoverable local entrypoint, and is frequently blocked or distrusted by corporate security policies.</li>
+<li><strong>Documentation-only onboarding (no shim, no <code>doctor</code>).</strong> Keeps the CLI and repo untouched, but leaves less-technical collaborators piecing together <code>mise</code> installation, <code>mise trust</code>, shell profiles for non-interactive agent shells, <code>mise install</code>, <code>mise run setup</code>, and <code>gh auth login</code> by hand—which is the exact failure mode that motivated this proposal.</li>
+<li><strong>Claude Code <code>SessionStart</code> hook for auto-bootstrap or <code>mise hook-env</code>.</strong> Runs automatically in Claude Code only, violates Proposal 0006/0007&rsquo;s hook-free design, still runs <em>after</em> synchronous plugin loading (so it cannot eliminate the cold-session reload step), and does nothing for OMP, Codex, Cursor, or human terminal sessions.</li>
+<li><strong>Unconditionally mutating shell dotfiles in <code>./scripts/bootstrap</code>.</strong> Simpler than gating on TTY / <code>--configure-shell</code>, but silently editing <code>~/.zshrc</code> or <code>~/.zprofile</code> when an agent runs a repo script violates user trust and surprises developers with custom shell setups.</li>
+<li><strong>Making <code>scripts/bootstrap</code> and self-bootstrapping <code>AGENTS.md</code> required in <code>workbench project validate</code>.</strong> Would guarantee uniformity across projects, but turns an additive onboarding improvement into a breaking major release that fails CI in every existing consumer repository on upgrade.</li>
+<li><strong>Switching Claude Code to a remote <code>github</code> marketplace source.</strong> Does not auto-install plugins from <code>.claude/settings.json</code>, still requires <code>mise</code> for the <code>workbench</code> CLI binary and OMP, and introduces a second version pin that can drift from <code>mise.toml</code>.</li>
+</ul>
+<h2 id="open-questions">Open questions <a class="heading-anchor" href="#open-questions" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>None. On 2026-12-03 the owner confirmed <code>scripts/bootstrap</code> as the path for the bootstrap shim.</p>
+
+<p class="source-link" data-pagefind-ignore><a href="https://github.com/markmals/workbench/blob/main/proposals/0008-collaborator-onboarding.md">View source</a></p>
+
+  </article>
+<aside class="toc" aria-label="On this page">
+  <p class="toc__title">On this page</p>
+  <nav id="TableOfContents">
+  <ul>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#motivation">Motivation</a></li>
+    <li><a href="#domain-grounding">Domain grounding</a>
+      <ul>
+        <li><a href="#established-context">Established context</a></li>
+        <li><a href="#repository-observations">Repository observations</a></li>
+        <li><a href="#relevant-constraints-and-principles">Relevant constraints and principles</a></li>
+        <li><a href="#quality-bar">Quality bar</a></li>
+        <li><a href="#remaining-uncertainty">Remaining uncertainty</a></li>
+      </ul>
+    </li>
+    <li><a href="#existing-baseline">Existing baseline</a></li>
+    <li><a href="#proposed-solution">Proposed solution</a></li>
+    <li><a href="#detailed-design">Detailed design</a>
+      <ul>
+        <li><a href="#1-zero-prerequisite-bootstrap-shim-scriptsbootstrap">1. Zero-prerequisite bootstrap shim (<code>scripts/bootstrap</code>)</a></li>
+        <li><a href="#2-machine-readiness-check-workbench-project-doctor-and-mise-run-doctor">2. Machine-readiness check (<code>workbench project doctor</code> and <code>mise run doctor</code>)</a></li>
+        <li><a href="#3-self-bootstrapping-agentsmd-and-workbench-project-init-updates">3. Self-bootstrapping <code>AGENTS.md</code> and <code>workbench project init</code> updates</a></li>
+        <li><a href="#4-collaborator-guide-contract-updates-and-dogfooding">4. Collaborator guide, contract updates, and dogfooding</a></li>
+      </ul>
+    </li>
+    <li><a href="#acceptance-criteria">Acceptance criteria</a></li>
+    <li><a href="#compatibility">Compatibility</a></li>
+    <li><a href="#implications-on-adoption">Implications on adoption</a></li>
+    <li><a href="#scope">Scope</a>
+      <ul>
+        <li><a href="#out-of-scope">Out of scope</a></li>
+      </ul>
+    </li>
+    <li><a href="#preview">Preview</a></li>
+    <li><a href="#policies-and-decisions-checked">Policies and decisions checked</a></li>
+    <li><a href="#future-directions">Future directions</a></li>
+    <li><a href="#alternatives-considered">Alternatives considered</a></li>
+    <li><a href="#open-questions">Open questions</a></li>
+  </ul>
+</nav>
+</aside>
+
+</div>
+
+    </main><footer class="site-footer">
+  <span>Workbench</span>
+  <a href="https://github.com/markmals/workbench">Repository</a>
+</footer>
+<dialog class="search" aria-label="Search" data-search-base="/workbench/pr-preview/pr-18/" data-search-bundle="/workbench/pr-preview/pr-18/pagefind/">
+  <div class="search__ui" id="search-ui"></div>
+  <p class="search__unavailable" hidden>Search runs over a built site. Build it with <code>mise run docs:build</code> and serve <code>docs/public</code>.</p>
+</dialog>
+
+  </body>
+</html>

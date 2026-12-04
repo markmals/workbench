@@ -37,6 +37,7 @@
     <li><a href="/workbench/pr-preview/pr-18/guides/choosing-a-preview/">Choosing a Preview</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/cli-reference/">CLI Reference</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/getting-started/" aria-current="page">Getting Started</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/guides/joining-a-project/">Joining a Workbench Project</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/current-specifications/">Keeping Current Specifications</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/keeping-the-record/">Keeping the Record</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/record-validation/">Record Validation and Workflow Status</a></li>
@@ -48,6 +49,7 @@
   <article class="content" data-pagefind-body><h1 id="getting-started">Getting Started</h1>
 
 <h2 id="i-want-to-use-workbench-what-do-i-do">I want to use Workbench. What do I do? <a class="heading-anchor" href="#i-want-to-use-workbench-what-do-i-do" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Joining a project that already uses Workbench? Read <a href="/workbench/pr-preview/pr-18/guides/joining-a-project/">Joining a Workbench Project</a> instead: clone it and run <code>./scripts/bootstrap</code>. This guide adds Workbench to a project.</p>
 <p>Add Workbench to your repository, write your project&rsquo;s vision, and use it for one small feature. You and the agent have different jobs, but you use the same orientation command whenever the work needs a next step.</p>
 <h2 id="what-workbench-is">What Workbench is <a class="heading-anchor" href="#what-workbench-is" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p>Workbench is a process kit for developing a project with a coding agent. No single artifact defines a feature: intent is written more than once in forms that can disagree. Each requirement has one current owner, such as an API&rsquo;s contract documentation, a schema, or a feature file. Tests encode it, guides explain it, and code implements it; disagreement between them is the signal to investigate. A proposal records each change to those sources and why it was made.</p>
@@ -69,7 +71,8 @@
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">workbench context show --output text
 </span></span><span class="line"><span class="cl">mise run validate</span></span></code></pre></div><p><code>context show</code> reports the pinned version, where <code>.workbench</code> points, which harnesses declare the package, and the Beads and site configuration. <code>mise run validate</code> checks your records and your Workbench setup; it passes with no violations in a fresh project. Then bootstrap the repository on this machine and run the complete gate:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">mise run setup
-</span></span><span class="line"><span class="cl">mise run check</span></span></code></pre></div><p><code>mise tasks</code> lists everything available. The agent runs <code>mise run check</code> before claiming a feature is ready.</p>
+</span></span><span class="line"><span class="cl">mise run check</span></span></code></pre></div><p><code>mise tasks</code> lists everything available. The agent runs <code>mise run check</code> before claiming a feature is ready. <code>mise run doctor</code> checks this machine rather than the project: whether mise, the shells your coding agent runs commands in, the <code>.workbench</code> link, the Git hooks, Beads, and <code>gh</code> are ready.</p>
+<p><code>project init</code> also created <code>scripts/bootstrap</code>, the one command a collaborator runs after cloning the project. Commit it with the rest, and point new teammates at <a href="/workbench/pr-preview/pr-18/guides/joining-a-project/">Joining a Workbench Project</a>.</p>
 <h3 id="if-the-gate-fails">If the gate fails <a class="heading-anchor" href="#if-the-gate-fails" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
 <p>Do not begin a feature with a failing baseline. Give the output to the agent and have it find the root cause; changing a gate or suppressing its failure is not a repair.</p>
 <h2 id="your-harness">Your harness <a class="heading-anchor" href="#your-harness" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>

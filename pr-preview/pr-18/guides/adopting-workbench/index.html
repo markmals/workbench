@@ -37,6 +37,7 @@
     <li><a href="/workbench/pr-preview/pr-18/guides/choosing-a-preview/">Choosing a Preview</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/cli-reference/">CLI Reference</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/getting-started/">Getting Started</a></li>
+    <li><a href="/workbench/pr-preview/pr-18/guides/joining-a-project/">Joining a Workbench Project</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/current-specifications/">Keeping Current Specifications</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/keeping-the-record/">Keeping the Record</a></li>
     <li><a href="/workbench/pr-preview/pr-18/guides/record-validation/">Record Validation and Workflow Status</a></li>
@@ -48,6 +49,7 @@
   <article class="content" data-pagefind-body><h1 id="adopting-workbench">Adopting Workbench</h1>
 
 <h2 id="how-do-i-add-workbench-to-a-project">How do I add Workbench to a project? <a class="heading-anchor" href="#how-do-i-add-workbench-to-a-project" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Joining a project that already uses Workbench? Read <a href="/workbench/pr-preview/pr-18/guides/joining-a-project/">Joining a Workbench Project</a> instead: clone it and run <code>./scripts/bootstrap</code>.</p>
 <p>Workbench is a package: the <code>workbench</code> command-line tool plus the process contract, rules, skills, templates, and documentation-site theme your harness loads. A project depends on one pinned release through <a href="https://mise.jdx.dev">mise</a>. <code>workbench project init</code> then adds the files Workbench owns, and the package itself stays out of the repository behind <code>.workbench</code>, a gitignored link that <code>mise install</code> keeps pointed at the pinned release.</p>
 <p>This guide covers a new repository, a project made from a holotype template, and an existing project, including one copied from the old Workbench template repository. A new project needs only step 1 and step 7. An existing project works through all of them.</p>
 <p>You need mise activated in your shell (see <a href="https://mise.jdx.dev/getting-started.html">mise&rsquo;s guide</a>), a Git repository, and the <a href="https://cli.github.com">GitHub CLI</a>. If mise is not activated, prefix each <code>workbench</code> command below with <code>mise x --</code>.</p>
@@ -68,7 +70,7 @@
 	<tbody>
 			<tr>
 					<td><code>mise.toml</code></td>
-					<td>The <code>postinstall</code> hook that links <code>.workbench</code>; pins for hk, gh, and Beads; the <code>status</code>, <code>validate</code>, <code>beads:sync</code>, <code>beads:claim</code>, and <code>beads:close</code> tasks</td>
+					<td>The <code>postinstall</code> hook that links <code>.workbench</code>; pins for hk, gh, and Beads; the <code>status</code>, <code>validate</code>, <code>doctor</code>, <code>beads:sync</code>, <code>beads:claim</code>, and <code>beads:close</code> tasks</td>
 			</tr>
 			<tr>
 					<td><code>.gitignore</code></td>
@@ -95,8 +97,12 @@
 					<td>Created when absent: the commit and change-file checks on every pull request except Knope&rsquo;s release pull request</td>
 			</tr>
 			<tr>
+					<td><code>scripts/bootstrap</code></td>
+					<td>Created when absent, executable: the one command a collaborator runs after cloning. It installs mise when missing, offers to configure their shell for terminals and coding agents, runs <code>mise install</code> and <code>mise run setup</code>, then <code>workbench project doctor</code>; <a href="/workbench/pr-preview/pr-18/guides/joining-a-project/">Joining a Workbench Project</a> explains it</td>
+			</tr>
+			<tr>
 					<td><code>AGENTS.md</code></td>
-					<td>Created when absent, as a stub stating that Workbench loads from <code>.workbench</code></td>
+					<td>Created when absent, as a stub stating that Workbench loads from <code>.workbench</code>, with the first-run steps for an agent opened before <code>.workbench</code> exists</td>
 			</tr>
 			<tr>
 					<td><code>VISION.md</code>, the <code>proposals/</code>, <code>policies/</code>, <code>decisions/</code>, and <code>guides/</code> READMEs, <code>.agents/commit-scopes</code>, <code>docs/hugo.toml</code></td>
@@ -121,7 +127,7 @@
 <ul>
 <li><strong>An edited skill or rule</strong> becomes a project skill in <code>.agents/skills/&lt;name&gt;/</code> or a project rule in <code>.agents/rules/&lt;name&gt;.md</code>, under a name of its own. Never reuse a Workbench skill or rule name: Oh My Pi ranks the package&rsquo;s skill above the project&rsquo;s while Claude Code loads both, so the same name behaves differently in each harness, and <code>workbench project validate</code> reports it.</li>
 <li><strong>An edited template</strong> stays at <code>.agents/templates/&lt;name&gt;</code>. A project template overrides the package&rsquo;s template of the same name, and the receipt marks it <code>different</code>. A template identical to the package&rsquo;s is marked <code>identical</code>, and you delete it in step 3.</li>
-<li><strong><code>AGENTS.md</code></strong> keeps only what is true of this project: its purpose and layout, commands beyond the task interface, platform rules, and how to preview a change. Delete the process contract you copied from Workbench; the package supplies it. Keep the line saying that Workbench loads from <code>.workbench</code>, a gitignored link <code>mise install</code> restores, so an agent that cannot see the contract still learns the fix. When <code>AGENTS.md</code> lacks it, the receipt says so.</li>
+<li><strong><code>AGENTS.md</code></strong> keeps only what is true of this project: its purpose and layout, commands beyond the task interface, platform rules, and how to preview a change. Delete the process contract you copied from Workbench; the package supplies it. Keep the line saying that Workbench loads from <code>.workbench</code>, a gitignored link <code>mise install</code> restores, so an agent that cannot see the contract still learns the fix, and add the first-run steps from the stub <code>project init</code> writes in a new project: when <code>.workbench/rules/workbench.md</code> is missing, run <code>./scripts/bootstrap</code>, ask before <code>--configure-shell</code>, read the contract in the same session, and offer <code>/reload-plugins</code>. When <code>AGENTS.md</code> lacks the <code>.workbench</code> line or the <code>scripts/bootstrap</code> step, the receipt says so.</li>
 <li><strong>A <code>CLAUDE.md</code></strong> you keep must contain the line <code>@AGENTS.md</code>, or Claude Code ignores <code>AGENTS.md</code>.</li>
 </ul>
 <h2 id="3-delete-the-vendored-copies">3. Delete the vendored copies <a class="heading-anchor" href="#3-delete-the-vendored-copies" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
