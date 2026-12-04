@@ -46,7 +46,7 @@
   <article class="content" data-pagefind-body><h1 id="teach-the-craft-of-a-finished-interface">Teach the Craft of a Finished Interface</h1>
 <aside class="record-header" aria-label="Record metadata" data-pagefind-ignore>
   <p class="record-header__note">This proposal records a change. The <a href="/workbench/pr-preview/pr-18/guides/current-specifications/">current specifications</a> state what applies now.</p>
-  <div class="record-header__summary"><code class="record-header__id">proposal.0009</code><span class="status status--draft">Draft</span>
+  <div class="record-header__summary"><code class="record-header__id">proposal.0009</code><span class="status status--awaiting-implementation">Awaiting implementation</span>
   </div>
   <dl class="record-header__details">
     <div><dt>Authors</dt><dd><span>markmals</span><span>claude-opus-5-5</span></dd></div>
@@ -62,7 +62,7 @@
 <p>This is not a feature anyone would propose. &ldquo;Make the app polished&rdquo; describes no capability, and a proposal must not record look and feel. The work belongs inside the work that already happens: implementation, where the agent makes first choices, and polish, where it makes the changes the human directs and suggests others. Both already run through <code>polishing-a-ui</code> or name it. The skill holds the loop and its boundaries, and nothing about the craft.</p>
 <h2 id="domain-grounding">Domain grounding <a class="heading-anchor" href="#domain-grounding" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <h3 id="established-context">Established context <a class="heading-anchor" href="#established-context" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
-<p>Mark named Rex 1.0.0 (Superlogical&rsquo;s terminal multiplexer for macOS and iOS, build 2275, generally available 3 December 2026) as the most polished app they use. It was studied in a disposable macOS 27 virtual machine through its accessibility and view trees, about 120 screenshots, and 30 Core Animation layer dumps of its running windows, and through its public website, documentation, changelog and press coverage. The evidence stays on Mark&rsquo;s Mac and is not published.</p>
+<p>Mark named Rex 1.0.0 (Superlogical&rsquo;s terminal multiplexer for macOS and iOS, build 2275, generally available 3 December 2026) as the most polished app they use. It was studied in a disposable macOS 27 virtual machine through its accessibility and view trees, about 120 screenshots, and 30 Core Animation layer dumps of its running windows; through static analysis of its shipped bundle (style data, asset catalogs, strings, type metadata); and through its public website, documentation, changelog and press coverage. The evidence stays on Mark&rsquo;s Mac and is not published.</p>
 <p>What generalizes, as observed in the running app:</p>
 <ul>
 <li>Every state is designed. Chrome has values for light and dark, active and inactive window, focused and unfocused regions, two densities and two material styles. An inactive window drops its live backdrop blur and dims its tab strip to 50 percent; an unfocused pane dims everything it draws to 70 percent.</li>
@@ -107,12 +107,7 @@
 </span></span><span class="line"><span class="cl">  current skill → one settings row and one error string, happy path only
 </span></span><span class="line"><span class="cl">  revised skill → the same behavior, plus inactive, empty, disabled and denied states designed;
 </span></span><span class="line"><span class="cl">                  stock controls at the right size; copy that gives the next step;
-</span></span><span class="line"><span class="cl">                  a one-line suggestion that a guided permission flow could be its own proposal</span></span></code></pre></div><p>Approaches, for the human to choose:</p>
-<ul>
-<li>A, recommended: everything in Workbench. The skill and its platform references ship in the package, so every project gets them through its pin.</li>
-<li>B: core in Workbench, platform references owned by project templates. The skill loads a project&rsquo;s platform reference when one exists. Workbench stays free of platform detail, but the craft lives in two places and versions twice.</li>
-</ul>
-<p><mark class="needs-clarification" title="Resolve with the human before acceptance"><span class="needs-clarification__label">Needs clarification</span> Approach A or B? A gives one home and one version; B keeps platform detail out of Workbench, as its vision prefers for stacks.</mark></p>
+</span></span><span class="line"><span class="cl">                  a one-line suggestion that a guided permission flow could be its own proposal</span></span></code></pre></div><p>The skill and its platform references ship in the Workbench package, so every project gets them through its pin. Mark chose this over keeping platform references in project templates (see <em>Alternatives considered</em>).</p>
 <h2 id="detailed-design">Detailed design <a class="heading-anchor" href="#detailed-design" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <h3 id="polishing-a-ui"><code>polishing-a-ui</code> <a class="heading-anchor" href="#polishing-a-ui" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
 <p><a href="https://github.com/markmals/workbench/blob/main/plugin/skills/polishing-a-ui/SKILL.md"><code>plugin/skills/polishing-a-ui/SKILL.md</code></a> keeps its name, its line between look and feel and what a feature does, its loop, its rules for keeping other representations true, its landing table and its stop rule. It changes as follows, and stays under about 140 lines.</p>
@@ -133,7 +128,7 @@
 <li>Integration surfaces the human will judge: menus and shortcuts, Settings layout and search, system permission prompts, Dock and menu bar status, notifications, the installer and the About window.</li>
 <li>Accessibility settings in custom drawing: Reduce Motion, Reduce Transparency, Increase Contrast.</li>
 <li>Checking a build: the view debugger and a debug build&rsquo;s layer tree for radii, strokes, shadows and opacities; Accessibility Inspector; appearance and accessibility overrides.</li>
-<li>Rex as a case study: measured values with the reason for each, offered as defaults to show the human. Values come only from observing the running app (its rendered output, view tree and layer state), never from its code, binaries or bundled files, and no screenshots, assets or strings are included.</li>
+<li>Rex as a named case study: its values with the reason for each, from the running app and its shipped bundle, offered as defaults to show the human.</li>
 </ul>
 <h3 id="naming-the-skill-where-look-and-feel-is-chosen">Naming the skill where look and feel is chosen <a class="heading-anchor" href="#naming-the-skill-where-look-and-feel-is-chosen" aria-label="Link to this section" data-pagefind-ignore>#</a></h3>
 <p>Each of these already says the agent chooses open look and feel to fit the project and platform. Each adds that it does so with <code>polishing-a-ui</code>:</p>
@@ -164,7 +159,7 @@
 <li>A web reference. There is no agreed reference web app to study yet. A separate research session follows this proposal: Mark chooses one or more candidates (ChatGPT, and others proposed at that time), they are studied as Rex was, through their running interfaces, computed styles, states, flows and copy, and the result is proposed as <code>references/web.md</code>. Until then, web projects get the platform-neutral habits only.</li>
 <li>Design tokens, design systems or starting policies. They remain project choices, as proposal 0004 decided.</li>
 <li>Building any capability the craft points to. Each one is a feature for a project&rsquo;s own proposal.</li>
-<li>Publishing the Rex evidence, or anything taken from Rex&rsquo;s code, binaries or bundled files.</li>
+<li>Publishing the raw Rex evidence (layer dumps, screenshots, extracted files). The reference carries the findings.</li>
 <li>Changes to the line between look and feel and what a feature does.</li>
 </ul>
 <h2 id="preview">Preview <a class="heading-anchor" href="#preview" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
@@ -177,7 +172,7 @@
 <ul>
 <li><code>policies/</code> and <code>decisions/</code> contain only their READMEs.</li>
 <li><a href="/workbench/pr-preview/pr-18/proposals/0004-make-room-for-ui-polish/">Proposal 0004</a>: this change keeps its line, its loop, its landing rules and its exclusion of design tokens. It adds knowledge to the skill 0004 created and does not move look and feel into proposals.</li>
-<li><a href="/workbench/pr-preview/pr-18/vision/"><code>VISION.md</code></a>: addressed under <em>Relevant constraints and principles</em>. Approach A is the one that tests &ldquo;must not assume a platform&rdquo;; references load only on their platform.</li>
+<li><a href="/workbench/pr-preview/pr-18/vision/"><code>VISION.md</code></a>: addressed under <em>Relevant constraints and principles</em>. Keeping platform references in Workbench tests &ldquo;must not assume a platform&rdquo;; each reference loads only on its platform.</li>
 </ul>
 <h2 id="future-directions">Future directions <a class="heading-anchor" href="#future-directions" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <ul>
@@ -190,13 +185,13 @@
 <li>A separate craft skill beside <code>polishing-a-ui</code>. Two skills about the same interface work would trigger together, overlap and drift. Mark chose to combine them.</li>
 <li>A template-owned skill in Mark&rsquo;s Apple templates (<a href="https://github.com/markmals/agentic-projects/pull/5">agentic-projects proposal 0011</a>). It reaches only projects made from those templates, and it duplicates <code>polishing-a-ui</code>&rsquo;s territory. Withdrawn.</li>
 <li>Rely on the global <code>impeccable</code> skill. It is web-only, not part of Workbench, and not grounded in a measured native app.</li>
+<li>Core in Workbench, platform references owned by project templates, loaded when a project has one. It keeps platform detail out of Workbench, but the craft lives in two places and versions twice. Mark chose to keep everything in Workbench.</li>
 <li>Encode the values as design tokens. Tokens fix one product&rsquo;s look; they do not teach an agent to design states, wording or accessibility, and proposal 0004 left tokens to projects.</li>
 <li>Wait for the web reference and ship both together. The Apple evidence is ready, and the platform-neutral habits help web projects now.</li>
 </ul>
 <h2 id="open-questions">Open questions <a class="heading-anchor" href="#open-questions" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <ul>
-<li>The choice between approaches A and B, under <em>Proposed solution</em>.</li>
-<li><mark class="needs-clarification" title="Resolve with the human before acceptance"><span class="needs-clarification__label">Needs clarification</span> Workbench is public. Should the Apple reference name Rex and give its measured values, or state the same defaults without naming their source?</mark></li>
+<li>None. Mark chose to keep platform references in Workbench and to name Rex and its values in the Apple reference.</li>
 </ul>
 <h2 id="acknowledgments">Acknowledgments <a class="heading-anchor" href="#acknowledgments" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p>Rex by Superlogical is the reference throughout. Its makers did not take part in this work.</p>
