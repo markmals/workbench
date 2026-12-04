@@ -2,7 +2,7 @@
 id: proposal.0008
 title: Collaborator Onboarding and Cold-Start Bootstrap
 authors: [markmals, antigravity]
-status: active-review
+status: implemented
 pull-request: https://github.com/markmals/workbench/pull/17
 issues: []
 supersedes: []
