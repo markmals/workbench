@@ -7,6 +7,8 @@ title: Getting Started
 
 ## I want to use Workbench. What do I do?
 
+Joining a project that already uses Workbench? Read [Joining a Workbench Project](./joining-a-project.md) instead: clone it and run `./scripts/bootstrap`. This guide adds Workbench to a project.
+
 Add Workbench to your repository, write your project's vision, and use it for one small feature. You and the agent have different jobs, but you use the same orientation command whenever the work needs a next step.
 
 ## What Workbench is
@@ -74,7 +76,9 @@ mise run setup
 mise run check
 ```
 
-`mise tasks` lists everything available. The agent runs `mise run check` before claiming a feature is ready.
+`mise tasks` lists everything available. The agent runs `mise run check` before claiming a feature is ready. `mise run doctor` checks this machine rather than the project: whether mise, the shells your coding agent runs commands in, the `.workbench` link, the Git hooks, Beads, and `gh` are ready.
+
+`project init` also created `scripts/bootstrap`, the one command a collaborator runs after cloning the project. Commit it with the rest, and point new teammates at [Joining a Workbench Project](./joining-a-project.md).
 
 ### If the gate fails
 

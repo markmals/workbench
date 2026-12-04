@@ -1,0 +1,178 @@
+#!/bin/sh
+# Sets up this machine to work on this Workbench project: installs mise when it is missing,
+# offers to configure your shell so terminals and coding agents find mise, trusts mise.toml,
+# installs the pinned tools, runs `mise run setup`, then checks the machine with
+# `workbench project doctor`. Safe to run again. Written by `workbench project init`.
+set -eu
+
+usage() {
+	cat <<'USAGE'
+Usage: ./scripts/bootstrap [--configure-shell | --no-shell-config]
+
+Sets up this machine for this project: installs mise if it is missing, trusts
+mise.toml, runs `mise install` and `mise run setup`, then runs
+`workbench project doctor` and exits with its status.
+
+At a terminal it asks before adding mise to your shell's startup files, so
+terminals and coding agents can find it. Without a terminal it never edits them.
+
+Options:
+  --configure-shell   Add mise to your shell's startup files without asking.
+  --no-shell-config   Leave your shell's startup files alone, and do not ask.
+  -h, --help          Show this help.
+USAGE
+}
+
+shell_config=ask
+for argument in "$@"; do
+	case "$argument" in
+	--configure-shell) shell_config=yes ;;
+	--no-shell-config) shell_config=no ;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	*)
+		printf 'bootstrap: unknown option %s\n\n' "$argument" >&2
+		usage >&2
+		exit 2
+		;;
+	esac
+done
+
+step() { printf '\n==> %s\n' "$*"; }
+
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$root"
+
+# 1. mise
+if ! command -v mise >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/mise" ]; then
+	if ! command -v curl >/dev/null 2>&1; then
+		echo "bootstrap: mise is not installed, and curl is not available to install it." >&2
+		echo "Install mise as https://mise.jdx.dev/getting-started.html describes (or 'brew install mise'), then run ./scripts/bootstrap again." >&2
+		exit 1
+	fi
+	step "Installing mise into ~/.local/bin"
+	curl -fsSL https://mise.run | sh
+fi
+PATH="$HOME/.local/bin:$PATH"
+export PATH
+mise=$(command -v mise)
+if [ "$mise" = "$HOME/.local/bin/mise" ]; then
+	# Written into startup files, so they keep working if the home directory moves.
+	mise_ref='"$HOME/.local/bin/mise"'
+else
+	mise_ref="\"$mise\""
+fi
+
+# 2. The shell's startup files. Agents run commands in non-interactive shells that read no
+# interactive startup file, so mise and its shims go on PATH where those shells look too.
+marker='# added by workbench bootstrap'
+shims_path='case ":$PATH:" in *":$HOME/.local/share/mise/shims:"*) ;; *) export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH" ;; esac'
+shell_path=${SHELL:-}
+shell_name=${shell_path##*/}
+
+# lacks FILE TEXT...: true when FILE contains none of TEXT, so mise is not set up there yet.
+lacks() {
+	file=$1
+	shift
+	[ -f "$file" ] || return 0
+	for text in "$@"; do
+		if grep -qF -- "$text" "$file"; then return 1; fi
+	done
+	return 0
+}
+
+# each_missing ACTION: runs `ACTION FILE BLOCK` for every block the shell's startup files lack.
+each_missing() {
+	case "$shell_name" in
+	zsh)
+		lacks "$HOME/.zshenv" 'mise/shims' 'activate zsh --shims' && "$1" "$HOME/.zshenv" "$shims_path"
+		lacks "$HOME/.zprofile" 'mise/shims' 'activate zsh --shims' &&
+			"$1" "$HOME/.zprofile" "eval \"\$($mise_ref activate zsh --shims)\""
+		lacks "$HOME/.zshrc" 'activate zsh' && "$1" "$HOME/.zshrc" "eval \"\$($mise_ref activate zsh)\""
+		;;
+	bash)
+		profile="$HOME/.bash_profile"
+		[ -f "$profile" ] || profile="$HOME/.profile"
+		lacks "$profile" 'mise/shims' 'activate bash --shims' &&
+			"$1" "$profile" "export PATH=\"\$HOME/.local/bin:\$PATH\"
+eval \"\$($mise_ref activate bash --shims)\""
+		lacks "$HOME/.bashrc" 'activate bash' &&
+			"$1" "$HOME/.bashrc" "case \$- in
+*i*) eval \"\$($mise_ref activate bash)\" ;;
+*) $shims_path ;;
+esac"
+		;;
+	fish)
+		lacks "$HOME/.config/fish/config.fish" 'activate fish' &&
+			"$1" "$HOME/.config/fish/config.fish" "fish_add_path \"\$HOME/.local/bin\"
+if status is-interactive
+    $mise_ref activate fish | source
+else
+    $mise_ref activate fish --shims | source
+end"
+		;;
+	esac
+	return 0
+}
+
+missing=0
+count() { missing=$((missing + 1)); }
+
+append() {
+	mkdir -p "$(dirname "$1")"
+	{
+		if [ -s "$1" ]; then echo; fi
+		echo "$marker"
+		printf '%s\n' "$2"
+	} >>"$1"
+	echo "Updated $1"
+}
+
+step "Shell setup"
+each_missing count
+case "$shell_name" in
+zsh | bash | fish)
+	if [ "$missing" -eq 0 ]; then
+		echo "Your $shell_name startup files already set up mise."
+	elif [ "$shell_config" = no ]; then
+		echo "Left your $shell_name startup files alone (--no-shell-config)."
+	elif [ "$shell_config" = yes ]; then
+		each_missing append
+	elif [ -t 0 ]; then
+		printf 'Configure your %s profile so terminals and coding agents can find mise? [Y/n] ' "$shell_name"
+		read -r answer || answer=n
+		case "$answer" in
+		'' | [Yy]*) each_missing append ;;
+		*) echo "Left your $shell_name startup files alone." ;;
+		esac
+	else
+		echo "Not changing your $shell_name startup files without a terminal to ask at."
+		echo "If the check below fails agent-shell-path, run ./scripts/bootstrap --configure-shell."
+	fi
+	;;
+*)
+	echo "Workbench sets up zsh, bash, and fish. Put ~/.local/bin and ~/.local/share/mise/shims on your shell's PATH yourself."
+	;;
+esac
+
+# 3. The project
+step "Trusting mise.toml"
+mise trust --yes "$root/mise.toml"
+step "Installing the project's tools"
+mise install
+if mise tasks info setup >/dev/null 2>&1; then
+	step "Running mise run setup"
+	mise run setup
+fi
+
+# 4. The machine check
+step "Checking this machine"
+status=0
+mise exec -- workbench project doctor --output text || status=$?
+if [ "$status" -eq 0 ]; then
+	echo
+	echo "This machine is set up. Open the project in your coding agent, and run 'mise run status' to see where the work stands."
+fi
+exit "$status"

@@ -70,7 +70,7 @@ mise run check   # the single blocking gate; CI runs it on every push
 mise run fmt     # format in place; accepts file paths
 ```
 
-`mise run check` is the gate. Nothing is done until it passes in this turn. No git hook runs it; CI does, on every push, and a pull request is marked ready or merged only after CI passes on its latest revision. The `status`, `validate`, `beads:sync`, `beads:claim`, and `beads:close` tasks wrap `workbench` commands for humans and git hooks. `mise tasks` lists everything the project defines.
+`mise run check` is the gate. Nothing is done until it passes in this turn. No git hook runs it; CI does, on every push, and a pull request is marked ready or merged only after CI passes on its latest revision. The `status`, `validate`, `doctor`, `beads:sync`, `beads:claim`, and `beads:close` tasks wrap `workbench` commands for humans and git hooks. When a tool, the `.workbench` link, a hook, Beads, or `gh` is missing on this machine, `workbench project doctor` (`mise run doctor`) says which and how to fix it. `mise tasks` lists everything the project defines.
 
 ## Work tracking
 

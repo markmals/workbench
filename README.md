@@ -16,6 +16,8 @@ The fix is not more review. It is making the agent commit to what it intends to 
 
 ## Quick start
 
+Joining a project that already uses Workbench? Clone it and run `./scripts/bootstrap`, or open it in your coding agent and ask for help getting set up. [Joining a Workbench Project](guides/joining-a-project.md) walks through both. To add Workbench to a project:
+
 1. Add Workbench to a Git repository, new or existing:
 
    ```sh
@@ -24,7 +26,7 @@ The fix is not more review. It is making the agent commit to what it intends to 
    mise install                           # link .workbench and install the tools init pinned
    ```
 
-   `workbench project init` creates what is missing and never overwrites a file; run it with `--dry-run` first to see what it will do. Its receipt lists what your project still has to supply, such as the `setup`, `check`, and `fmt` tasks. [Getting Started](guides/getting-started.md) walks through a new project, and [Adopting Workbench](guides/adopting-workbench.md) moves a project off a copy of Workbench.
+   `workbench project init` creates what is missing and never overwrites a file; run it with `--dry-run` first to see what it will do. Its receipt lists what your project still has to supply, such as the `setup`, `check`, and `fmt` tasks. It also writes `scripts/bootstrap`, which takes a collaborator's machine from a fresh clone to a working setup and finishes with `workbench project doctor`, the machine check `mise run doctor` also runs. [Getting Started](guides/getting-started.md) walks through a new project, and [Adopting Workbench](guides/adopting-workbench.md) moves a project off a copy of Workbench.
 
 2. Commit what `project init` wrote, and open the project in [Claude Code](https://code.claude.com) or [Oh My Pi](https://omp.sh). Both load Workbench from `.workbench`, through the harness declarations `project init` wrote. Claude Code asks you to trust the folder first.
 3. Write your project's vision with your agent. `project init` starts `VISION.md` from Workbench's template.
@@ -122,6 +124,7 @@ Defects an agent finds along the way get filed in [Beads](https://github.com/ste
 | `knope.toml`, `.changeset/`                | The release configuration, and the pending change files Knope turns into the changelog and release notes.                     |
 | `.agents/commit-scopes`                    | This repository's commit scopes beyond Workbench's built-in process scopes.                                                   |
 | `mise.toml`                                | Every pinned tool and every task. `mise.lock` pins the downloads.                                                             |
+| `scripts/bootstrap`                        | The one command a collaborator runs after cloning: mise, the pinned tools, `mise run setup`, then `workbench project doctor`. |
 | `hk.pkl`                                   | Every git hook: formatting, Scoped Commits, and the Beads steps, including the Beads sync on push and pull.                   |
 | `dprint.json`                              | Formatting for Markdown, JSON, YAML, and TOML.                                                                                |
 | `.github/workflows/`                       | Continuous integration, the release, the preview, and the published site.                                                     |
@@ -137,6 +140,7 @@ Prose is the tier most likely to be missed, so anything checkable is a check.
 mise run check       # the gate: the Rust tests, hk's checks, records, the site
 mise run fmt         # format in place; accepts file paths
 mise run validate    # records, and the project's Workbench setup
+mise run doctor      # this machine: mise, agent shells, the link, hooks, Beads, gh
 mise run docs:build  # the site builds, with no dead links
 ```
 

@@ -11,6 +11,7 @@ use tempfile::TempDir;
 
 pub mod fake_bd;
 pub mod fake_gh;
+pub mod fake_mise;
 
 pub fn plugin_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("plugin")
@@ -119,6 +120,14 @@ impl Fixture {
         self
     }
 
+    /// Writes an executable shell script at `relative`, off the PATH `workbench` sees.
+    pub fn executable(&self, relative: &str, script: &str) -> &Fixture {
+        self.write(relative, &format!("#!/bin/sh\n{script}\n"));
+        fs::set_permissions(self.path(relative), fs::Permissions::from_mode(0o755))
+            .expect("an executable script");
+        self
+    }
+
     pub fn set_env(&mut self, key: &str, value: &str) -> &mut Fixture {
         self.env.push((key.to_string(), value.to_string()));
         self
@@ -217,12 +226,23 @@ pub fn assert_matches_output_schema(path: &[&str], result: &Value) {
 }
 
 /// The project every registered example runs in: a Workbench project with records, a package
-/// link, and fake `bd` and `gh` programs. Extend it when a new example needs more.
+/// link, and fake `bd`, `gh`, and `mise` programs, on a machine with an empty home directory
+/// and a `SHELL` Workbench does not configure. Extend it when a new example needs more.
 pub fn example_project() -> Fixture {
     let mut fixture = Fixture::git();
     fake_bd::example_replica(fake_bd::EXAMPLE_CLAIMANT).install(&fixture);
     fake_gh::install_fake_gh(&fixture, "main", "main", &serde_json::json!([]));
+    fake_mise::install_fake_mise(&fixture);
     fixture.set_env("BEADS_ACTOR", fake_bd::EXAMPLE_CLAIMANT);
+    let home = fixture.path(".fixture-bin/home");
+    fs::create_dir_all(&home).expect("a home directory");
+    fixture
+        .set_env("HOME", &home.display().to_string())
+        .set_env(
+            "MISE_DATA_DIR",
+            &home.join(".local/share/mise").display().to_string(),
+        )
+        .set_env("SHELL", "/bin/sh");
     fixture.link_package();
     fixture
         .write(
@@ -293,4 +313,14 @@ pub fn declare_workbench(fixture: &Fixture) -> &Fixture {
 "#,
         )
         .write(".omp/config.yml", "extensions:\n    - ./.workbench\n")
+}
+
+/// The absolute path of `program` on the test's own PATH.
+pub fn which(program: &str) -> PathBuf {
+    std::env::var("PATH")
+        .unwrap_or_default()
+        .split(':')
+        .map(|directory| Path::new(directory).join(program))
+        .find(|candidate| candidate.is_file())
+        .unwrap_or_else(|| panic!("{program} is not on PATH"))
 }

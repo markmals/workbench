@@ -25,6 +25,7 @@ pub fn assert_mise_entries(fixture: &Fixture) {
     );
     for (task, run) in [
         ("status", "workbench workflow status --output text"),
+        ("doctor", "workbench project doctor --output text"),
         ("beads:sync", "workbench beads sync --output text"),
         ("beads:claim", "workbench beads claim --output text"),
         ("beads:close", "workbench beads close --output text"),
@@ -91,6 +92,14 @@ pub fn assert_hooks_and_checks(fixture: &Fixture) {
 pub fn assert_records(fixture: &Fixture) {
     let agents = fixture.read("AGENTS.md");
     assert!(agents.contains("`.workbench`") && agents.contains("mise install"));
+    for step in [
+        "./scripts/bootstrap",
+        "--configure-shell",
+        ".workbench/rules/workbench.md",
+        "/reload-plugins",
+    ] {
+        assert!(agents.contains(step), "AGENTS.md lacks {step}");
+    }
     assert_dated_vision(fixture);
     for (readme, heading) in [
         ("proposals/README.md", "# Proposals"),
