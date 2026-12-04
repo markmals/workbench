@@ -6,7 +6,9 @@ The values come from Rex 1.0.0 (build 2275) by Superlogical, a terminal multiple
 
 ## Which framework draws what
 
-| Surface                                                                                              | Build it with                                                                                     |
+Fit the project's existing architecture first. Where it leaves the choice open, Rex's split is a sound default:
+
+| Surface                                                                                              | Rex builds it with                                                                                |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Chrome that animates or redraws often, or needs pixel control (tab bars, panes, toolbars, list rows) | AppKit or UIKit views backed by Core Animation layers, hosted in SwiftUI where the app is SwiftUI |
 | Forms, settings, onboarding pages, sheets                                                            | SwiftUI                                                                                           |
@@ -26,7 +28,7 @@ Build a surface from separate planes, bottom to top, each with its own color, op
 6. Strokes above content.
 7. Rim: a light sampled from what is behind the edge, in glass styles.
 
-Model the surface as data (shape, shadows, fill, material, strokes with width, alignment, blend mode and level, and patches per state) and render every surface with one view type. Rex keeps that data in JSON per style, so light, dark, inactive and compact are data, not code paths.
+Where a project draws many custom surfaces, consider modeling each as data (shape, shadows, fill, material, strokes with width, alignment, blend mode and level, and patches per state) rendered by one view type. Rex keeps that data in JSON per style, so light, dark, inactive and compact are data, not code paths. In a project with few custom surfaces, apply the plane order directly.
 
 Two measured examples:
 
@@ -65,8 +67,8 @@ Two measured examples:
 
 ## Color and state
 
-- Use semantic system colors for chrome text and separators (`labelColor`, `secondaryLabelColor`, `separatorColor`, `controlAccentColor`), so Increase Contrast and the user's accent still apply.
-- Express state as opacity of the foreground: hover 5% black in light and 7% white in dark; dividers 13.5% and 18%; text at 85, 62, 50 and 42 percent for primary, secondary, tertiary and timestamps; disabled icons 32%. Rex's ladder: 5, 7.5, 10, 13.5, 18, 30, 42, 50, 62, 85 percent.
+- Use semantic system colors for chrome text and separators (AppKit `labelColor`, `secondaryLabelColor`, `separatorColor`, `controlAccentColor`; UIKit `label`, `secondaryLabel`, `separator`, `tintColor`; SwiftUI `.primary`, `.secondary`, `.tint`), so Increase Contrast and the user's accent still apply.
+- Express state as opacity of the foreground: hover 5% black in light and 7% white in dark; dividers 13.5% and 18%; text at 85, 62, 50 and 42 percent for primary, secondary, tertiary and timestamps; disabled icons 32%. Rex's ladder: 5, 7.5, 10, 13.5, 18, 30, 42, 50, 62, 85 percent. Check text rungs against contrast (see _Accessibility_): on a light surface, 50 and 42 percent fall below 4.5:1, so raise them for small text that carries information.
 - Use one accent, sparingly: primary buttons, focus and selection rings, switches, the selected row. Rex's is a Display P3 blue.
 - Tint destructive actions with the red at 15% behind red text, rather than a solid red button, outside alerts.
 
@@ -115,9 +117,10 @@ Author the inactive look per surface. Never produce it with a global grayscale o
 
 These are look and feel when the proposal already includes the surface, and capabilities to suggest when it does not.
 
-- Menus in Apple's order and wording, with an ellipsis on commands that ask for more input, and items disabled when they would do nothing.
+- Menus in Apple's order and wording, with an ellipsis on commands that ask for more input, and items disabled when they would do nothing. Give standard commands their standard shortcuts. Define each command once, with its title and shortcut, and build menus, tooltips and any command palette from that definition so every surface shows the same keys, and a rebinding changes them all. Show a shortcut in a tooltip as keycap glyphs beside the label ("Command Palette ⇧⌘P").
 - Settings laid out like System Settings: a sidebar, grouped forms, and a status row for the account or service at the top.
-- Permission prompts that name the process macOS holds responsible. When the user must act in System Settings, open the exact pane and stay beside it until the permission is granted.
+- Settings search, when the project has it: index every setting with its breadcrumb ("Terminal › Cursor"), a one-line description and synonyms in the user's words ("too loud" finds Sound volume); filter the sidebar to matching panes; scroll to and highlight the chosen row; rank exact title matches first, since Rex's fuzzy matching buried them; say "No Results for “…”" with Apple's wording when nothing matches.
+- Permission prompts that name the process macOS holds responsible, and say why the permission is needed. Walking the user through System Settings (opening the exact pane, staying beside it, showing the gesture, updating as permission is granted) is a capability: build it when the proposal describes it, and otherwise suggest it.
 - Dock badge and Dock menu, menu bar extra, notifications, each switchable.
 - Support actions (copy version, copy debug info, diagnostics) in a menu, and an About window that shows one version everywhere.
 - A DMG with @1x and @2x background art and no Finder chrome; a Homebrew cask with complete `uninstall` and `zap` paths; signed updates that wait for a quiet moment.
@@ -127,7 +130,7 @@ These are look and feel when the proposal already includes the surface, and capa
 - Give every custom control its role, label and state (`accessibilityAddTraits(.isSelected)`, `setAccessibilitySelected`), and label icon-only buttons ("Close").
 - Describe visual-only previews in words ("Typography preview: regular, bold, and italic terminal text.").
 - Speak chords in full in accessibility values ("Shift Command N").
-- Keep secondary text and accents near 5:1 contrast in every theme, by construction.
+- Meet Apple's minimum contrast of 4.5:1 for text up to 17 pt and 3:1 for larger or bold text, in every theme and appearance, including text drawn at an opacity of the foreground. Check each text opacity against the surface it sits on.
 
 ## Checking your build
 

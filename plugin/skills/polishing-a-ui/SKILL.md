@@ -31,8 +31,7 @@ Apply these to every surface you build or touch, not only the one in the request
 - Design every state a surface can reach: light and dark; active and inactive window; focused and unfocused regions; hover, pressed, selected and disabled; empty, loading, partial, error, offline, permission denied and first run. A state you did not design is still shown, by accident. Disable a command that would do nothing right now rather than letting it fail.
 - Keep visual values few and relative. Derive a nested corner radius from its container: the inner radius is the outer radius minus the inset. Draw hairlines thin, translucent and aligned to device pixels. Keep shadows small and soft, pair a tight contact shadow with a wider ambient one, and never let a shadow show through its own translucent surface. Express hover, pressed, divider, secondary-text and disabled colors as opacities of the foreground color from one short ladder, so every appearance and theme inherits them. Dim unfocused regions by one factor. Prefer the system font and the system's semantic colors.
 - Keep motion short and purposeful: about 0.1 to 0.3 seconds, highly damped, and interruptible from wherever it is. Turn it off under the reduced-motion setting, and stop what is offscreen.
-- Show real content in previews, placeholders and empty states: a plausible host name, a real build line, the user's own name. Apply a choice live, and let each preview reflect the user's other current choices. Update status in place ("Install" becomes "Installed") rather than adding a confirmation.
-- Write each message to say who is acting, what will happen, and what to do next. Errors name what is accepted, confirmations state the consequence, and permission prompts name the real requester. What a message must convey comes from the proposal; its words are your draft. Use real typography: curly quotes, the ellipsis character, keycap glyphs.
+- Write each message to say who is acting, what will happen, and what to do next. Errors name what is accepted, confirmations state the consequence, and permission prompts name the real requester. What a message must convey comes from the proposal; its words are your draft. Use real content in previews, placeholders and empty states (a plausible host name, a real file name), and real typography: curly quotes, the ellipsis character, keycap glyphs.
 - Build accessibility into custom work. Every custom control reports its role, state and label; a visual-only preview gets a spoken description; contrast holds at every opacity you use; custom drawing honors reduced motion, reduced transparency and increased contrast.
 
 ## Before you show it
@@ -40,7 +39,7 @@ Apply these to every surface you build or touch, not only the one in the request
 On the running UI, before each handoff to the human:
 
 1. Walk every state the surface can reach, in both appearances, with the window active and inactive.
-2. Turn on the platform's reduced-motion, reduced-transparency and increased-contrast settings, and enlarge text where the platform supports it.
+2. Check the contrast of every text color against the surface it sits on, including text drawn at an opacity. Then turn on the platform's reduced-motion, reduced-transparency and increased-contrast settings, and enlarge text where the platform supports it.
 3. Operate each custom control with the keyboard alone and with the screen reader.
 4. Look for clipped, truncated or stale text at every size the window allows.
 5. Fix what you find, then tell the human what to look at.
