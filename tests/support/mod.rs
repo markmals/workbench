@@ -79,7 +79,10 @@ impl Fixture {
     pub fn git() -> Fixture {
         let fixture = Fixture::empty();
         fixture.git_command(&["init", "--quiet", "--initial-branch=main"]);
-        fixture.write(".gitignore", ".fixture-bin/\n.workbench\n");
+        fixture.write(
+            ".gitignore",
+            ".fixture-bin/\n.workbench\n.agents/plugins/workbench\n",
+        );
         fixture.commit_all("chore: start");
         fixture
     }
@@ -105,10 +108,17 @@ impl Fixture {
             .unwrap_or_else(|error| panic!("cannot read {relative}: {error}"))
     }
 
-    /// Links `.workbench` to this working tree's `plugin/`, as `mise install` links the release.
+    /// Links `.workbench` to this working tree's `plugin/` and copies what Antigravity loads
+    /// into `.agents/plugins/workbench/`, as `mise install` does with the release.
     pub fn link_package(&self) -> &Fixture {
         std::os::unix::fs::symlink(plugin_dir(), self.path(".workbench"))
             .expect("a .workbench link");
+        for directory in ANTIGRAVITY_CONTENT {
+            copy_directory(
+                &plugin_dir().join(directory),
+                &self.path(ANTIGRAVITY_COPY).join(directory),
+            );
+        }
         self
     }
 
@@ -157,12 +167,17 @@ impl Fixture {
     }
 
     pub fn run_in(&self, directory: &str, args: &[&str]) -> Outcome {
+        self.run_binary(Path::new(env!("CARGO_BIN_EXE_workbench")), directory, args)
+    }
+
+    /// Runs a copy of `workbench` at `binary`, for commands that read where their binary is.
+    pub fn run_binary(&self, binary: &Path, directory: &str, args: &[&str]) -> Outcome {
         let path = format!(
             "{}:{}",
             self.root().join(".fixture-bin").display(),
             std::env::var("PATH").unwrap_or_default()
         );
-        let mut command = Command::new(env!("CARGO_BIN_EXE_workbench"));
+        let mut command = Command::new(binary);
         command
             .args(args)
             .current_dir(self.path(directory))
@@ -176,6 +191,24 @@ impl Fixture {
             status: output.status.code().unwrap_or(-1),
             stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
             stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+        }
+    }
+}
+
+/// Antigravity's copy of the package, and the package directories it holds.
+pub const ANTIGRAVITY_COPY: &str = ".agents/plugins/workbench";
+pub const ANTIGRAVITY_CONTENT: [&str; 3] = [".antigravity-plugin", "rules", "skills"];
+
+/// Copies the directory tree at `from` to `to`, creating `to`.
+pub fn copy_directory(from: &Path, to: &Path) {
+    fs::create_dir_all(to).expect("a destination directory");
+    for entry in fs::read_dir(from).expect("a readable source directory") {
+        let entry = entry.expect("a directory entry");
+        let destination = to.join(entry.file_name());
+        if entry.file_type().expect("a file type").is_dir() {
+            copy_directory(&entry.path(), &destination);
+        } else {
+            fs::copy(entry.path(), destination).expect("a copied file");
         }
     }
 }

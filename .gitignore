@@ -11,9 +11,10 @@ Thumbs.db
 /dist/
 /artifacts/
 
-# The Workbench package link: machine-local, recreated by `mise run setup` here and by
-# `mise install` in a consumer.
+# The Workbench package link and Antigravity's copy of the package: machine-local, recreated by
+# `mise run setup` here (as links to plugin/) and by `mise install` in a consumer.
 .workbench
+.agents/plugins/workbench
 
 # mise — machine-local overrides and their lockfiles. mise.toml and mise.lock are committed.
 mise.local.toml

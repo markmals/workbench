@@ -52,8 +52,13 @@ run = [
 ]
 
 [tasks.link]
-description = "Link .workbench to this working tree's plugin/, as a consumer's `mise install` links the pinned release"
-run = "ln -sfn plugin .workbench"
+description = "Link .workbench and .agents/plugins/workbench to this working tree's plugin/, as a consumer's `mise install` links and copies the pinned release"
+# Antigravity follows a link only when its target is inside the repository, which plugin/ is.
+run = [
+    "ln -sfn plugin .workbench",
+    "mkdir -p .agents/plugins",
+    "ln -sfn ../../plugin .agents/plugins/workbench",
+]
 
 [tasks.check]
 description = "The single blocking gate: formatting, lint, tests, records, the site"

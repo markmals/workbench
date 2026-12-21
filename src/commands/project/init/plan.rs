@@ -13,8 +13,11 @@ use super::mise;
 use super::scaffold::{self, Site};
 use crate::commands::project::omp_config;
 use crate::commands::project::setup::{
-    self, CLAUDE_SETTINGS, MARKETPLACE, OMP_CONFIG, PACKAGE_PATH, PLUGIN,
+    self, ANTIGRAVITY_COPY, CLAUDE_SETTINGS, MARKETPLACE, OMP_CONFIG, PACKAGE_PATH, PLUGIN,
 };
+
+/// The machine-local paths `.gitignore` must ignore: the package link and Antigravity's copy.
+const IGNORED: [&str; 2] = [".workbench", ANTIGRAVITY_COPY];
 
 /// One write `project init` makes.
 pub enum Operation {
@@ -126,31 +129,37 @@ fn plan_mise(plan: &mut Plan, root: &Path, mut document: DocumentMut, site: Opti
     plan.add_to("mise.toml", document.to_string(), additions.added);
 }
 
-/// `.gitignore` with the package link, which is machine-local.
+/// `.gitignore` with the machine-local paths it lacks.
 fn plan_gitignore(plan: &mut Plan, root: &Path) {
-    let (path, entry) = (".gitignore", ".workbench");
+    let path = ".gitignore";
     let existing = match read_existing(root, path) {
         Ok(existing) => existing,
         Err(reason) => return plan.attention(path, reason),
     };
     let Some(mut contents) = existing else {
-        return plan.create(path, format!("{entry}\n"));
+        let created: String = IGNORED.iter().map(|entry| format!("{entry}\n")).collect();
+        return plan.create(path, created);
     };
-    if contents.lines().any(ignores_link) {
-        return plan.unchanged.push(path.to_string());
-    }
-    if !contents.is_empty() && !contents.ends_with('\n') {
+    let missing: Vec<String> = IGNORED
+        .iter()
+        .filter(|entry| !contents.lines().any(|line| ignores(line, entry)))
+        .map(|entry| entry.to_string())
+        .collect();
+    if !missing.is_empty() && !contents.is_empty() && !contents.ends_with('\n') {
         contents.push('\n');
     }
-    contents.push_str(entry);
-    contents.push('\n');
-    plan.add_to(path, contents, vec![entry.to_string()]);
+    for entry in &missing {
+        contents.push_str(entry);
+        contents.push('\n');
+    }
+    plan.add_to(path, contents, missing);
 }
 
-/// Whether a `.gitignore` line ignores the link. `.workbench/` would not: it matches only a
-/// directory, and Git sees a symbolic link.
-fn ignores_link(line: &str) -> bool {
-    matches!(line.trim(), ".workbench" | "/.workbench")
+/// Whether a `.gitignore` line ignores `entry`. A trailing `/` would not ignore `.workbench`:
+/// it matches only a directory, and Git sees a symbolic link.
+fn ignores(line: &str, entry: &str) -> bool {
+    let line = line.trim();
+    line.strip_prefix('/').unwrap_or(line) == entry
 }
 
 fn plan_claude_settings(plan: &mut Plan, root: &Path) {

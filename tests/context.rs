@@ -122,6 +122,10 @@ fn context_show_reports_the_project_setup() {
         json!({ "path": ".omp/config.yml", "state": "declared", "detail": null })
     );
     assert_eq!(
+        context["harnesses"]["antigravity"],
+        json!({ "path": ".agents/plugins/workbench", "state": "declared", "detail": null })
+    );
+    assert_eq!(
         context["harnesses"]["projectLinks"],
         json!([
             { "path": ".claude/skills", "target": "../.agents/skills" },
@@ -326,6 +330,7 @@ fn context_show_reports_what_a_bare_repository_lacks() {
     );
     assert_eq!(context["harnesses"]["claudeCode"]["state"], "missing");
     assert_eq!(context["harnesses"]["ohMyPi"]["state"], "missing");
+    assert_eq!(context["harnesses"]["antigravity"]["state"], "missing");
     assert_eq!(context["beads"]["workspace"], Value::Null);
     assert_eq!(context["site"], json!({ "config": null, "workflows": [] }));
 

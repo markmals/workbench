@@ -2,7 +2,7 @@
 
 This document describes the process I use for agentic development (“vibe coding”).
 
-The process is intended to be generalizable to any modern agentic coding harness, including [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Copilot](https://github.com/features/copilot), [Pi](https://pi.dev/), and [Oh My Pi](https://omp.sh/). Throughout this document, the harness and the model driving it are collectively referred to as _the agent_.
+The process is intended to be generalizable to any modern agentic coding harness, including [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Copilot](https://github.com/features/copilot), [Pi](https://pi.dev/), [Oh My Pi](https://omp.sh/), and [Antigravity](https://antigravity.google/). Throughout this document, the harness and the model driving it are collectively referred to as _the agent_.
 
 The process starts with understanding the problem. For substantive changes, the agent grounds the domain, makes intent explicit with the human in a proposal, writes the approved change into the project's current specifications, then represents it independently in tests, documentation, and code. The resulting behavior is reviewed from multiple perspectives and finally verified by a human before release.
 

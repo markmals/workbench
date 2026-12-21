@@ -1,5 +1,5 @@
-//! `workbench project init`, `workbench project validate`, `workbench project doctor`, and the
-//! `scripts/bootstrap` script `project init` creates.
+//! `workbench project init`, `workbench project link`, `workbench project validate`,
+//! `workbench project doctor`, and the `scripts/bootstrap` script `project init` creates.
 
 mod support;
 
@@ -19,5 +19,7 @@ mod init_files;
 mod init_site;
 #[path = "project/init_unmergeable.rs"]
 mod init_unmergeable;
+#[path = "project/link.rs"]
+mod link;
 #[path = "project/validate.rs"]
 mod validate;

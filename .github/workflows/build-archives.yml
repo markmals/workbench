@@ -1,7 +1,7 @@
 # Builds and attests one release archive per supported target: the `workbench` binary plus the
 # contents of `plugin/`, under a top-level `workbench-<target>/` directory. release.yml and
 # prerelease.yml call it; `version`, when given, is stamped into Cargo.toml and the plugin
-# manifest of a prerelease build without committing it.
+# manifests of a prerelease build without committing it.
 
 name: Build archives
 
@@ -56,7 +56,7 @@ jobs:
               # flags and first-match addressing. Only the first `version =` is the package's.
               run: |
                   perl -0pi -e 's/^version = "[^"]*"/version = "$ENV{VERSION}"/m' Cargo.toml
-                  perl -pi -e 's/"version": "[^"]+"/"version": "$ENV{VERSION}"/' plugin/.claude-plugin/plugin.json
+                  perl -pi -e 's/"version": "[^"]+"/"version": "$ENV{VERSION}"/' plugin/.claude-plugin/plugin.json plugin/.antigravity-plugin/plugin.json
                   mise exec -- cargo update --workspace
             - run: mise run package -- "${{ matrix.target }}"
             - uses: actions/attest-build-provenance@v4.2.2

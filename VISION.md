@@ -1,6 +1,6 @@
 ---
 title: A Vision for Workbench
-updated: 2026-12-04
+updated: 2026-12-20
 ---
 
 # A Vision for Workbench
@@ -66,7 +66,7 @@ Directions worth considering once the core is proven:
 
 **Not a project scaffold.** Workbench does not choose your language, framework, or architecture. Version 1 did, and the process became the small part of a large repository about stacks.
 
-**Not tied to one coding harness.** The process ships as harness-neutral Markdown in the package, and each harness loads it through a small committed declaration, because shipping configuration for harnesses nobody here verifies is worse than one shared format.
+**Not tied to one coding harness.** The process ships as harness-neutral Markdown in the package, and each harness loads it through a small committed declaration or, where the harness will not follow the package link out of the repository, a gitignored copy that `mise install` refreshes, because shipping configuration for harnesses nobody here verifies is worse than one shared format.
 
 **Not an issue tracker.** Beads holds the work graph, including defects that outlive a pull request. Tools that track work better than a directory of markdown files already exist, and competing with them would cost more than it returns.
 
@@ -74,6 +74,7 @@ Directions worth considering once the core is proven:
 
 ## Revision history
 
+- **2026-12-20** — Made Antigravity a third harness that loads Workbench, from a gitignored copy of the package that every `mise install` refreshes because Antigravity refuses plugin paths outside the repository, after human acceptance of [proposal.0010](proposals/0010-load-workbench-in-antigravity.md).
 - **2026-12-04** — Taught the polish skill how to make the agent's first look-and-feel choices and check them before the human sees them, with platform references that load only on their platform, starting with Apple, after human acceptance of [proposal.0009](proposals/0009-teach-interface-craft.md).
 - **2026-12-03** — Made joining an existing project as easy as adopting one: a committed bootstrap script and a machine check ready a collaborator's machine and their coding agent's shells, after human acceptance of [proposal.0008](proposals/0008-collaborator-onboarding.md).
 - **2026-11-16** — Made Workbench a versioned package that projects pin and update, with a command-line tool and plugin content in place of copied files, after human acceptance of [proposal.0007](proposals/0007-depend-on-workbench.md).

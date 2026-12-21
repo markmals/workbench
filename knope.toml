@@ -7,6 +7,8 @@ versioned_files = [
     "Cargo.lock",
     # Claude Code reads the plugin's version from its manifest, which ships in every archive.
     { path = "plugin/.claude-plugin/plugin.json", regex = '"version": "(?<version>[^"]+)"' },
+    # Antigravity reads its own manifest, beside Claude Code's.
+    { path = "plugin/.antigravity-plugin/plugin.json", regex = '"version": "(?<version>[^"]+)"' },
 ]
 changelog = "CHANGELOG.md"
 

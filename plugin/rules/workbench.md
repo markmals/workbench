@@ -1,6 +1,7 @@
 ---
 description: The Workbench process contract, which every agent session in a Workbench project follows.
 alwaysApply: true
+trigger: always_on
 ---
 
 # Workbench Process Contract

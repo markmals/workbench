@@ -3,7 +3,9 @@
 use std::fs;
 
 use crate::fixtures::complete_setup;
-use crate::support::{Fixture, assert_matches_output_schema, package_version, plugin_dir};
+use crate::support::{
+    ANTIGRAVITY_COPY, Fixture, assert_matches_output_schema, package_version, plugin_dir,
+};
 
 /// Runs `project validate` and returns its violations as `(path, message)`, checking that a
 /// non-empty list fails with CHECK_FAILED and an empty one passes.
@@ -71,11 +73,52 @@ fn validate_reports_a_link_whose_version_differs_from_the_pin() {
         "mise.toml",
         "[tools]\n\"github:markmals/workbench\" = \"0.0.1\"\n",
     );
-    assert_eq!(violation_paths(&fixture), [".workbench"]);
+    assert_eq!(violation_paths(&fixture), [".workbench", ANTIGRAVITY_COPY]);
     let message = message_for(&fixture, ".workbench");
     assert!(message.contains("0.0.1"), "{message}");
     assert!(message.contains(&package_version()), "{message}");
     assert!(message.contains("mise install"), "{message}");
+}
+
+#[test]
+fn validate_reports_a_missing_or_stale_antigravity_copy() {
+    let fixture = complete_setup();
+    fs::remove_dir_all(fixture.path(ANTIGRAVITY_COPY)).unwrap();
+    assert_eq!(violation_paths(&fixture), [ANTIGRAVITY_COPY]);
+    let message = message_for(&fixture, ANTIGRAVITY_COPY);
+    for expected in ["Antigravity", "workbench project link", "mise install"] {
+        assert!(message.contains(expected), "{message}");
+    }
+
+    fixture.write(
+        &format!("{ANTIGRAVITY_COPY}/.antigravity-plugin/plugin.json"),
+        "{ \"name\": \"workbench\", \"version\": \"0.0.1\" }\n",
+    );
+    let message = message_for(&fixture, ANTIGRAVITY_COPY);
+    assert!(message.contains("0.0.1"), "{message}");
+    assert!(message.contains(&package_version()), "{message}");
+
+    fixture.write(
+        &format!("{ANTIGRAVITY_COPY}/.antigravity-plugin/plugin.json"),
+        "{ not json",
+    );
+    let message = message_for(&fixture, ANTIGRAVITY_COPY);
+    assert!(
+        message.contains(".antigravity-plugin/plugin.json"),
+        "{message}"
+    );
+}
+
+/// Antigravity skips a plugin path that resolves outside the repository, so a link to the
+/// installed package, which names the pinned version, still loads nothing.
+#[test]
+fn validate_reports_a_copy_that_resolves_outside_the_repository() {
+    let fixture = complete_setup();
+    fs::remove_dir_all(fixture.path(ANTIGRAVITY_COPY)).unwrap();
+    std::os::unix::fs::symlink(plugin_dir(), fixture.path(ANTIGRAVITY_COPY)).unwrap();
+    assert_eq!(violation_paths(&fixture), [ANTIGRAVITY_COPY]);
+    let message = message_for(&fixture, ANTIGRAVITY_COPY);
+    assert!(message.contains("outside the repository"), "{message}");
 }
 
 #[test]
@@ -95,11 +138,11 @@ fn validate_reads_a_pin_written_as_a_table() {
 fn validate_reports_a_missing_or_dangling_link() {
     let fixture = Fixture::git();
     crate::support::declare_workbench(&fixture);
-    assert_eq!(violation_paths(&fixture), [".workbench"]);
+    assert_eq!(violation_paths(&fixture), [".workbench", ANTIGRAVITY_COPY]);
     assert!(message_for(&fixture, ".workbench").contains("mise install"));
 
     std::os::unix::fs::symlink("/nonexistent/workbench", fixture.path(".workbench")).unwrap();
-    assert_eq!(violation_paths(&fixture), [".workbench"]);
+    assert_eq!(violation_paths(&fixture), [".workbench", ANTIGRAVITY_COPY]);
     assert!(message_for(&fixture, ".workbench").contains("dangling"));
 }
 
@@ -116,8 +159,17 @@ fn validate_exempts_workbench_s_own_repository_from_the_pin_check() {
         .write(
             "plugin/.claude-plugin/plugin.json",
             "{ \"name\": \"workbench\", \"version\": \"9.9.9\" }\n",
+        )
+        .write(
+            "plugin/.antigravity-plugin/plugin.json",
+            "{ \"name\": \"workbench\", \"version\": \"9.9.9\" }\n",
         );
     std::os::unix::fs::symlink("plugin", fixture.path(".workbench")).unwrap();
+    assert_eq!(violation_paths(&fixture), [ANTIGRAVITY_COPY]);
+    assert!(message_for(&fixture, ANTIGRAVITY_COPY).contains("mise run link"));
+
+    fs::create_dir_all(fixture.path(".agents/plugins")).unwrap();
+    std::os::unix::fs::symlink("../../plugin", fixture.path(ANTIGRAVITY_COPY)).unwrap();
     assert_eq!(violations(&fixture), []);
 
     // Another crate linking its own plugin/ is not Workbench.
@@ -222,7 +274,11 @@ fn validate_compares_templates_with_built_in_copies_without_a_link() {
     fixture.write(".agents/templates/VISION.md", &vision);
     assert_eq!(
         violation_paths(&fixture),
-        [".workbench", ".agents/templates/VISION.md"]
+        [
+            ".workbench",
+            ANTIGRAVITY_COPY,
+            ".agents/templates/VISION.md"
+        ]
     );
 }
 

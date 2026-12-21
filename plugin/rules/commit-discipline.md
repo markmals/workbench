@@ -1,5 +1,6 @@
 ---
 description: When and how to commit, stage, push, and open pull requests in a Workbench project, including Scoped Commits subjects, branch and pull-request names, and change files.
+trigger: model_decision
 ---
 
 # Commit Discipline
