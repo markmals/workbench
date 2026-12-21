@@ -129,7 +129,7 @@
 </ul>
 </li>
 <li><code>.agents/plugins/workbench</code> joins the harness setup <a href="https://github.com/markmals/workbench/blob/main/src/commands/project/setup.rs"><code>src/commands/project/setup.rs</code></a> reads, as Antigravity&rsquo;s <code>Declaration</code>: declared when <code>.agents/plugins/workbench/.antigravity-plugin/plugin.json</code> names the pinned version, missing when the directory is absent, and incomplete, with the version it holds, when it names another. In Workbench&rsquo;s own repository it is declared when <code>.agents/plugins/workbench</code> resolves to <code>plugin/</code>.</li>
-<li><code>workbench project validate</code> reports an undeclared Antigravity copy as a violation, with the fix: run <code>workbench project init</code> to check the hook, then <code>mise install</code>. Whether this should fail the gate is the open question below.</li>
+<li><code>workbench project validate</code> reports an undeclared Antigravity copy as a violation, with the fix: run <code>workbench project init</code> to check the hook, then <code>mise install</code>. Like a missing harness declaration, it fails the command with CHECK_FAILED, so <code>mise run check</code> fails until the copy is current.</li>
 <li><code>workbench project doctor</code>&rsquo;s <code>harnesses</code> check includes Antigravity: its <code>ok</code> summary names the three harnesses, and an undeclared copy is <code>warn</code> with the same fix.</li>
 <li><code>workbench context show</code> reports Antigravity beside Claude Code and Oh My Pi under <code>harnesses</code>.</li>
 </ul>
@@ -149,7 +149,7 @@
 </ul>
 <h2 id="compatibility">Compatibility <a class="heading-anchor" href="#compatibility" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p>Claude Code and Oh My Pi load the same content as before; the only change they see is a <code>trigger</code> key in rule frontmatter, which neither reads.</p>
-<p>A project that upgrades its pin keeps its old <code>postinstall</code> hook, which links <code>.workbench</code> but writes no copy. Until the project replaces the hook and runs <code>mise install</code> again, the copy is missing: <code>workbench project init</code> reports the hook to use, and <code>workbench project validate</code> reports the missing copy. If the open question settles on a violation, <code>mise run check</code> fails on upgrade until the hook is replaced, the same path a project takes today when it lacks a harness declaration.</p>
+<p>A project that upgrades its pin keeps its old <code>postinstall</code> hook, which links <code>.workbench</code> but writes no copy. Until the project replaces the hook and runs <code>mise install</code> again, the copy is missing: <code>workbench project init</code> reports the hook to use, and <code>workbench project validate</code> reports the missing copy. <code>mise run check</code> fails on upgrade until the hook is replaced, the same path a project takes today when it lacks a harness declaration.</p>
 <p>A project that already commits something at <code>.agents/plugins/workbench/</code> keeps it: <code>workbench project link</code> refuses to delete tracked files.</p>
 <h2 id="implications-on-adoption">Implications on adoption <a class="heading-anchor" href="#implications-on-adoption" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p>A new project needs nothing extra: <code>workbench project init</code> writes the hook and the <code>.gitignore</code> entry. An existing project replaces one hook line and runs <code>mise install</code>. The copy is about 200 KB per checkout. Reversing it means restoring the old hook, deleting the <code>.gitignore</code> line, and deleting <code>.agents/plugins/workbench/</code>.</p>
@@ -207,8 +207,7 @@
 </ul>
 <h2 id="open-questions">Open questions <a class="heading-anchor" href="#open-questions" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <ul>
-<li>Mark chose the gitignored copy that <code>mise install</code> writes into <code>.agents/plugins/workbench/</code> over the package-only and machine-wide alternatives.</li>
-<li><mark class="needs-clarification" title="Resolve with the human before acceptance"><span class="needs-clarification__label">Needs clarification</span> Should a missing or stale Antigravity copy fail <code>workbench project validate</code>, and so <code>mise run check</code>, like a missing Claude Code or Oh My Pi declaration (recommended, for one rule across harnesses), or only warn in <code>workbench project doctor</code>, so projects that never use Antigravity can upgrade without editing their hook?</mark></li>
+<li>None. Mark chose the gitignored copy that <code>mise install</code> writes into <code>.agents/plugins/workbench/</code> over the package-only and machine-wide alternatives, and chose to make a missing or stale copy fail <code>workbench project validate</code>, as a missing Claude Code or Oh My Pi declaration does, rather than only warn in <code>workbench project doctor</code>.</li>
 </ul>
 
 <p class="source-link" data-pagefind-ignore><a href="https://github.com/markmals/workbench/blob/main/proposals/0010-load-workbench-in-antigravity.md">View source</a></p>
