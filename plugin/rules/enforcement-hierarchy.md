@@ -1,5 +1,6 @@
 ---
 description: Where a new rule belongs in a Workbench project — a check, a task, a template, a skill, or prose, strongest first.
+trigger: model_decision
 ---
 
 # Enforcement Hierarchy

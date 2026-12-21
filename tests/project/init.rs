@@ -115,6 +115,7 @@ fn init_sets_up_an_empty_repository_that_validate_and_context_read_back() {
     assert_eq!(context["workbench"]["link"]["version"], package_version());
     assert_eq!(context["harnesses"]["claudeCode"]["state"], "declared");
     assert_eq!(context["harnesses"]["ohMyPi"]["state"], "declared");
+    assert_eq!(context["harnesses"]["antigravity"]["state"], "declared");
     assert_eq!(context["site"]["config"], "docs/hugo.toml");
 }
 
@@ -175,7 +176,10 @@ fn init_adds_only_missing_entries_to_structured_files() {
     let attention = receipt["attention"].to_string();
     assert!(attention.contains("tasks.status"), "{attention}");
 
-    assert_eq!(fixture.read(".gitignore"), "node_modules\n.workbench\n");
+    assert_eq!(
+        fixture.read(".gitignore"),
+        "node_modules\n.workbench\n.agents/plugins/workbench\n"
+    );
 
     let parsed = json(&fixture, ".claude/settings.json");
     assert_eq!(parsed["permissions"], json!({ "allow": ["Bash(ls)"] }));
@@ -241,6 +245,40 @@ fn init_leaves_conflicting_entries_and_says_so() {
     assert!(attention.contains("postinstall"), "{attention}");
     assert!(attention.contains("workbench@workbench"), "{attention}");
     assert!(attention.contains(".workbench"), "{attention}");
+}
+
+#[test]
+fn init_reports_a_postinstall_hook_that_only_links_workbench() {
+    let fixture = pinned_repository();
+    let old_hook =
+        r#"ln -sfn "$(mise where github:markmals/workbench)" "{{config_root}}/.workbench""#;
+    let mise = format!(
+        "{}\n[hooks]\npostinstall = '{old_hook}'\n",
+        fixture.read("mise.toml")
+    );
+    fixture
+        .write("mise.toml", &mise)
+        .write(".gitignore", ".workbench\n");
+
+    let receipt = init(&fixture, &[]);
+
+    assert_eq!(
+        toml(&fixture, "mise.toml")["hooks"]["postinstall"].as_str(),
+        Some(old_hook)
+    );
+    let notice = receipt["attention"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|notice| notice["path"] == "mise.toml")
+        .unwrap_or_else(|| panic!("no attention for mise.toml in {receipt}"));
+    let message = notice["message"].as_str().unwrap();
+    assert!(message.contains("workbench project link"), "{message}");
+    assert!(message.contains(r#"cd "{{config_root}}""#), "{message}");
+    assert_eq!(
+        fixture.read(".gitignore"),
+        ".workbench\n.agents/plugins/workbench\n"
+    );
 }
 
 #[test]

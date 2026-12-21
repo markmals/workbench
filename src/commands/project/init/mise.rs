@@ -3,9 +3,10 @@
 
 use toml_edit::{Array, DocumentMut, Item, Table, TableLike, Value, value};
 
-/// The hook that points `.workbench` at the installed package after every `mise install`.
+/// The hook that, after every `mise install`, links `.workbench` to the installed package and
+/// writes Antigravity's copy of it, with the `workbench` binary that ships in that package.
 pub const POSTINSTALL: &str =
-    r#"ln -sfn "$(mise where github:markmals/workbench)" "{{config_root}}/.workbench""#;
+    r#"cd "{{config_root}}" && "$(mise where github:markmals/workbench)/workbench" project link"#;
 
 /// The versions this release of Workbench was tested with.
 const TOOLS: &[(&str, &str)] = &[
@@ -110,21 +111,21 @@ fn add_postinstall(document: &mut DocumentMut, additions: &mut Additions) {
             hooks.insert("postinstall", value(POSTINSTALL));
             additions.added.push("hooks.postinstall".into());
         }
-        Some(existing) if !runs(existing).iter().any(|run| links_package(run)) => {
+        Some(existing) if !runs(existing).iter().any(|run| runs_project_link(run)) => {
             additions.conflicts.push(format!(
-                "`hooks.postinstall` does not link `.workbench`; add `{POSTINSTALL}` to it"
+                "`hooks.postinstall` does not run `workbench project link`, which links \
+                 `.workbench` and writes Antigravity's copy in `.agents/plugins/workbench/`; put \
+                 `{POSTINSTALL}` in place of the command that links `.workbench`"
             ));
         }
         Some(_) => {}
     }
 }
 
-/// Whether a hook command links `.workbench` to the installed package, as `POSTINSTALL` does,
-/// rather than merely mentioning it.
-fn links_package(run: &str) -> bool {
-    run.contains("ln ")
-        && run.contains("mise where github:markmals/workbench")
-        && run.contains(".workbench")
+/// Whether a hook command runs the installed package's `workbench project link`, as
+/// `POSTINSTALL` does, rather than merely mentioning it.
+fn runs_project_link(run: &str) -> bool {
+    run.contains("mise where github:markmals/workbench") && run.contains("project link")
 }
 
 fn add_tools<'a>(

@@ -2,6 +2,7 @@
 
 mod doctor;
 mod init;
+mod link;
 mod omp_config;
 mod package_templates;
 pub mod setup;
@@ -19,7 +20,7 @@ pub static COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "project.validate",
         path: &["project", "validate"],
-        summary: "Check the project's Workbench setup: pin, link, harness declarations, names, vendored files",
+        summary: "Check the project's Workbench setup: pin, link, harness declarations, Antigravity's copy, names, vendored files",
         description: "Checks how the project uses Workbench and reports each problem as a violation \
             with a `path` relative to the project root and a `message`: `mise.toml` pinning no \
             `github:markmals/workbench` version (fix: `mise use github:markmals/workbench@<version>`); \
@@ -27,7 +28,11 @@ pub static COMMANDS: &[CommandSpec] = &[
             (the link's version is the `version` in its `.claude-plugin/plugin.json`; fix: `mise \
             install`); a missing or unreadable harness declaration (the `workbench` marketplace and the \
             `workbench@workbench` plugin in `.claude/settings.json`, the `./.workbench` extension in \
-            `.omp/config.yml`); a project skill `.agents/skills/<name>/` or rule \
+            `.omp/config.yml`); Antigravity's copy of the package in `.agents/plugins/workbench/` \
+            that is missing, holds no `.antigravity-plugin/plugin.json` naming a version, or names a \
+            different version than the pin (fix: `workbench project init`, which reports the \
+            `postinstall` hook that runs `workbench project link`, then `mise install`); a project \
+            skill `.agents/skills/<name>/` or rule \
             `.agents/rules/<name>.md` that reuses the name of a skill or rule this release ships; and \
             vendored Workbench files the package now supplies: templates in `.agents/templates/` \
             identical to the package's (a different one is an override and passes), the Oh My Pi \
@@ -36,7 +41,8 @@ pub static COMMANDS: &[CommandSpec] = &[
             `.changeset/config.json`, `docs/.vitepress/`, and `fnox.toml`. Templates are compared \
             with `.workbench/templates/`, or with the copies built into workbench from the same \
             release when the link is missing. Workbench's own repository, whose `.workbench` links \
-            to its working tree's `plugin/`, has no pin and skips the pin and link check. Any \
+            to its working tree's `plugin/`, has no pin and skips the pin and link check; there \
+            `.agents/plugins/workbench` must be a link to `plugin/` too (fix: `mise run link`). Any \
             violation fails with CHECK_FAILED, and the result still goes to stdout. Never changes \
             anything.",
         arguments: &[],
@@ -95,9 +101,11 @@ pub static COMMANDS: &[CommandSpec] = &[
             without the network. `gh-auth`: `gh auth status` answers within 5 seconds that `gh` is \
             logged in; not logged in or no answer is `warn`, and a missing `gh` is `fail` when \
             `mise.toml` pins it and `warn` otherwise. `harnesses`: `.claude/settings.json` and \
-            `.omp/config.yml` declare the package (`warn` otherwise), with the reminder that Claude \
-            Code asks to trust the folder and that `/reload-plugins` loads Workbench into a session \
-            that started before `.workbench` existed. Fixes name `./scripts/bootstrap` when the \
+            `.omp/config.yml` declare the package and `.agents/plugins/workbench/` holds \
+            Antigravity's copy of it, as `workbench project validate` checks them (`warn` \
+            otherwise), with the reminder that Claude Code asks to trust the folder and that \
+            `/reload-plugins` loads Workbench into a session that started before `.workbench` \
+            existed. Fixes name `./scripts/bootstrap` when the \
             project has it. The result also has `ready` (no check failed), the `shell` named by \
             `SHELL`, the `counts` of each status, and `nextSteps`, every distinct fix of a `fail` \
             or `warn` check in check order. Any `fail` fails with CHECK_FAILED, and the result \
@@ -140,9 +148,14 @@ pub static COMMANDS: &[CommandSpec] = &[
             never overwriting or deleting a file. Runs only where `mise.toml` pins \
             `github:markmals/workbench` (otherwise PRECONDITION_FAILED; `mise use \
             github:markmals/workbench@<version>` writes the pin). To existing structured files it \
-            adds only missing keys and entries: `mise.toml` gets the `postinstall` hook that links \
-            `.workbench`, pins for hk, gh, and Beads, and the `status`, `validate`, `doctor`, \
-            `beads:sync`, `beads:claim`, and `beads:close` tasks; `.gitignore` gets `.workbench`; \
+            adds only missing keys and entries: `mise.toml` gets the `postinstall` hook \
+            `cd \"{{config_root}}\" && \"$(mise where github:markmals/workbench)/workbench\" project \
+            link`, which links `.workbench` and writes Antigravity's copy in \
+            `.agents/plugins/workbench/` after every `mise install` (an existing hook that does not \
+            run `workbench project link` is left as it is and reported for attention, with this hook \
+            to use in its place), pins for hk, gh, and Beads, and the `status`, `validate`, `doctor`, \
+            `beads:sync`, `beads:claim`, and `beads:close` tasks; `.gitignore` gets `.workbench` and \
+            `.agents/plugins/workbench`; \
             `.claude/settings.json` gets the `workbench` marketplace and the `workbench@workbench` \
             plugin; `.omp/config.yml` gets the `./.workbench` extension. It links `.claude/skills` \
             and `.claude/rules` to `../.agents/skills` and `../.agents/rules` when those directories \
@@ -178,7 +191,7 @@ pub static COMMANDS: &[CommandSpec] = &[
             release flow that consumes change files with Knope. `--dry-run` returns the same receipt \
             with status `dry-run` and writes nothing. Exits 0 unless a file could not be written, \
             which fails with PRECONDITION_FAILED while the receipt still reports what was written. \
-            Afterwards, `mise install` links `.workbench`, and `workbench project validate` and \
+            Afterwards, `mise install` runs the hook, and `workbench project validate` and \
             `workbench context show` read the setup back.",
         arguments: &[SITE, DRY_RUN],
         effect: Effect::Modifies(
@@ -216,7 +229,70 @@ pub static COMMANDS: &[CommandSpec] = &[
         output_schema: || schema_for!(init::Receipt),
         run: init::run,
     },
+    CommandSpec {
+        id: "project.link",
+        path: &["project", "link"],
+        summary: "Link `.workbench` to an installed Workbench package and refresh Antigravity's copy of it",
+        description: "Points the project at a Workbench package, as the `postinstall` hook \
+            `workbench project init` writes does after every `mise install`: links `.workbench` to \
+            the package directory, then replaces `.agents/plugins/workbench/` with a copy of the \
+            package's `.antigravity-plugin/`, `rules/`, and `skills/`. Antigravity loads that copy \
+            because it refuses plugin paths that resolve outside the repository, as `.workbench` \
+            does. The package is `--package`, a path relative to the current directory, or by \
+            default the directory holding the running `workbench` binary, which in a release is the \
+            installed package itself: the hook runs `\"$(mise where \
+            github:markmals/workbench)/workbench\" project link`. A package without \
+            `.antigravity-plugin/plugin.json`, a release from before Antigravity support, gets no \
+            copy, and an existing `.agents/plugins/workbench/` is removed. Nothing else in \
+            `.agents/` is touched. Fails, before changing anything, with INVALID_ARGUMENT when \
+            `--package` holds no Workbench package (no `.claude-plugin/plugin.json`), and with \
+            PRECONDITION_FAILED when the binary's directory holds no package (a development build; \
+            pass `--package`), when `.workbench` exists and is not a symbolic link, when Git tracks \
+            a file under `.agents/plugins/workbench/`, or in Workbench's own repository, where \
+            `mise run link` links the working tree's `plugin/` instead. The receipt names the \
+            package, its version (the `version` in its `.claude-plugin/plugin.json`), and the \
+            directories copied. `--dry-run` returns the same receipt with status `dry-run` and \
+            writes nothing. Afterwards `workbench project validate` and `workbench context show` \
+            read the link and the copy back.",
+        arguments: &[PACKAGE, DRY_RUN],
+        effect: Effect::Modifies("the `.workbench` link and the `.agents/plugins/workbench/` copy"),
+        requires: &[Requirement::Git],
+        dry_run: true,
+        idempotent: true,
+        errors: &[
+            ErrorCode::InvalidArgument,
+            ErrorCode::PreconditionFailed,
+            ErrorCode::DependencyMissing,
+        ],
+        examples: &[Example {
+            summary: "Preview relinking the project to the package `.workbench` points at",
+            args: &["project", "link", "--package", ".workbench", "--dry-run"],
+        }],
+        synonyms: &[
+            "relink",
+            "postinstall",
+            "install",
+            "antigravity",
+            "agy",
+            "copy",
+            "plugin",
+            "refresh",
+            "harness",
+        ],
+        output_schema: || schema_for!(link::LinkReceipt),
+        run: link::run,
+    },
 ];
+
+const PACKAGE: ArgumentSpec = ArgumentSpec {
+    name: "package",
+    kind: ArgumentKind::Option,
+    value: ValueKind::Path,
+    required: false,
+    default: None,
+    multiple: false,
+    summary: "The Workbench package to link; defaults to the directory holding this binary",
+};
 
 const SITE: ArgumentSpec = ArgumentSpec {
     name: "site",

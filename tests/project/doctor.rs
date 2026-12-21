@@ -338,6 +338,17 @@ fn doctor_warns_about_a_missing_harness_declaration() {
 }
 
 #[test]
+fn doctor_warns_about_a_missing_antigravity_copy() {
+    let fixture = ready_machine();
+    fs::remove_dir_all(fixture.path(".agents/plugins/workbench")).unwrap();
+    let report = doctor(&fixture);
+    assert_eq!(status(&report, "harnesses"), "warn");
+    let detail = check(&report, "harnesses")["detail"].to_string();
+    assert!(detail.contains(".agents/plugins/workbench"), "{detail}");
+    assert!(fix(&report, "harnesses").contains("mise install"));
+}
+
+#[test]
 fn doctor_renders_checks_and_next_steps_as_text() {
     let fixture = ready_machine();
     install_unauthenticated_gh(&fixture);

@@ -47,6 +47,7 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
 
     let mut violations = pin_and_link(root, &link);
     violations.extend(harness_declarations(root));
+    violations.extend(antigravity_copy(root, &link));
     violations.extend(
         vendored::find(root, &link)
             .into_iter()
@@ -145,6 +146,28 @@ fn declaration_violation(harness: &str, declaration: Declaration) -> Option<Viol
     Some(violation(
         &declaration.path,
         format!("{problem}, so {harness} does not load Workbench; {fix}"),
+    ))
+}
+
+fn antigravity_copy(root: &Path, link: &Link) -> Option<Violation> {
+    let declaration = setup::antigravity_declaration(root);
+    let consequence = match declaration.state {
+        DeclarationState::Declared => return None,
+        DeclarationState::Missing => "is missing, so Antigravity does not load Workbench".into(),
+        _ => format!(
+            "{}, so Antigravity does not load the pinned Workbench",
+            declaration.detail.unwrap_or_default()
+        ),
+    };
+    let fix = if link.working_tree {
+        "run `mise run link`, which links it to `plugin/`"
+    } else {
+        "run `mise install`, whose `postinstall` hook runs `workbench project link`; when the \
+         hook predates Antigravity support, `workbench project init` reports the hook to use"
+    };
+    Some(violation(
+        &declaration.path,
+        format!("{consequence}; {fix}"),
     ))
 }
 

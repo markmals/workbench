@@ -44,10 +44,12 @@ fn the_claude_output_style_carries_the_same_contract_as_the_rule() {
     );
 }
 
+/// Oh My Pi reads `alwaysApply`; Antigravity reads `trigger` and never applies a rule without one.
 #[test]
 fn the_contract_is_always_applied_and_every_other_rule_is_described() {
     let (contract, _) = split_frontmatter(&read("rules/workbench.md"));
     assert!(contract.iter().any(|line| line == "alwaysApply: true"));
+    assert!(contract.iter().any(|line| line == "trigger: always_on"));
     for entry in fs::read_dir(plugin_dir().join("rules")).unwrap() {
         let path = entry.unwrap().path();
         let (frontmatter, _) = split_frontmatter(&fs::read_to_string(&path).unwrap());
@@ -59,6 +61,15 @@ fn the_contract_is_always_applied_and_every_other_rule_is_described() {
             "{} needs a one-line `description` without `: `, or OMP never shows it",
             path.display()
         );
+        if path.file_name().is_some_and(|name| name != "workbench.md") {
+            assert!(
+                frontmatter
+                    .iter()
+                    .any(|line| line == "trigger: model_decision"),
+                "{} needs `trigger: model_decision`, or Antigravity never applies it",
+                path.display()
+            );
+        }
     }
 }
 
@@ -97,6 +108,10 @@ fn the_manifests_name_the_plugin_at_the_release_version() {
     assert_eq!(marketplace["name"], "workbench");
     assert_eq!(marketplace["plugins"][0]["name"], "workbench");
     assert_eq!(marketplace["plugins"][0]["source"], "./");
+    let antigravity: serde_json::Value =
+        serde_json::from_str(&read(".antigravity-plugin/plugin.json")).unwrap();
+    assert_eq!(antigravity["name"], "workbench");
+    assert_eq!(antigravity["version"], env!("CARGO_PKG_VERSION"));
 }
 
 fn markdown_files(directory: &Path, files: &mut Vec<PathBuf>) {

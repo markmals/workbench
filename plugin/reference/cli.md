@@ -564,7 +564,7 @@ Inspect the project, pin, link, harness, and Beads setup.
 
 Show the project, branch, pull request, Workbench pin and link, harnesses, Beads, and site.
 
-Reports the project's Workbench context without judging or changing it: the project root (the Git top level of the current directory), the branch (null when HEAD is detached), and the `origin` URL; the branch's pull request from `gh`, or `unknown` with the reason (no branch, no `origin`, `gh` missing or unauthenticated, no answer within the time limit, or several pull requests for the branch); the `github:markmals/workbench` version `mise.toml` pins, this binary's version, and where `.workbench` points with the package version there (in Workbench's own repository it links to the working tree's `plugin/` and nothing is pinned); whether `.claude/settings.json` and `.omp/config.yml` declare the package, and the `.claude/skills` and `.claude/rules` links to the project's own skills and rules; the Beads workspace, its Dolt remote as `bd` reports it, and the claimant claims and closes act as (`BEADS_ACTOR`, or `<login user>@<short host name>`); and the documentation site: `docs/hugo.toml` and the workflows that build it, with their host. A missing `gh` or `bd` makes the affected field `unknown` rather than failing. `gh` and `bd` together get `--timeout` seconds. Use `workbench project validate` to check the setup.
+Reports the project's Workbench context without judging or changing it: the project root (the Git top level of the current directory), the branch (null when HEAD is detached), and the `origin` URL; the branch's pull request from `gh`, or `unknown` with the reason (no branch, no `origin`, `gh` missing or unauthenticated, no answer within the time limit, or several pull requests for the branch); the `github:markmals/workbench` version `mise.toml` pins, this binary's version, and where `.workbench` points with the package version there (in Workbench's own repository it links to the working tree's `plugin/` and nothing is pinned); whether `.claude/settings.json` and `.omp/config.yml` declare the package and whether `.agents/plugins/workbench/` holds Antigravity's copy of it at the pinned version, and the `.claude/skills` and `.claude/rules` links to the project's own skills and rules; the Beads workspace, its Dolt remote as `bd` reports it, and the claimant claims and closes act as (`BEADS_ACTOR`, or `<login user>@<short host name>`); and the documentation site: `docs/hugo.toml` and the workflows that build it, with their host. A missing `gh` or `bd` makes the affected field `unknown` rather than failing. `gh` and `bd` together get `--timeout` seconds. Use `workbench project validate` to check the setup.
 
 - **Effect:** reads only
 - **Requires:** `git`
@@ -673,7 +673,7 @@ Result schema:
           ]
         },
         "path": {
-          "description": "The harness's project configuration file.",
+          "description": "The harness's project configuration file, or for Antigravity, its copy of the package.",
           "type": "string"
         },
         "state": {
@@ -713,6 +713,10 @@ Result schema:
     },
     "Harnesses": {
       "properties": {
+        "antigravity": {
+          "$ref": "#/$defs/Declaration",
+          "description": "Antigravity's copy of the package in `.agents/plugins/workbench/`, which `workbench\nproject link` writes; in Workbench's own repository, a link to `plugin/`."
+        },
         "claudeCode": {
           "$ref": "#/$defs/Declaration",
           "description": "Claude Code's declaration of the package in `.claude/settings.json`."
@@ -732,6 +736,7 @@ Result schema:
       "required": [
         "claudeCode",
         "ohMyPi",
+        "antigravity",
         "projectLinks"
       ],
       "type": "object"
@@ -1799,9 +1804,9 @@ Set up and check a project's use of Workbench.
 
 #### `workbench project validate`
 
-Check the project's Workbench setup: pin, link, harness declarations, names, vendored files.
+Check the project's Workbench setup: pin, link, harness declarations, Antigravity's copy, names, vendored files.
 
-Checks how the project uses Workbench and reports each problem as a violation with a `path` relative to the project root and a `message`: `mise.toml` pinning no `github:markmals/workbench` version (fix: `mise use github:markmals/workbench@<version>`); a `.workbench` link that is missing, dangling, or holds a different version than the pin (the link's version is the `version` in its `.claude-plugin/plugin.json`; fix: `mise install`); a missing or unreadable harness declaration (the `workbench` marketplace and the `workbench@workbench` plugin in `.claude/settings.json`, the `./.workbench` extension in `.omp/config.yml`); a project skill `.agents/skills/<name>/` or rule `.agents/rules/<name>.md` that reuses the name of a skill or rule this release ships; and vendored Workbench files the package now supplies: templates in `.agents/templates/` identical to the package's (a different one is an override and passes), the Oh My Pi extensions `check-before-stop`, `format-after-edit`, and `prime-beads`, `.omp/tools/dynamic-workflows/`, the TypeScript tools this CLI replaces and their tests, `.changeset/config.json`, `docs/.vitepress/`, and `fnox.toml`. Templates are compared with `.workbench/templates/`, or with the copies built into workbench from the same release when the link is missing. Workbench's own repository, whose `.workbench` links to its working tree's `plugin/`, has no pin and skips the pin and link check. Any violation fails with CHECK_FAILED, and the result still goes to stdout. Never changes anything.
+Checks how the project uses Workbench and reports each problem as a violation with a `path` relative to the project root and a `message`: `mise.toml` pinning no `github:markmals/workbench` version (fix: `mise use github:markmals/workbench@<version>`); a `.workbench` link that is missing, dangling, or holds a different version than the pin (the link's version is the `version` in its `.claude-plugin/plugin.json`; fix: `mise install`); a missing or unreadable harness declaration (the `workbench` marketplace and the `workbench@workbench` plugin in `.claude/settings.json`, the `./.workbench` extension in `.omp/config.yml`); Antigravity's copy of the package in `.agents/plugins/workbench/` that is missing, holds no `.antigravity-plugin/plugin.json` naming a version, or names a different version than the pin (fix: `workbench project init`, which reports the `postinstall` hook that runs `workbench project link`, then `mise install`); a project skill `.agents/skills/<name>/` or rule `.agents/rules/<name>.md` that reuses the name of a skill or rule this release ships; and vendored Workbench files the package now supplies: templates in `.agents/templates/` identical to the package's (a different one is an override and passes), the Oh My Pi extensions `check-before-stop`, `format-after-edit`, and `prime-beads`, `.omp/tools/dynamic-workflows/`, the TypeScript tools this CLI replaces and their tests, `.changeset/config.json`, `docs/.vitepress/`, and `fnox.toml`. Templates are compared with `.workbench/templates/`, or with the copies built into workbench from the same release when the link is missing. Workbench's own repository, whose `.workbench` links to its working tree's `plugin/`, has no pin and skips the pin and link check; there `.agents/plugins/workbench` must be a link to `plugin/` too (fix: `mise run link`). Any violation fails with CHECK_FAILED, and the result still goes to stdout. Never changes anything.
 
 - **Effect:** reads only
 - **Requires:** `git`
@@ -1869,7 +1874,7 @@ Result schema:
 
 Check whether this machine and its agent shells are ready to work on the project.
 
-Checks this machine rather than the repository, and reports every check with a stable `id`, a `status` of `ok`, `warn`, or `fail`, a one-line `summary`, the observed `detail`, and a `fix`, in this order. `mise-installed`: `mise` is on `PATH` or at `~/.local/bin/mise`. `agent-shell-path`: runs the shell named by `SHELL` the way a coding agent's non-interactive tool calls do (`zsh -c`, `bash -c`, or `fish -c`) in a clean environment holding only `HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, and `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, and passes when that shell finds `mise` and either has mise's shims directory (`$MISE_DATA_DIR/shims`, else `$XDG_DATA_HOME/mise/shims`, else `~/.local/share/mise/shims`) on its `PATH` or finds `workbench`; when it does not, a login shell (`zsh -lc` or `bash -lc`) passing is `warn` and neither passing is `fail`, with the profile lines to add; a `SHELL` that is unset or names another shell probes `sh -c` and is `warn` rather than `fail`. `mise-trusted`: `mise trust --show` reports the project root trusted (`warn`, unchecked, without `mise`; `ok` without `mise.toml`). `package-link`: `.workbench` resolves and holds the version `mise.toml` pins, as `workbench project validate` checks it, with Workbench's own repository exempt. `git-hooks`: when `hk.pkl` exists, a Git hook runs `hk run commit-msg`, either a `hook.<name>.command` whose `hook.<name>.event` is `commit-msg` in Git's configuration, or an executable `commit-msg` script in the hooks directory Git uses, which honors `core.hooksPath`. `beads`: when `.beads/config.yaml` exists, `bd where` finds this machine's initialized replica, without the network. `gh-auth`: `gh auth status` answers within 5 seconds that `gh` is logged in; not logged in or no answer is `warn`, and a missing `gh` is `fail` when `mise.toml` pins it and `warn` otherwise. `harnesses`: `.claude/settings.json` and `.omp/config.yml` declare the package (`warn` otherwise), with the reminder that Claude Code asks to trust the folder and that `/reload-plugins` loads Workbench into a session that started before `.workbench` existed. Fixes name `./scripts/bootstrap` when the project has it. The result also has `ready` (no check failed), the `shell` named by `SHELL`, the `counts` of each status, and `nextSteps`, every distinct fix of a `fail` or `warn` check in check order. Any `fail` fails with CHECK_FAILED, and the result still goes to stdout; `warn` alone exits 0. Never changes anything. Its results depend on the machine, so it belongs in no CI gate.
+Checks this machine rather than the repository, and reports every check with a stable `id`, a `status` of `ok`, `warn`, or `fail`, a one-line `summary`, the observed `detail`, and a `fix`, in this order. `mise-installed`: `mise` is on `PATH` or at `~/.local/bin/mise`. `agent-shell-path`: runs the shell named by `SHELL` the way a coding agent's non-interactive tool calls do (`zsh -c`, `bash -c`, or `fish -c`) in a clean environment holding only `HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, and `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, and passes when that shell finds `mise` and either has mise's shims directory (`$MISE_DATA_DIR/shims`, else `$XDG_DATA_HOME/mise/shims`, else `~/.local/share/mise/shims`) on its `PATH` or finds `workbench`; when it does not, a login shell (`zsh -lc` or `bash -lc`) passing is `warn` and neither passing is `fail`, with the profile lines to add; a `SHELL` that is unset or names another shell probes `sh -c` and is `warn` rather than `fail`. `mise-trusted`: `mise trust --show` reports the project root trusted (`warn`, unchecked, without `mise`; `ok` without `mise.toml`). `package-link`: `.workbench` resolves and holds the version `mise.toml` pins, as `workbench project validate` checks it, with Workbench's own repository exempt. `git-hooks`: when `hk.pkl` exists, a Git hook runs `hk run commit-msg`, either a `hook.<name>.command` whose `hook.<name>.event` is `commit-msg` in Git's configuration, or an executable `commit-msg` script in the hooks directory Git uses, which honors `core.hooksPath`. `beads`: when `.beads/config.yaml` exists, `bd where` finds this machine's initialized replica, without the network. `gh-auth`: `gh auth status` answers within 5 seconds that `gh` is logged in; not logged in or no answer is `warn`, and a missing `gh` is `fail` when `mise.toml` pins it and `warn` otherwise. `harnesses`: `.claude/settings.json` and `.omp/config.yml` declare the package and `.agents/plugins/workbench/` holds Antigravity's copy of it, as `workbench project validate` checks them (`warn` otherwise), with the reminder that Claude Code asks to trust the folder and that `/reload-plugins` loads Workbench into a session that started before `.workbench` existed. Fixes name `./scripts/bootstrap` when the project has it. The result also has `ready` (no check failed), the `shell` named by `SHELL`, the `counts` of each status, and `nextSteps`, every distinct fix of a `fail` or `warn` check in check order. Any `fail` fails with CHECK_FAILED, and the result still goes to stdout; `warn` alone exits 0. Never changes anything. Its results depend on the machine, so it belongs in no CI gate.
 
 - **Effect:** reads only
 - **Requires:** `git`
@@ -2007,7 +2012,7 @@ Result schema:
 
 Add Workbench to this Git repository without overwriting anything.
 
-Adds what Workbench owns to the Git repository, creating each missing item and never overwriting or deleting a file. Runs only where `mise.toml` pins `github:markmals/workbench` (otherwise PRECONDITION_FAILED; `mise use github:markmals/workbench@<version>` writes the pin). To existing structured files it adds only missing keys and entries: `mise.toml` gets the `postinstall` hook that links `.workbench`, pins for hk, gh, and Beads, and the `status`, `validate`, `doctor`, `beads:sync`, `beads:claim`, and `beads:close` tasks; `.gitignore` gets `.workbench`; `.claude/settings.json` gets the `workbench` marketplace and the `workbench@workbench` plugin; `.omp/config.yml` gets the `./.workbench` extension. It links `.claude/skills` and `.claude/rules` to `../.agents/skills` and `../.agents/rules` when those directories exist. It creates, when absent: `hk.pkl` (the Scoped Commits check on `commit-msg` and the Beads hook steps and syncs), `.github/workflows/workbench.yml` (commit and change-file checks on every pull request but Knope's release pull request), `scripts/bootstrap`, executable (mode 0755): a POSIX `sh` script that installs mise when it is missing, puts mise's directory and its shims on the agent shell's `PATH` and activates mise for terminals in the user's zsh, bash, or fish startup files only with consent (a yes at a terminal prompt, or `--configure-shell`; never otherwise, never with `--no-shell-config`, and never when both flags are given, which exits 2), trusts `mise.toml`, runs `mise install` and `mise run setup`, and exits with the status of `workbench project doctor`; an `AGENTS.md` stub that says Workbench loads from `.workbench` and tells an agent opened before `.workbench` exists to run `./scripts/bootstrap`, read `.workbench/rules/workbench.md` in the same session, and offer `/reload-plugins`; `VISION.md` from the template (`.agents/templates/VISION.md` when the project overrides it) with today's date in place of `<YYYY-MM-DD>`, so record validation accepts it, the `proposals/`, `policies/`, `decisions/`, and `guides/` READMEs, `.agents/commit-scopes`, and `docs/hugo.toml`. `--site github-pages` or `--site cloudflare` also adds the `hugo` and `github:CloudCannon/pagefind` pins, the `docs:build` and `docs:dev` tasks, `docs/.gitignore` for the build output in `docs/public`, and that host's publishing and preview workflows, `.github/workflows/docs.yml` and `preview.yml`, which pass the base URL through `HUGO_BASEURL`; Cloudflare also gets `docs/wrangler.jsonc`, the Worker that serves the site. The receipt lists what it created, what it added to with the entries added, what it left unchanged, what needs a person's attention (such as an existing `AGENTS.md` that does not say Workbench loads from `.workbench` or does not point to `scripts/bootstrap`), every Workbench file the project still vendors (templates marked `identical`, removable, or `different`, an override), and the project-owned pieces Workbench relies on but does not create: the `setup`, `check`, and `fmt` tasks and a release flow that consumes change files with Knope. `--dry-run` returns the same receipt with status `dry-run` and writes nothing. Exits 0 unless a file could not be written, which fails with PRECONDITION_FAILED while the receipt still reports what was written. Afterwards, `mise install` links `.workbench`, and `workbench project validate` and `workbench context show` read the setup back.
+Adds what Workbench owns to the Git repository, creating each missing item and never overwriting or deleting a file. Runs only where `mise.toml` pins `github:markmals/workbench` (otherwise PRECONDITION_FAILED; `mise use github:markmals/workbench@<version>` writes the pin). To existing structured files it adds only missing keys and entries: `mise.toml` gets the `postinstall` hook `cd "{{config_root}}" && "$(mise where github:markmals/workbench)/workbench" project link`, which links `.workbench` and writes Antigravity's copy in `.agents/plugins/workbench/` after every `mise install` (an existing hook that does not run `workbench project link` is left as it is and reported for attention, with this hook to use in its place), pins for hk, gh, and Beads, and the `status`, `validate`, `doctor`, `beads:sync`, `beads:claim`, and `beads:close` tasks; `.gitignore` gets `.workbench` and `.agents/plugins/workbench`; `.claude/settings.json` gets the `workbench` marketplace and the `workbench@workbench` plugin; `.omp/config.yml` gets the `./.workbench` extension. It links `.claude/skills` and `.claude/rules` to `../.agents/skills` and `../.agents/rules` when those directories exist. It creates, when absent: `hk.pkl` (the Scoped Commits check on `commit-msg` and the Beads hook steps and syncs), `.github/workflows/workbench.yml` (commit and change-file checks on every pull request but Knope's release pull request), `scripts/bootstrap`, executable (mode 0755): a POSIX `sh` script that installs mise when it is missing, puts mise's directory and its shims on the agent shell's `PATH` and activates mise for terminals in the user's zsh, bash, or fish startup files only with consent (a yes at a terminal prompt, or `--configure-shell`; never otherwise, never with `--no-shell-config`, and never when both flags are given, which exits 2), trusts `mise.toml`, runs `mise install` and `mise run setup`, and exits with the status of `workbench project doctor`; an `AGENTS.md` stub that says Workbench loads from `.workbench` and tells an agent opened before `.workbench` exists to run `./scripts/bootstrap`, read `.workbench/rules/workbench.md` in the same session, and offer `/reload-plugins`; `VISION.md` from the template (`.agents/templates/VISION.md` when the project overrides it) with today's date in place of `<YYYY-MM-DD>`, so record validation accepts it, the `proposals/`, `policies/`, `decisions/`, and `guides/` READMEs, `.agents/commit-scopes`, and `docs/hugo.toml`. `--site github-pages` or `--site cloudflare` also adds the `hugo` and `github:CloudCannon/pagefind` pins, the `docs:build` and `docs:dev` tasks, `docs/.gitignore` for the build output in `docs/public`, and that host's publishing and preview workflows, `.github/workflows/docs.yml` and `preview.yml`, which pass the base URL through `HUGO_BASEURL`; Cloudflare also gets `docs/wrangler.jsonc`, the Worker that serves the site. The receipt lists what it created, what it added to with the entries added, what it left unchanged, what needs a person's attention (such as an existing `AGENTS.md` that does not say Workbench loads from `.workbench` or does not point to `scripts/bootstrap`), every Workbench file the project still vendors (templates marked `identical`, removable, or `different`, an override), and the project-owned pieces Workbench relies on but does not create: the `setup`, `check`, and `fmt` tasks and a release flow that consumes change files with Knope. `--dry-run` returns the same receipt with status `dry-run` and writes nothing. Exits 0 unless a file could not be written, which fails with PRECONDITION_FAILED while the receipt still reports what was written. Afterwards, `mise install` runs the hook, and `workbench project validate` and `workbench context show` read the setup back.
 
 - **Effect:** modifies project files: Workbench's mise, Git, and harness declarations, hooks, CI workflow, and record scaffolding
 - **Requires:** `git`
@@ -2272,6 +2277,95 @@ Result schema:
     "cannotPredict"
   ],
   "title": "Receipt",
+  "type": "object"
+}
+```
+
+#### `workbench project link`
+
+Link `.workbench` to an installed Workbench package and refresh Antigravity's copy of it.
+
+Points the project at a Workbench package, as the `postinstall` hook `workbench project init` writes does after every `mise install`: links `.workbench` to the package directory, then replaces `.agents/plugins/workbench/` with a copy of the package's `.antigravity-plugin/`, `rules/`, and `skills/`. Antigravity loads that copy because it refuses plugin paths that resolve outside the repository, as `.workbench` does. The package is `--package`, a path relative to the current directory, or by default the directory holding the running `workbench` binary, which in a release is the installed package itself: the hook runs `"$(mise where github:markmals/workbench)/workbench" project link`. A package without `.antigravity-plugin/plugin.json`, a release from before Antigravity support, gets no copy, and an existing `.agents/plugins/workbench/` is removed. Nothing else in `.agents/` is touched. Fails, before changing anything, with INVALID_ARGUMENT when `--package` holds no Workbench package (no `.claude-plugin/plugin.json`), and with PRECONDITION_FAILED when the binary's directory holds no package (a development build; pass `--package`), when `.workbench` exists and is not a symbolic link, when Git tracks a file under `.agents/plugins/workbench/`, or in Workbench's own repository, where `mise run link` links the working tree's `plugin/` instead. The receipt names the package, its version (the `version` in its `.claude-plugin/plugin.json`), and the directories copied. `--dry-run` returns the same receipt with status `dry-run` and writes nothing. Afterwards `workbench project validate` and `workbench context show` read the link and the copy back.
+
+- **Effect:** modifies the `.workbench` link and the `.agents/plugins/workbench/` copy
+- **Requires:** `git`
+- **Dry run:** yes
+- **Idempotent:** yes
+- **Errors:** `INVALID_ARGUMENT`, `PRECONDITION_FAILED`, `DEPENDENCY_MISSING`, `INTERNAL`
+
+| Argument | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--package <path>` | path | no | — | The Workbench package to link; defaults to the directory holding this binary |
+| `--dry-run` | boolean | no | — | Validate input, resolve the target, and describe the changes without making them |
+
+Examples:
+
+```sh
+# Preview relinking the project to the package `.workbench` points at
+workbench project link --package .workbench --dry-run
+```
+
+Result schema:
+
+```json
+{
+  "$defs": {
+    "LinkStatus": {
+      "oneOf": [
+        {
+          "const": "linked",
+          "description": "`.workbench` and the copy were written.",
+          "type": "string"
+        },
+        {
+          "const": "dry-run",
+          "description": "`--dry-run`: nothing was written.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What `project link` did, or for a dry run, what it would do.",
+  "properties": {
+    "copied": {
+      "description": "The package directories the copy holds; empty when the package ships no Antigravity\nmanifest, so there is no copy.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "copy": {
+      "description": "Antigravity's copy of the package, relative to the project root.",
+      "type": "string"
+    },
+    "package": {
+      "description": "The package directory `.workbench` links to.",
+      "type": "string"
+    },
+    "project": {
+      "description": "The project root the paths are relative to.",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/LinkStatus"
+    },
+    "version": {
+      "description": "The package's version: `version` in its `.claude-plugin/plugin.json`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "project",
+    "package",
+    "copy",
+    "copied"
+  ],
+  "title": "LinkReceipt",
   "type": "object"
 }
 ```

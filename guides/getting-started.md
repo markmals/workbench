@@ -44,7 +44,7 @@ workbench project init --dry-run --output text
 workbench project init
 ```
 
-Install everything it pinned. This also links `.workbench` to the installed package, which is where your harness loads Workbench from. The link is machine-local and gitignored, and every `mise install` restores it:
+Install everything it pinned. Its `postinstall` hook runs `workbench project link`, which links `.workbench` to the installed package, where Claude Code and Oh My Pi load Workbench from, and copies what Antigravity loads into `.agents/plugins/workbench/`. Both are machine-local and gitignored, and every `mise install` restores them:
 
 ```sh
 mise install
@@ -86,7 +86,7 @@ Do not begin a feature with a failing baseline. Give the output to the agent and
 
 ## Your harness
 
-`project init` declared the package for [Claude Code](https://code.claude.com) in `.claude/settings.json` and for [Oh My Pi](https://omp.sh) in `.omp/config.yml`. Start a session in either and it loads the process contract and lists Workbench's skills. Claude Code applies the declaration once you trust the folder. [Adopting Workbench](./adopting-workbench.md#harness-notes) covers each harness's caveats.
+`project init` declared the package for [Claude Code](https://code.claude.com) in `.claude/settings.json` and for [Oh My Pi](https://omp.sh) in `.omp/config.yml`. [Antigravity](https://antigravity.google) needs no declaration: it finds the copy `mise install` keeps in `.agents/plugins/workbench/`. Start a session in any of the three and it loads the process contract and lists Workbench's skills. Claude Code applies the declaration once you trust the folder. [Adopting Workbench](./adopting-workbench.md#harness-notes) covers each harness's caveats.
 
 ## Read the worked example
 
@@ -127,6 +127,7 @@ You are not expected to memorise commands, skill names, or process steps. “Kee
 | `policies/`                                    | Current rules future work must keep enforcing                                    | Add one when agreed work establishes a durable rule; revise or delete it when that rule changes.     |
 | `decisions/`                                   | Current architectural choices and their context                                  | Add one when agreed work establishes a durable choice; revise or delete it when that choice changes. |
 | `.workbench`                                   | The pinned Workbench package: the process contract, rules, skills, and templates | Never edit it; change the pin in `mise.toml` and run `mise install`.                                 |
+| `.agents/plugins/workbench/`                   | Antigravity's copy of the package's manifest, rules, and skills                  | Never edit it; `mise install` replaces it.                                                           |
 | `.agents/`                                     | Your project's own skills, rules, template overrides, and commit scopes          | Add to it when the project needs instructions of its own.                                            |
 
 ## Continue from here

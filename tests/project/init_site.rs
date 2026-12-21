@@ -51,7 +51,10 @@ fn init_with_a_github_pages_site_adds_pins_tasks_and_workflows() {
         fixture.read("docs/.gitignore"),
         "/public/\n/resources/\n/.hugo_build.lock\n"
     );
-    assert_eq!(fixture.read(".gitignore"), ".workbench\n");
+    assert_eq!(
+        fixture.read(".gitignore"),
+        ".workbench\n.agents/plugins/workbench\n"
+    );
 }
 
 #[test]

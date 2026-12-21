@@ -28,7 +28,7 @@ Joining a project that already uses Workbench? Clone it and run `./scripts/boots
 
    `workbench project init` creates what is missing and never overwrites a file; run it with `--dry-run` first to see what it will do. Its receipt lists what your project still has to supply, such as the `setup`, `check`, and `fmt` tasks. It also writes `scripts/bootstrap`, which takes a collaborator's machine from a fresh clone to a working setup and finishes with `workbench project doctor`, the machine check `mise run doctor` also runs. [Getting Started](guides/getting-started.md) walks through a new project, and [Adopting Workbench](guides/adopting-workbench.md) moves a project off a copy of Workbench.
 
-2. Commit what `project init` wrote, and open the project in [Claude Code](https://code.claude.com) or [Oh My Pi](https://omp.sh). Both load Workbench from `.workbench`, through the harness declarations `project init` wrote. Claude Code asks you to trust the folder first.
+2. Commit what `project init` wrote, and open the project in [Claude Code](https://code.claude.com), [Oh My Pi](https://omp.sh), or [Antigravity](https://antigravity.google). Claude Code and Oh My Pi load Workbench from `.workbench`, through the harness declarations `project init` wrote; Antigravity loads the copy `mise install` keeps in `.agents/plugins/workbench/`. Claude Code asks you to trust the folder first.
 3. Write your project's vision with your agent. `project init` starts `VISION.md` from Workbench's template.
 4. Start your first feature. Say what you want built. Your agent branches, opens a draft pull request, and writes a proposal before it writes any code.
 
@@ -114,6 +114,7 @@ Defects an agent finds along the way get filed in [Beads](https://github.com/ste
 | `guides/`                                  | User-facing documentation. Start at `getting-started.md`.                                                                     |
 | `Cargo.toml`, `src/`, `tests/`             | The `workbench` CLI, a Rust crate.                                                                                            |
 | `plugin/.claude-plugin/`                   | Claude Code's plugin and marketplace manifests.                                                                               |
+| `plugin/.antigravity-plugin/`              | Antigravity's plugin manifest.                                                                                                |
 | `plugin/rules/`                            | The process contract, `workbench.md`, and the code quality, commit discipline, enforcement hierarchy, and verification rules. |
 | `plugin/output-styles/`                    | The process contract as a Claude Code output style.                                                                           |
 | `plugin/skills/`                           | Skills for each phase and cross-cutting concern, including optional Gherkin guidance. For the agent, not you.                 |
@@ -129,6 +130,7 @@ Defects an agent finds along the way get filed in [Beads](https://github.com/ste
 | `dprint.json`                              | Formatting for Markdown, JSON, YAML, and TOML.                                                                                |
 | `.github/workflows/`                       | Continuous integration, the release, the preview, and the published site.                                                     |
 | `.claude/settings.json`, `.omp/config.yml` | The harness declarations that load `.workbench`, the same as in any project.                                                  |
+| `.agents/plugins/workbench`                | A gitignored link to `plugin/` that `mise run setup` makes, which Antigravity loads in place of a consumer's copy.            |
 
 A release is the `workbench` binary plus the contents of `plugin/`, one archive per platform. In this repository, `mise run setup` links `.workbench` to `plugin/` and builds the CLI, so Workbench runs on its own working tree.
 
@@ -148,7 +150,7 @@ mise run docs:build  # the site builds, with no dead links
 
 ## Harness support
 
-Workbench's process contract, skills, rules, and templates are harness-neutral Markdown in the package. A project commits two small declarations that point its harness at `.workbench`: `.claude/settings.json` for [Claude Code](https://code.claude.com) and `.omp/config.yml` for [Oh My Pi](https://omp.sh). `workbench project init` writes both. Workbench wires no harness lifecycle events: the agent runs `workbench workflow status`, `mise run fmt`, and `mise run check` itself, and nothing slows its loop between turns.
+Workbench's process contract, skills, rules, and templates are harness-neutral Markdown in the package. A project commits two small declarations that point its harness at `.workbench`: `.claude/settings.json` for [Claude Code](https://code.claude.com) and `.omp/config.yml` for [Oh My Pi](https://omp.sh). `workbench project init` writes both. [Antigravity](https://antigravity.google) refuses plugin paths that resolve outside the repository, so the `postinstall` hook `project init` writes runs `workbench project link` after every `mise install`, which also copies the package's Antigravity manifest, rules, and skills into the gitignored `.agents/plugins/workbench/`, where Antigravity finds them. Workbench wires no harness lifecycle events: the agent runs `workbench workflow status`, `mise run fmt`, and `mise run check` itself, and nothing slows its loop between turns.
 
 The checks that matter most — record validation, continuous integration, and the commit hook — do not depend on the harness noticing anything.
 

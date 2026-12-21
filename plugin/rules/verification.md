@@ -1,5 +1,6 @@
 ---
 description: What counts as evidence that work is done in a Workbench project, and which command proves each kind of claim.
+trigger: model_decision
 ---
 
 # Verification

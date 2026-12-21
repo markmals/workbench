@@ -57,6 +57,9 @@ pub struct Harnesses {
     pub claude_code: Declaration,
     /// Oh My Pi's declaration of the package in `.omp/config.yml`.
     pub oh_my_pi: Declaration,
+    /// Antigravity's copy of the package in `.agents/plugins/workbench/`, which `workbench
+    /// project link` writes; in Workbench's own repository, a link to `plugin/`.
+    pub antigravity: Declaration,
     /// `.claude/skills` and `.claude/rules`, through which Claude Code loads the project's own
     /// skills and rules from `.agents/`.
     pub project_links: Vec<ProjectLink>,
@@ -135,6 +138,7 @@ impl RenderText for Context {
             (".workbench", link_text(&self.workbench.link)),
             ("Claude Code", declaration_text(&self.harnesses.claude_code)),
             ("Oh My Pi", declaration_text(&self.harnesses.oh_my_pi)),
+            ("Antigravity", declaration_text(&self.harnesses.antigravity)),
             (
                 "Project links",
                 project_links_text(&self.harnesses.project_links),

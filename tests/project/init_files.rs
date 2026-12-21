@@ -8,7 +8,7 @@ use crate::fixtures::{json, toml};
 use crate::support::{Fixture, plugin_dir};
 
 const POSTINSTALL: &str =
-    r#"ln -sfn "$(mise where github:markmals/workbench)" "{{config_root}}/.workbench""#;
+    r#"cd "{{config_root}}" && "$(mise where github:markmals/workbench)/workbench" project link"#;
 
 pub fn task_run(mise: &toml::Table, task: &str) -> toml::Value {
     mise["tasks"][task]["run"].clone()
@@ -44,7 +44,10 @@ pub fn assert_mise_entries(fixture: &Fixture) {
 }
 
 pub fn assert_harness_declarations(fixture: &Fixture) {
-    assert_eq!(fixture.read(".gitignore"), ".workbench\n");
+    assert_eq!(
+        fixture.read(".gitignore"),
+        ".workbench\n.agents/plugins/workbench\n"
+    );
     let settings = json(fixture, ".claude/settings.json");
     assert_eq!(
         settings["extraKnownMarketplaces"]["workbench"]["source"],

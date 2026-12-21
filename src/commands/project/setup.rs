@@ -25,6 +25,15 @@ pub const PACKAGE_PATH: &str = "./.workbench";
 pub const CLAUDE_SETTINGS: &str = ".claude/settings.json";
 pub const OMP_CONFIG: &str = ".omp/config.yml";
 
+/// Claude Code's plugin manifest, whose `version` is the package's version.
+pub const PACKAGE_MANIFEST: &str = ".claude-plugin/plugin.json";
+/// Antigravity's copy of the package, which `project link` writes. Antigravity refuses plugin
+/// paths that resolve outside the repository, as `.workbench` does in a project.
+pub const ANTIGRAVITY_COPY: &str = ".agents/plugins/workbench";
+/// The package directories Antigravity loads, which the copy holds.
+pub const ANTIGRAVITY_CONTENT: [&str; 3] = [".antigravity-plugin", "rules", "skills"];
+pub const ANTIGRAVITY_MANIFEST: &str = ".antigravity-plugin/plugin.json";
+
 /// The URL of the checkout's `origin` remote, or `None` when it has none.
 pub fn origin(root: &Path) -> Option<String> {
     let run = Program::new("git", root)
@@ -76,7 +85,7 @@ pub enum LinkState {
 /// Whether one harness's project configuration loads the package.
 #[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct Declaration {
-    /// The harness's project configuration file.
+    /// The harness's project configuration file, or for Antigravity, its copy of the package.
     pub path: String,
     pub state: DeclarationState,
     /// What the file lacks, or why it cannot be read; null when declared.
@@ -150,20 +159,27 @@ pub fn read_link(root: &Path) -> Link {
     link
 }
 
-fn package_version(package: &Path) -> Option<String> {
-    let manifest = fs::read_to_string(package.join(".claude-plugin/plugin.json")).ok()?;
+/// The package's version: the `version` in its Claude Code manifest.
+pub fn package_version(package: &Path) -> Option<String> {
+    manifest_version(&package.join(PACKAGE_MANIFEST))
+}
+
+fn manifest_version(manifest: &Path) -> Option<String> {
+    let manifest = fs::read_to_string(manifest).ok()?;
     let manifest: Value = serde_json::from_str(&manifest).ok()?;
     manifest["version"].as_str().map(str::to_string)
 }
 
-/// Workbench's own repository: its crate is `workbench` and `.workbench` links to its `plugin/`.
+/// Workbench's own repository, where `.workbench` links to the working tree's `plugin/`.
 fn is_package_repository(root: &Path, target: &Path) -> bool {
-    let Ok(plugin) = root.join("plugin").canonicalize() else {
-        return false;
-    };
-    if plugin != target {
-        return false;
-    }
+    root.join("plugin")
+        .canonicalize()
+        .is_ok_and(|plugin| plugin == target)
+        && is_workbench_repository(root)
+}
+
+/// Whether `root` is Workbench's own repository: its crate is `workbench`.
+pub fn is_workbench_repository(root: &Path) -> bool {
     fs::read_to_string(root.join("Cargo.toml"))
         .ok()
         .and_then(|source| source.parse::<toml::Table>().ok())
@@ -244,6 +260,35 @@ pub fn omp_declaration(root: &Path) -> Declaration {
         DeclarationState::Incomplete,
         Some(format!("its `extensions:` list lacks `{PACKAGE_PATH}`")),
     )
+}
+
+/// Whether `.agents/plugins/workbench` holds the package Antigravity should load: a copy at the
+/// pinned version in a project, a link to `plugin/` in Workbench's own repository.
+pub fn antigravity_declaration(root: &Path) -> Declaration {
+    let copy = root.join(ANTIGRAVITY_COPY);
+    if fs::symlink_metadata(&copy).is_err() {
+        return declaration(ANTIGRAVITY_COPY, DeclarationState::Missing, None);
+    }
+    let incomplete =
+        |detail: String| declaration(ANTIGRAVITY_COPY, DeclarationState::Incomplete, Some(detail));
+    if read_link(root).working_tree {
+        let plugin = root.join("plugin").canonicalize().ok();
+        if copy.canonicalize().ok() == plugin {
+            return declaration(ANTIGRAVITY_COPY, DeclarationState::Declared, None);
+        }
+        return incomplete("it does not link this working tree's `plugin/`".into());
+    }
+    let Some(version) = manifest_version(&copy.join(ANTIGRAVITY_MANIFEST)) else {
+        return incomplete(format!(
+            "its `{ANTIGRAVITY_MANIFEST}` is missing or names no version"
+        ));
+    };
+    match read_pin(root) {
+        Pin::Pinned { version: pinned } if pinned != version => incomplete(format!(
+            "it holds Workbench {version}, but mise.toml pins {pinned}"
+        )),
+        _ => declaration(ANTIGRAVITY_COPY, DeclarationState::Declared, None),
+    }
 }
 
 /// The file's text, an error when it exists but cannot be read, or `None` when it is absent.

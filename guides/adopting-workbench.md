@@ -31,7 +31,7 @@ workbench project init --dry-run --output text
 
 The receipt lists what it would create, what it would add to existing files and which entries, what is already in place, anything that needs your attention, every Workbench file the project still vendors, and the project-owned pieces Workbench relies on but does not create. Without `--output text` the same receipt is JSON. `workbench schema project init` states the complete contract.
 
-Then run it, and run `mise install` so the new `postinstall` hook links `.workbench` and the tools `project init` pinned are installed:
+Then run it, and run `mise install` so the tools `project init` pinned are installed and the new `postinstall` hook runs `workbench project link`, which links `.workbench` and copies what Antigravity loads into `.agents/plugins/workbench/`:
 
 ```sh
 workbench project init
@@ -42,8 +42,8 @@ mise install
 
 | File                                                                                                                       | What it adds                                                                                                                                                                                                                                                                                                                     |
 | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mise.toml`                                                                                                                | The `postinstall` hook that links `.workbench`; pins for hk, gh, and Beads; the `status`, `validate`, `doctor`, `beads:sync`, `beads:claim`, and `beads:close` tasks                                                                                                                                                             |
-| `.gitignore`                                                                                                               | `.workbench`                                                                                                                                                                                                                                                                                                                     |
+| `mise.toml`                                                                                                                | The `postinstall` hook that runs `workbench project link`; pins for hk, gh, and Beads; the `status`, `validate`, `doctor`, `beads:sync`, `beads:claim`, and `beads:close` tasks                                                                                                                                                  |
+| `.gitignore`                                                                                                               | `.workbench` and `.agents/plugins/workbench`                                                                                                                                                                                                                                                                                     |
 | `.claude/settings.json`                                                                                                    | The `workbench` marketplace and the `workbench@workbench` plugin                                                                                                                                                                                                                                                                 |
 | `.omp/config.yml`                                                                                                          | `./.workbench` in `extensions:`                                                                                                                                                                                                                                                                                                  |
 | `.claude/skills`, `.claude/rules`                                                                                          | Links to `../.agents/skills` and `../.agents/rules`, when those directories exist                                                                                                                                                                                                                                                |
@@ -54,6 +54,8 @@ mise install
 | `VISION.md`, the `proposals/`, `policies/`, `decisions/`, and `guides/` READMEs, `.agents/commit-scopes`, `docs/hugo.toml` | Created when absent                                                                                                                                                                                                                                                                                                              |
 
 When an entry it would add already exists with other content, such as a `status` task that still runs an old script, it leaves the entry alone and lists it under `attention`. Running it again is safe; a second run reports `unchanged`.
+
+A project adopted before Workbench supported Antigravity has a `postinstall` hook that only links `.workbench`. `project init` lists it under `attention` with the hook to use instead; replace the line in `mise.toml` and run `mise install`. Until then, `workbench project validate` reports the missing `.agents/plugins/workbench`, and `mise run check` fails.
 
 Check the result. `context show` reads the setup back, and `project validate` reports anything still wrong with it, as [Record Validation](./record-validation.md#validate-the-projects-workbench-setup) describes:
 
@@ -195,9 +197,10 @@ After the pin changes and `mise install` runs, new sessions load the new release
   - It ignores `AGENTS.md` when a `CLAUDE.md` exists that does not import it with `@AGENTS.md`.
   - In a Git worktree it can resolve the project to the main checkout, so `./.workbench` may be the main checkout's link. Run `mise install` in the main checkout as well whenever the pin changes.
 - **Oh My Pi** lists the package's rules and skills itself. A project's `extensions:` list replaces your user-level list rather than adding to it, so repeat any user-level extension you rely on in `.omp/config.yml`.
+- **Antigravity** refuses plugin paths that resolve outside the repository, so it cannot load `.workbench`, which links into mise's install directory. It loads the copy of the package's manifest, rules, and skills in `.agents/plugins/workbench/` instead, with the process contract always on and the other rules on demand. Never edit the copy; `mise install` replaces it. Templates and the CLI reference stay in `.workbench`.
 - **Pico** loads `AGENTS.md` and `.agents/` but not the package until it supports project-declared plugins ([pico#61](https://github.com/markmals/pico/issues/61)).
 
-If `.workbench` is missing or dangling, a harness loads no Workbench content and tasks that call `workbench` fail with mise's missing-tool error; `mise install` restores both.
+If `.workbench` is missing or dangling, a harness loads no Workbench content and tasks that call `workbench` fail with mise's missing-tool error; `mise install` restores both, and Antigravity's copy with them.
 
 ## Configure the readiness-report account
 
