@@ -140,7 +140,7 @@
 </span></span><span class="line"><span class="cl"><span class="nx">description</span> <span class="p">=</span> <span class="s2">&#34;Where the work stands: current phase, next action, who acts, and Beads&#34;</span>
 </span></span><span class="line"><span class="cl"><span class="nx">run</span> <span class="p">=</span> <span class="s2">&#34;workbench workflow status --output text&#34;</span></span></span></code></pre></div></li>
 <li>
-<p><strong><code>hk.pkl</code>.</strong> Its <code>commit-msg</code> step becomes <code>workbench commits check --output text --message-file {{commit_msg_file}}</code>. To see the hk configuration <code>project init</code> writes, move yours aside, run <code>project init</code>, then carry your project&rsquo;s own steps, such as formatters, into the new file and delete the old one:</p>
+<p><strong><code>hk.pkl</code>.</strong> Its <code>commit-msg</code> step becomes <code>workbench commits check --output text --message-file &quot;{{commit_msg_file}}&quot;</code>. To see the hk configuration <code>project init</code> writes, move yours aside, run <code>project init</code>, then carry your project&rsquo;s own steps, such as formatters, into the new file and delete the old one:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">git mv hk.pkl hk.old.pkl
 </span></span><span class="line"><span class="cl">workbench project init</span></span></code></pre></div></li>
 <li>
