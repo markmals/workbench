@@ -9,7 +9,7 @@ use tempfile::TempDir;
 use crate::fixtures::snapshot;
 use crate::support::{
     ANTIGRAVITY_CONTENT, ANTIGRAVITY_COPY, Fixture, assert_matches_output_schema, copy_directory,
-    declare_workbench, package_version, plugin_dir,
+    declare_workbench, package_version, plugin_dir, workbench_pin,
 };
 
 /// A Workbench project as `project init` leaves it, before `mise install` has run.
@@ -22,9 +22,13 @@ fn initialized_project() -> Fixture {
 
 /// Runs `project link` with `args`, expecting success, and returns its receipt.
 fn link(fixture: &Fixture, args: &[&str]) -> Value {
+    link_in(fixture, ".", args)
+}
+
+fn link_in(fixture: &Fixture, directory: &str, args: &[&str]) -> Value {
     let mut command = vec!["project", "link"];
     command.extend_from_slice(args);
-    let outcome = fixture.run(&command);
+    let outcome = fixture.run_in(directory, &command);
     assert_eq!(outcome.status, 0, "{}\n{}", outcome.stdout, outcome.stderr);
     let receipt = outcome.json();
     assert_matches_output_schema(&["project", "link"], &receipt);
@@ -91,6 +95,50 @@ fn link_points_workbench_at_the_package_and_copies_what_antigravity_loads() {
 
     let validation = fixture.run(&["project", "validate"]);
     assert_eq!(validation.status, 0, "{}", validation.stdout);
+}
+
+#[test]
+fn link_in_a_project_nested_in_a_larger_repository_writes_beside_its_mise_toml() {
+    let fixture = Fixture::git();
+    fixture
+        .write("mise.toml", &workbench_pin())
+        .write("templates/app/mise.toml", &workbench_pin())
+        .write("templates/app/src/main.rs", "");
+    fixture.commit_all("chore: nest a project");
+
+    let receipt = link_in(&fixture, "templates/app/src", &["--package", &plugin()]);
+
+    let nested = fixture.path("templates/app").canonicalize().unwrap();
+    assert_eq!(receipt["project"], nested.display().to_string());
+    assert_eq!(
+        fs::read_link(nested.join(".workbench")).unwrap(),
+        canonical_plugin()
+    );
+    assert!(
+        nested
+            .join(ANTIGRAVITY_COPY)
+            .join(".antigravity-plugin/plugin.json")
+            .is_file()
+    );
+    for outside in [".workbench", ".agents", "templates/app/src/.workbench"] {
+        assert!(
+            fs::symlink_metadata(fixture.path(outside)).is_err(),
+            "project link wrote {outside}"
+        );
+    }
+}
+
+#[test]
+fn link_from_a_subdirectory_writes_at_the_project_root() {
+    let fixture = initialized_project();
+    fixture.write("src/main.rs", "");
+
+    let receipt = link_in(&fixture, "src", &["--package", &plugin()]);
+
+    let root = fixture.root().canonicalize().unwrap();
+    assert_eq!(receipt["project"], root.display().to_string());
+    assert!(root.join(ANTIGRAVITY_COPY).is_dir());
+    assert!(fs::symlink_metadata(fixture.path("src/.workbench")).is_err());
 }
 
 #[test]

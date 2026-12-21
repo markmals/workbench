@@ -10,7 +10,7 @@ use serde::Serialize;
 use serde_json::json;
 
 use super::setup::{
-    self, ANTIGRAVITY_CONTENT, ANTIGRAVITY_COPY, ANTIGRAVITY_MANIFEST, PACKAGE_MANIFEST,
+    self, ANTIGRAVITY_CONTENT, ANTIGRAVITY_COPY, ANTIGRAVITY_MANIFEST, PACKAGE_MANIFEST, Pin,
 };
 use crate::failure::Failure;
 use crate::invocation::Invocation;
@@ -62,9 +62,8 @@ impl RenderText for LinkReceipt {
 }
 
 pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
-    let project = invocation.project()?;
-    let root = project.root.as_path();
-    if setup::is_workbench_repository(root) {
+    let repository = invocation.project()?.root;
+    if setup::is_workbench_repository(&repository) {
         return Err(Failure::precondition(
             "this is Workbench's own repository, whose links point at its working tree's plugin/",
         )
@@ -72,6 +71,7 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
             "Run `mise run link`, which links .workbench and .agents/plugins/workbench to plugin/",
         ));
     }
+    let root = &project_root(invocation, &repository)?;
     let package = package(invocation, root)?;
     refuse_to_replace(root)?;
 
@@ -106,6 +106,23 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
         copied,
     };
     Ok(Response::new(&receipt))
+}
+
+/// The nearest directory from the current one up to the repository's top level whose
+/// `mise.toml` pins Workbench, so a project nested in a larger repository, whose hook runs from
+/// its own `mise.toml`'s directory, gets its own link; the top level when none pins it.
+fn project_root(invocation: &Invocation, repository: &Path) -> Result<PathBuf, Failure> {
+    let cwd = invocation.cwd.canonicalize().map_err(|error| {
+        Failure::internal(format!(
+            "cannot resolve {}: {error}",
+            invocation.cwd.display()
+        ))
+    })?;
+    let pinned = cwd
+        .ancestors()
+        .take_while(|directory| directory.starts_with(repository))
+        .find(|directory| matches!(setup::read_pin(directory), Pin::Pinned { .. }));
+    Ok(pinned.unwrap_or(repository).to_path_buf())
 }
 
 /// The package to link: `--package`, or the directory holding this binary, which in a release
@@ -164,18 +181,18 @@ fn package(invocation: &Invocation, root: &Path) -> Result<PathBuf, Failure> {
 }
 
 /// Refuses, before anything changes, to replace what is not Workbench's to replace: a
-/// `.workbench` that is not a link, a copy whose parent directories lead out of the repository,
-/// or files Git tracks under the copy.
+/// `.workbench` that is not a link, a copy whose parent directories lead out of the project, or
+/// files Git tracks under the copy.
 fn refuse_to_replace(root: &Path) -> Result<(), Failure> {
     for parent in [".agents", ".agents/plugins"] {
         let path = root.join(parent);
         if fs::symlink_metadata(&path).is_ok() && !setup::resolves_inside(root, &path) {
             return Err(Failure::precondition(format!(
-                "{parent} resolves outside the repository, so project link will not write \
+                "{parent} resolves outside the project, so project link will not write \
                  {ANTIGRAVITY_COPY} there, and Antigravity would not load it"
             ))
             .suggest(format!(
-                "Make {parent} a directory inside the repository, then rerun `workbench project \
+                "Make {parent} a directory inside the project, then rerun `workbench project \
                  link`"
             )));
         }

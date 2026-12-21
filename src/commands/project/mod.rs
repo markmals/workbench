@@ -239,7 +239,11 @@ pub static COMMANDS: &[CommandSpec] = &[
             the package directory, then replaces `.agents/plugins/workbench/` with a copy of the \
             package's `.antigravity-plugin/`, `rules/`, and `skills/`. Antigravity loads that copy \
             because it refuses plugin paths that resolve outside the repository, as `.workbench` \
-            does. The package is `--package`, a path relative to the current directory, or by \
+            does. The project is the nearest directory, from the current one up to the Git top \
+            level, whose `mise.toml` pins `github:markmals/workbench`, or the Git top level when \
+            none does; the hook runs in the directory holding its `mise.toml`, so a project nested \
+            inside a larger repository gets its own link and copy. The package is `--package`, a \
+            path relative to the current directory, or by \
             default the directory holding the running `workbench` binary, which in a release is the \
             installed package itself: the hook runs `\"$(mise where \
             github:markmals/workbench)/workbench\" project link`. A package without \
@@ -250,7 +254,7 @@ pub static COMMANDS: &[CommandSpec] = &[
             `.agents/plugins/workbench/`, which the command replaces, and with \
             PRECONDITION_FAILED when the binary's directory holds no package (a development build; \
             pass `--package`), when `.workbench` exists and is not a symbolic link, when `.agents` \
-            or `.agents/plugins` resolves outside the repository, when Git tracks \
+            or `.agents/plugins` resolves outside the project, when Git tracks \
             a file under `.agents/plugins/workbench/`, or in Workbench's own repository, where \
             `mise run link` links the working tree's `plugin/` instead. The receipt names the \
             package, its version (the `version` in its `.claude-plugin/plugin.json`), and the \
