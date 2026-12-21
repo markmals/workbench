@@ -57,7 +57,7 @@
 <p>Pin a release in <code>mise.toml</code>. <code>mise use</code> writes the pin and installs that release:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">mise use github:markmals/workbench@3.0.0</span></span></code></pre></div><p>Preview what <code>project init</code> will do. It writes nothing with <code>--dry-run</code>:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">workbench project init --dry-run --output text</span></span></code></pre></div><p>The receipt lists what it would create, what it would add to existing files and which entries, what is already in place, anything that needs your attention, every Workbench file the project still vendors, and the project-owned pieces Workbench relies on but does not create. Without <code>--output text</code> the same receipt is JSON. <code>workbench schema project init</code> states the complete contract.</p>
-<p>Then run it, and run <code>mise install</code> so the new <code>postinstall</code> hook links <code>.workbench</code> and the tools <code>project init</code> pinned are installed:</p>
+<p>Then run it, and run <code>mise install</code> so the tools <code>project init</code> pinned are installed and the new <code>postinstall</code> hook runs <code>workbench project link</code>, which links <code>.workbench</code> and copies what Antigravity loads into <code>.agents/plugins/workbench/</code>:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">workbench project init
 </span></span><span class="line"><span class="cl">mise install</span></span></code></pre></div><p><code>project init</code> never overwrites or deletes a file. It creates what is missing and, in files that exist, adds only missing keys and entries:</p>
 <table>
@@ -70,11 +70,11 @@
 	<tbody>
 			<tr>
 					<td><code>mise.toml</code></td>
-					<td>The <code>postinstall</code> hook that links <code>.workbench</code>; pins for hk, gh, and Beads; the <code>status</code>, <code>validate</code>, <code>doctor</code>, <code>beads:sync</code>, <code>beads:claim</code>, and <code>beads:close</code> tasks</td>
+					<td>The <code>postinstall</code> hook that runs <code>workbench project link</code>; pins for hk, gh, and Beads; the <code>status</code>, <code>validate</code>, <code>doctor</code>, <code>beads:sync</code>, <code>beads:claim</code>, and <code>beads:close</code> tasks</td>
 			</tr>
 			<tr>
 					<td><code>.gitignore</code></td>
-					<td><code>.workbench</code></td>
+					<td><code>.workbench</code> and <code>.agents/plugins/workbench</code></td>
 			</tr>
 			<tr>
 					<td><code>.claude/settings.json</code></td>
@@ -111,6 +111,7 @@
 	</tbody>
 </table>
 <p>When an entry it would add already exists with other content, such as a <code>status</code> task that still runs an old script, it leaves the entry alone and lists it under <code>attention</code>. Running it again is safe; a second run reports <code>unchanged</code>.</p>
+<p>A project adopted before Workbench supported Antigravity has a <code>postinstall</code> hook that only links <code>.workbench</code>. <code>project init</code> lists it under <code>attention</code> with the hook to use instead; replace the line in <code>mise.toml</code> and run <code>mise install</code>. Until then, <code>workbench project validate</code> reports the missing <code>.agents/plugins/workbench</code>, and <code>mise run check</code> fails.</p>
 <p>Check the result. <code>context show</code> reads the setup back, and <code>project validate</code> reports anything still wrong with it, as <a href="/workbench/guides/record-validation/#validate-the-projects-workbench-setup">Record Validation</a> describes:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">workbench context show --output text
 </span></span><span class="line"><span class="cl">workbench project validate --output text</span></span></code></pre></div><p>Last, add the project-owned pieces the receipt lists under <code>missing</code>. Workbench relies on a <code>setup</code> task, a <code>check</code> task that is the project&rsquo;s whole gate, and an <code>fmt</code> task, but their contents depend on the project&rsquo;s language and tools, so <code>project init</code> writes none of them. A <code>setup</code> task usually restores this machine&rsquo;s Beads replica and installs the Git hooks:</p>
@@ -192,9 +193,10 @@
 </ul>
 </li>
 <li><strong>Oh My Pi</strong> lists the package&rsquo;s rules and skills itself. A project&rsquo;s <code>extensions:</code> list replaces your user-level list rather than adding to it, so repeat any user-level extension you rely on in <code>.omp/config.yml</code>.</li>
+<li><strong>Antigravity</strong> refuses plugin paths that resolve outside the repository, so it cannot load <code>.workbench</code>, which links into mise&rsquo;s install directory. It loads the copy of the package&rsquo;s manifest, rules, and skills in <code>.agents/plugins/workbench/</code> instead, with the process contract always on and the other rules on demand. Never edit the copy; <code>mise install</code> replaces it. Templates and the CLI reference stay in <code>.workbench</code>.</li>
 <li><strong>Pico</strong> loads <code>AGENTS.md</code> and <code>.agents/</code> but not the package until it supports project-declared plugins (<a href="https://github.com/markmals/pico/issues/61">pico#61</a>).</li>
 </ul>
-<p>If <code>.workbench</code> is missing or dangling, a harness loads no Workbench content and tasks that call <code>workbench</code> fail with mise&rsquo;s missing-tool error; <code>mise install</code> restores both.</p>
+<p>If <code>.workbench</code> is missing or dangling, Claude Code and Oh My Pi load no Workbench content, and tasks that call <code>workbench</code> fail with mise&rsquo;s missing-tool error. Antigravity keeps loading whatever copy <code>.agents/plugins/workbench/</code> holds. <code>mise install</code> restores the link and refreshes the copy.</p>
 <h2 id="configure-the-readiness-report-account">Configure the readiness-report account <a class="heading-anchor" href="#configure-the-readiness-report-account" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p>The readiness report comes from a service account so the pull request distinguishes statements the agent made from statements you made. Create a bot account or GitHub App, give it write access to the repository, and expose its token in the agent&rsquo;s environment as <code>SERVICE_ACCOUNT_TOKEN</code>.</p>
 <p>The agent sets <code>GH_TOKEN</code> from <code>SERVICE_ACCOUNT_TOKEN</code> only when posting its own readiness-report comment. Marking the pull request ready happens with the ordinary <code>gh pr ready</code> identity, after the complete implementation is verified and pushed. Exporting the service token as a global <code>GH_TOKEN</code> would attribute unrelated GitHub actions to the bot. Without a service account, the agent identifies the account it used in the report.</p>

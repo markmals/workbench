@@ -60,19 +60,19 @@
 <ol>
 <li>It installs mise into <code>~/.local/bin</code> if mise is missing.</li>
 <li>It asks once whether to configure your shell: <code>Configure your zsh profile so terminals and coding agents can find mise? [Y/n]</code>. Yes adds a few lines to your shell&rsquo;s startup files, listed in <a href="#what-the-script-changes">What the script changes</a>. No leaves them alone.</li>
-<li>It trusts the project&rsquo;s <code>mise.toml</code>, runs <code>mise install</code>, which installs the pinned tools and links <code>.workbench</code>, and runs <code>mise run setup</code>, which installs the Git hooks and this machine&rsquo;s copy of the project&rsquo;s work tracker.</li>
+<li>It trusts the project&rsquo;s <code>mise.toml</code>, runs <code>mise install</code>, which installs the pinned tools, links <code>.workbench</code>, and copies what Antigravity loads into <code>.agents/plugins/workbench/</code>, and runs <code>mise run setup</code>, which installs the Git hooks and this machine&rsquo;s copy of the project&rsquo;s work tracker.</li>
 <li>It runs <code>workbench project doctor</code> and prints each check. It exits with the doctor&rsquo;s status: zero when nothing failed, even with warnings, and non-zero when something still needs you.</li>
 </ol>
 <p>If it configured your shell, open a new terminal window so the change takes effect, and quit and reopen your coding agent&rsquo;s app. Then open the repository in your coding agent. Because <code>.workbench</code> exists before the first session starts, Workbench loads straight away.</p>
 <h2 id="option-2-open-your-coding-agent-first">Option 2: open your coding agent first <a class="heading-anchor" href="#option-2-open-your-coding-agent-first" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
-<p>Open the repository in Claude Code, Oh My Pi, Codex, Cursor, or another agent, and ask it to help you get set up. You can also just start asking for work; the project&rsquo;s <code>AGENTS.md</code> tells the agent to check for <code>.workbench/rules/workbench.md</code> first. When it is missing, the agent:</p>
+<p>Open the repository in Claude Code, Oh My Pi, Antigravity, Codex, Cursor, or another agent, and ask it to help you get set up. You can also just start asking for work; the project&rsquo;s <code>AGENTS.md</code> tells the agent to check for <code>.workbench/rules/workbench.md</code> first. When it is missing, the agent:</p>
 <ol>
 <li>Runs <code>./scripts/bootstrap</code>. The agent&rsquo;s shell has no terminal, so the script never changes your shell&rsquo;s startup files on its own.</li>
 <li>Reads what <code>workbench project doctor</code> reported. If <code>agent-shell-path</code> failed, meaning the shells the agent runs commands in cannot find mise, it asks you before running <code>./scripts/bootstrap --configure-shell</code>. If you would rather edit the files yourself, the doctor&rsquo;s fix shows the lines to add. If <code>gh-auth</code> warned, it walks you through <code>gh auth login</code>.</li>
 <li>Reads <code>.workbench/rules/workbench.md</code> and carries on in the same conversation.</li>
 <li>Tells you how to load Workbench into the harness.</li>
 </ol>
-<p>Claude Code and Oh My Pi load their plugins when a session starts, and this session started before <code>.workbench</code> existed, so Workbench&rsquo;s skills are not in their menus yet. Type <code>/reload-plugins</code> to load them without losing the conversation. If Oh My Pi still does not show them, <code>/restart</code> relaunches it and resumes the same conversation. In other harnesses, start a new session when convenient; until then the agent reads Workbench&rsquo;s files directly.</p>
+<p>Claude Code and Oh My Pi load their plugins when a session starts, and this session started before <code>.workbench</code> existed, so Workbench&rsquo;s skills are not in their menus yet. Type <code>/reload-plugins</code> to load them without losing the conversation. If Oh My Pi still does not show them, <code>/restart</code> relaunches it and resumes the same conversation. In Antigravity and other harnesses, start a new session when convenient; until then the agent reads Workbench&rsquo;s files directly.</p>
 <h2 id="log-in-to-github">Log in to GitHub <a class="heading-anchor" href="#log-in-to-github" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p>Workbench runs on pull requests, so the GitHub CLI needs your credentials:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">gh auth login</span></span></code></pre></div><p>Until you do, the doctor warns about <code>gh-auth</code>, and <code>mise run status</code> reports the pull request as unknown rather than guessing.</p>
@@ -90,7 +90,7 @@
 </span></span><span class="line"><span class="cl">warn  gh-auth           gh is not logged in
 </span></span><span class="line"><span class="cl">        You are not logged into any GitHub hosts. To log in, run: gh auth login
 </span></span><span class="line"><span class="cl">        fix: Run `gh auth login`
-</span></span><span class="line"><span class="cl">ok    harnesses         Claude Code and Oh My Pi load Workbench from .workbench
+</span></span><span class="line"><span class="cl">ok    harnesses         Claude Code, Oh My Pi, and Antigravity load Workbench
 </span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl">Next steps:
 </span></span><span class="line"><span class="cl">  1. Run `gh auth login`
@@ -145,7 +145,8 @@
 <li>If the agent says <code>mise: command not found</code> or <code>workbench: command not found</code>, the doctor&rsquo;s <code>agent-shell-path</code> check names the cause and the lines to add. Run <code>./scripts/bootstrap --configure-shell</code>, then quit and reopen the agent&rsquo;s app so it starts with the new settings. Until then, the agent can prefix commands with <code>mise exec --</code>.</li>
 <li>If you use bash and <code>agent-shell-path</code> warns, the agent runs commands with a non-login <code>bash -c</code>, which reads no startup file. It finds mise only when it inherited <code>PATH</code> from a terminal. Start the agent from a terminal, or have it prefix commands with <code>mise exec --</code>.</li>
 <li>If your agent&rsquo;s desktop app still cannot find mise after you configured the shell, it has not restarted. Apps launched from the Dock or a file manager read your shell&rsquo;s startup files only when they start, so quit the app completely and open it again.</li>
-<li>If <code>package-link</code> fails after someone changed the Workbench version, run <code>mise install</code>. It re-links <code>.workbench</code> to the newly pinned release.</li>
+<li>If <code>package-link</code> fails after someone changed the Workbench version, run <code>mise install</code>. It re-links <code>.workbench</code> to the newly pinned release and refreshes Antigravity&rsquo;s copy.</li>
+<li>If <code>harnesses</code> warns that <code>.agents/plugins/workbench</code> is missing or holds another version, run <code>mise install</code>. If that does not fix it, the project&rsquo;s <code>postinstall</code> hook predates Antigravity support; <code>workbench project init</code> reports the hook to put in its place.</li>
 <li>If mise refuses to run because a config file is not trusted, run <code>mise trust --yes</code> in the repository.</li>
 <li>If <code>git-hooks</code> fails and mentions <code>core.hooksPath</code>, another tool pointed Git at its own hooks folder. Run <code>git config --unset core.hooksPath</code>, then <code>mise run setup</code>.</li>
 </ul>
