@@ -2,7 +2,7 @@
 id: proposal.0010
 title: Load Workbench in Antigravity
 authors: [markmals, claude-opus-5-5]
-status: active-review
+status: implemented
 pull-request: https://github.com/markmals/workbench/pull/22
 issues: []
 supersedes: []
