@@ -103,7 +103,7 @@ agy, in the project
   - It never rewrites an existing hook. A hook that does not run `workbench project link` is reported for attention, with the hook to use in its place.
   - It adds `.agents/plugins/workbench` to `.gitignore`.
 - `.agents/plugins/workbench` joins the harness setup [`src/commands/project/setup.rs`](../src/commands/project/setup.rs) reads, as Antigravity's `Declaration`: declared when `.agents/plugins/workbench/.antigravity-plugin/plugin.json` names the pinned version, missing when the directory is absent, and incomplete, with the version it holds, when it names another. In Workbench's own repository it is declared when `.agents/plugins/workbench` resolves to `plugin/`.
-- `workbench project validate` reports an undeclared Antigravity copy as a violation, with the fix: run `workbench project init` to check the hook, then `mise install`. Whether this should fail the gate is the open question below.
+- `workbench project validate` reports an undeclared Antigravity copy as a violation, with the fix: run `workbench project init` to check the hook, then `mise install`. Like a missing harness declaration, it fails the command with CHECK_FAILED, so `mise run check` fails until the copy is current.
 - `workbench project doctor`'s `harnesses` check includes Antigravity: its `ok` summary names the three harnesses, and an undeclared copy is `warn` with the same fix.
 - `workbench context show` reports Antigravity beside Claude Code and Oh My Pi under `harnesses`.
 
@@ -125,7 +125,7 @@ agy, in the project
 
 Claude Code and Oh My Pi load the same content as before; the only change they see is a `trigger` key in rule frontmatter, which neither reads.
 
-A project that upgrades its pin keeps its old `postinstall` hook, which links `.workbench` but writes no copy. Until the project replaces the hook and runs `mise install` again, the copy is missing: `workbench project init` reports the hook to use, and `workbench project validate` reports the missing copy. If the open question settles on a violation, `mise run check` fails on upgrade until the hook is replaced, the same path a project takes today when it lacks a harness declaration.
+A project that upgrades its pin keeps its old `postinstall` hook, which links `.workbench` but writes no copy. Until the project replaces the hook and runs `mise install` again, the copy is missing: `workbench project init` reports the hook to use, and `workbench project validate` reports the missing copy. `mise run check` fails on upgrade until the hook is replaced, the same path a project takes today when it lacks a harness declaration.
 
 A project that already commits something at `.agents/plugins/workbench/` keeps it: `workbench project link` refuses to delete tracked files.
 
@@ -184,5 +184,4 @@ A new project needs nothing extra: `workbench project init` writes the hook and 
 
 ## Open questions
 
-- Mark chose the gitignored copy that `mise install` writes into `.agents/plugins/workbench/` over the package-only and machine-wide alternatives.
-- [NEEDS CLARIFICATION: Should a missing or stale Antigravity copy fail `workbench project validate`, and so `mise run check`, like a missing Claude Code or Oh My Pi declaration (recommended, for one rule across harnesses), or only warn in `workbench project doctor`, so projects that never use Antigravity can upgrade without editing their hook?]
+- None. Mark chose the gitignored copy that `mise install` writes into `.agents/plugins/workbench/` over the package-only and machine-wide alternatives, and chose to make a missing or stale copy fail `workbench project validate`, as a missing Claude Code or Oh My Pi declaration does, rather than only warn in `workbench project doctor`.
