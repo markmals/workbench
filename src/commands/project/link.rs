@@ -72,7 +72,7 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
             "Run `mise run link`, which links .workbench and .agents/plugins/workbench to plugin/",
         ));
     }
-    let package = package(invocation)?;
+    let package = package(invocation, root)?;
     refuse_to_replace(root)?;
 
     let copied: Vec<String> = if package.join(ANTIGRAVITY_MANIFEST).is_file() {
@@ -110,24 +110,34 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
 
 /// The package to link: `--package`, or the directory holding this binary, which in a release
 /// is the installed package.
-fn package(invocation: &Invocation) -> Result<PathBuf, Failure> {
+fn package(invocation: &Invocation, root: &Path) -> Result<PathBuf, Failure> {
     if let Some(argument) = invocation.string("package") {
-        return invocation
+        let invalid = |problem: String| {
+            Failure::invalid_argument(format!("--package {argument} {problem}"))
+                .with_details(json!({ "package": argument }))
+                .suggest(
+                    "Pass the directory of an unpacked Workbench release, such as \
+                     `\"$(mise where github:markmals/workbench)\"`",
+                )
+        };
+        let package = invocation
             .cwd
             .join(&argument)
             .canonicalize()
             .ok()
             .filter(|directory| directory.join(PACKAGE_MANIFEST).is_file())
             .ok_or_else(|| {
-                Failure::invalid_argument(format!(
-                    "--package {argument} holds no Workbench package: it has no {PACKAGE_MANIFEST}"
+                invalid(format!(
+                    "holds no Workbench package: it has no {PACKAGE_MANIFEST}"
                 ))
-                .with_details(json!({ "package": argument }))
-                .suggest(
-                    "Pass the directory of an unpacked Workbench release, such as \
-                     `\"$(mise where github:markmals/workbench)\"`",
-                )
-            });
+            })?;
+        let copy = root.canonicalize().map(|root| root.join(ANTIGRAVITY_COPY));
+        if copy.is_ok_and(|copy| package.starts_with(copy)) {
+            return Err(invalid(format!(
+                "lies inside {ANTIGRAVITY_COPY}, which project link replaces"
+            )));
+        }
+        return Ok(package);
     }
     let binary = std::env::current_exe()
         .and_then(|path| path.canonicalize())
@@ -154,8 +164,22 @@ fn package(invocation: &Invocation) -> Result<PathBuf, Failure> {
 }
 
 /// Refuses, before anything changes, to replace what is not Workbench's to replace: a
-/// `.workbench` that is not a link, or files Git tracks under the copy.
+/// `.workbench` that is not a link, a copy whose parent directories lead out of the repository,
+/// or files Git tracks under the copy.
 fn refuse_to_replace(root: &Path) -> Result<(), Failure> {
+    for parent in [".agents", ".agents/plugins"] {
+        let path = root.join(parent);
+        if fs::symlink_metadata(&path).is_ok() && !setup::resolves_inside(root, &path) {
+            return Err(Failure::precondition(format!(
+                "{parent} resolves outside the repository, so project link will not write \
+                 {ANTIGRAVITY_COPY} there, and Antigravity would not load it"
+            ))
+            .suggest(format!(
+                "Make {parent} a directory inside the repository, then rerun `workbench project \
+                 link`"
+            )));
+        }
+    }
     let existing = fs::symlink_metadata(root.join(LINK));
     if existing.is_ok_and(|metadata| !metadata.file_type().is_symlink()) {
         return Err(Failure::precondition(format!(

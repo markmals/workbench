@@ -200,7 +200,7 @@ After the pin changes and `mise install` runs, new sessions load the new release
 - **Antigravity** refuses plugin paths that resolve outside the repository, so it cannot load `.workbench`, which links into mise's install directory. It loads the copy of the package's manifest, rules, and skills in `.agents/plugins/workbench/` instead, with the process contract always on and the other rules on demand. Never edit the copy; `mise install` replaces it. Templates and the CLI reference stay in `.workbench`.
 - **Pico** loads `AGENTS.md` and `.agents/` but not the package until it supports project-declared plugins ([pico#61](https://github.com/markmals/pico/issues/61)).
 
-If `.workbench` is missing or dangling, a harness loads no Workbench content and tasks that call `workbench` fail with mise's missing-tool error; `mise install` restores both, and Antigravity's copy with them.
+If `.workbench` is missing or dangling, Claude Code and Oh My Pi load no Workbench content, and tasks that call `workbench` fail with mise's missing-tool error. Antigravity keeps loading whatever copy `.agents/plugins/workbench/` holds. `mise install` restores the link and refreshes the copy.
 
 ## Configure the readiness-report account
 

@@ -109,6 +109,18 @@ fn validate_reports_a_missing_or_stale_antigravity_copy() {
     );
 }
 
+/// Antigravity skips a plugin path that resolves outside the repository, so a link to the
+/// installed package, which names the pinned version, still loads nothing.
+#[test]
+fn validate_reports_a_copy_that_resolves_outside_the_repository() {
+    let fixture = complete_setup();
+    fs::remove_dir_all(fixture.path(ANTIGRAVITY_COPY)).unwrap();
+    std::os::unix::fs::symlink(plugin_dir(), fixture.path(ANTIGRAVITY_COPY)).unwrap();
+    assert_eq!(violation_paths(&fixture), [ANTIGRAVITY_COPY]);
+    let message = message_for(&fixture, ANTIGRAVITY_COPY);
+    assert!(message.contains("outside the repository"), "{message}");
+}
+
 #[test]
 fn validate_reads_a_pin_written_as_a_table() {
     let fixture = complete_setup();

@@ -29,7 +29,8 @@ pub static COMMANDS: &[CommandSpec] = &[
             install`); a missing or unreadable harness declaration (the `workbench` marketplace and the \
             `workbench@workbench` plugin in `.claude/settings.json`, the `./.workbench` extension in \
             `.omp/config.yml`); Antigravity's copy of the package in `.agents/plugins/workbench/` \
-            that is missing, holds no `.antigravity-plugin/plugin.json` naming a version, or names a \
+            that is missing, resolves outside the repository (Antigravity does not follow it there), \
+            holds no `.antigravity-plugin/plugin.json` naming a version, or names a \
             different version than the pin (fix: `workbench project init`, which reports the \
             `postinstall` hook that runs `workbench project link`, then `mise install`); a project \
             skill `.agents/skills/<name>/` or rule \
@@ -245,9 +246,11 @@ pub static COMMANDS: &[CommandSpec] = &[
             `.antigravity-plugin/plugin.json`, a release from before Antigravity support, gets no \
             copy, and an existing `.agents/plugins/workbench/` is removed. Nothing else in \
             `.agents/` is touched. Fails, before changing anything, with INVALID_ARGUMENT when \
-            `--package` holds no Workbench package (no `.claude-plugin/plugin.json`), and with \
+            `--package` holds no Workbench package (no `.claude-plugin/plugin.json`) or lies inside \
+            `.agents/plugins/workbench/`, which the command replaces, and with \
             PRECONDITION_FAILED when the binary's directory holds no package (a development build; \
-            pass `--package`), when `.workbench` exists and is not a symbolic link, when Git tracks \
+            pass `--package`), when `.workbench` exists and is not a symbolic link, when `.agents` \
+            or `.agents/plugins` resolves outside the repository, when Git tracks \
             a file under `.agents/plugins/workbench/`, or in Workbench's own repository, where \
             `mise run link` links the working tree's `plugin/` instead. The receipt names the \
             package, its version (the `version` in its `.claude-plugin/plugin.json`), and the \

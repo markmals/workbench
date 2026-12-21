@@ -278,6 +278,11 @@ pub fn antigravity_declaration(root: &Path) -> Declaration {
         }
         return incomplete("it does not link this working tree's `plugin/`".into());
     }
+    if !resolves_inside(root, &copy) {
+        return incomplete(
+            "it resolves outside the repository, where Antigravity does not follow it".into(),
+        );
+    }
     let Some(version) = manifest_version(&copy.join(ANTIGRAVITY_MANIFEST)) else {
         return incomplete(format!(
             "its `{ANTIGRAVITY_MANIFEST}` is missing or names no version"
@@ -288,6 +293,14 @@ pub fn antigravity_declaration(root: &Path) -> Declaration {
             "it holds Workbench {version}, but mise.toml pins {pinned}"
         )),
         _ => declaration(ANTIGRAVITY_COPY, DeclarationState::Declared, None),
+    }
+}
+
+/// Whether `path` exists and, with every link along it followed, still lies inside `root`.
+pub fn resolves_inside(root: &Path, path: &Path) -> bool {
+    match (root.canonicalize(), path.canonicalize()) {
+        (Ok(root), Ok(path)) => path.starts_with(root),
+        _ => false,
     }
 }
 

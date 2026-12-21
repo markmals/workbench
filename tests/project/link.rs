@@ -265,6 +265,44 @@ fn link_refuses_to_delete_tracked_files_in_the_copy() {
 }
 
 #[test]
+fn link_refuses_an_agents_directory_that_leaves_the_repository() {
+    let fixture = initialized_project();
+    let shared = tempfile::tempdir().unwrap();
+    fs::create_dir_all(shared.path().join("plugins/workbench")).unwrap();
+    fs::write(
+        shared.path().join("plugins/workbench/keep.md"),
+        "# Theirs\n",
+    )
+    .unwrap();
+    std::os::unix::fs::symlink(shared.path(), fixture.path(".agents")).unwrap();
+
+    let error = refused(&fixture, &["--package", &plugin()], "PRECONDITION_FAILED");
+
+    assert!(error["message"].to_string().contains(".agents"), "{error}");
+    assert!(shared.path().join("plugins/workbench/keep.md").is_file());
+}
+
+#[test]
+fn link_rejects_a_package_inside_the_copy_it_replaces() {
+    let fixture = initialized_project();
+    for directory in [".claude-plugin", ".antigravity-plugin", "rules", "skills"] {
+        copy_directory(
+            &plugin_dir().join(directory),
+            &fixture.path(ANTIGRAVITY_COPY).join(directory),
+        );
+    }
+    let error = refused(
+        &fixture,
+        &["--package", ANTIGRAVITY_COPY],
+        "INVALID_ARGUMENT",
+    );
+    assert!(
+        error["message"].to_string().contains(ANTIGRAVITY_COPY),
+        "{error}"
+    );
+}
+
+#[test]
 fn link_refuses_workbench_s_own_repository() {
     let fixture = Fixture::git();
     fixture
