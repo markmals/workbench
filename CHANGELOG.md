@@ -1,4 +1,16 @@
 # Changelog
+## 3.3.1 (2026-12-21)
+
+### Fixes
+
+#### Link Workbench beside the mise.toml of a project nested in a larger repository
+
+`workbench project link`, which the `postinstall` hook runs after every `mise install`, now writes `.workbench` and Antigravity's copy in the nearest directory whose `mise.toml` pins Workbench. In 3.3.0 it wrote them at the top level of the Git repository, so a project kept in a subdirectory of a larger repository got them in the wrong place.
+
+#### Quote the commit message path in the Git hooks project init writes
+
+The `hk.pkl` that `workbench project init` creates now quotes the commit message file in its `commit-msg` and `prepare-commit-msg` steps and the remote URL in its `pre-push` step. Commits failed when the path to the Git directory held a space or a shell character such as `&`. `project init` never rewrites an existing `hk.pkl`, so a project that already has one should copy those three `check` lines from Workbench's template.
+
 ## 3.3.0 (2026-12-21)
 
 ### Features
