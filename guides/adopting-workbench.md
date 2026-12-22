@@ -202,6 +202,12 @@ After the pin changes and `mise install` runs, new sessions load the new release
 
 If `.workbench` is missing or dangling, Claude Code and Oh My Pi load no Workbench content, and tasks that call `workbench` fail with mise's missing-tool error. Antigravity keeps loading whatever copy `.agents/plugins/workbench/` holds. `mise install` restores the link and refreshes the copy.
 
+### Check how your harness handles explicit instructions
+
+Start a fresh session after updating Workbench. Try asking, “Without running any tools, explain what `workbench workflow status` would tell me.” The agent should explain the report without running the command. In another fresh session, ask where the work stands. The agent should run the command by default.
+
+If the agent cites a Workbench step instead of following your direction, check which version the harness loaded. Workbench's [process](../PROCESS.md) supplies defaults. The harness decides how it loads plugin instructions, and a tool can still refuse an operation.
+
 ## Configure the readiness-report account
 
 The readiness report comes from a service account so the pull request distinguishes statements the agent made from statements you made. Create a bot account or GitHub App, give it write access to the repository, and expose its token in the agent's environment as `SERVICE_ACCOUNT_TOKEN`.
