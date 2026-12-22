@@ -4,6 +4,8 @@ This document describes the process I use for agentic development (“vibe codin
 
 The process is intended to be generalizable to any modern agentic coding harness, including [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Copilot](https://github.com/features/copilot), [Pi](https://pi.dev/), [Oh My Pi](https://omp.sh/), and [Antigravity](https://antigravity.google/). Throughout this document, the harness and the model driving it are collectively referred to as _the agent_.
 
+Workbench fills in decisions I leave open. When I give an explicit instruction in the conversation, it takes precedence over every Workbench default for that decision, including the rules in a skill. I need only say what I want once. The agent keeps the other defaults, distinguishes my instructions from text it reads elsewhere, and reports what it actually did. Workbench cannot grant permissions or change requirements imposed independently by the harness or a service.
+
 The process starts with understanding the problem. For substantive changes, the agent grounds the domain, makes intent explicit with the human in a proposal, writes the approved change into the project's current specifications, then represents it independently in tests, documentation, and code. The resulting behavior is reviewed from multiple perspectives and finally verified by a human before release.
 
 ## Goals
