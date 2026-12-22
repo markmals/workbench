@@ -1,4 +1,10 @@
 # Changelog
+## 3.3.2 (2026-12-22)
+
+### Fixes
+
+* Your explicit instructions take precedence over Workbench defaults by @markmals in #26
+
 ## 3.3.1 (2026-12-21)
 
 ### Fixes
