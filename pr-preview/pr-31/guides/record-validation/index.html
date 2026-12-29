@@ -104,11 +104,12 @@
 </span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">active</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nn">---</span></span></span></code></pre></div><p>Revise its rule and applicable checks in the same change, keeping its logical identity. No replacement policy or supersession entry is needed. When the policy ceases to apply, repair its current links and remove the file. Preserve any historical link that still matters by pointing it at the Git revision that contains the old policy. See <a href="/workbench/pr-preview/pr-31/guides/keeping-the-record/">Keeping the Record</a> for the human decision and migration procedure.</p>
 <h2 id="validate-the-projects-workbench-setup">Validate the project&rsquo;s Workbench setup <a class="heading-anchor" href="#validate-the-projects-workbench-setup" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p><code>workbench project init</code> always writes at the Git top level. For a nested project, edit the reported declarations in that project. To refresh its link and Antigravity copy, run <code>workbench project link</code> from the nested root with the pinned release.</p>
 <p><code>workbench project validate</code> checks how the project uses Workbench rather than its records. Each problem is a violation with a <code>path</code> and a <code>message</code>, reported the same way as record violations, with <code>CHECK_FAILED</code> and exit status 1:</p>
 <ul>
-<li><code>mise.toml</code> pins no <code>github:markmals/workbench</code> version, or <code>.workbench</code> is missing or dangling, so harnesses load no Workbench content, or it points at a different Workbench version than the pin. The link&rsquo;s version is the <code>version</code> in its <code>.claude-plugin/plugin.json</code>. The fix for a missing pin is <code>mise use github:markmals/workbench@&lt;version&gt;</code>, and for the link, <code>mise install</code>. Workbench&rsquo;s own repository, whose <code>.workbench</code> links to its working tree&rsquo;s <code>plugin/</code>, has no pin and is exempt from this check.</li>
+<li><code>mise.toml</code> pins no <code>github:markmals/workbench</code> version, or <code>.workbench</code> is missing, dangling, or points at a different Workbench version than the pin. The link&rsquo;s version is the <code>version</code> in its <code>.claude-plugin/plugin.json</code>. At the Git top level, fix a missing pin with <code>mise use github:markmals/workbench@&lt;version&gt;</code> and the link with <code>mise install</code>. Workbench&rsquo;s own repository, whose <code>.workbench</code> links to its working tree&rsquo;s <code>plugin/</code>, has no pin and is exempt from this check.</li>
 <li>A harness declaration is missing or unreadable: the <code>.claude/settings.json</code> marketplace and enabled plugin, or the <code>./.workbench</code> entry in <code>.omp/config.yml</code>.</li>
-<li>Antigravity&rsquo;s copy of the package in <code>.agents/plugins/workbench/</code> is missing, resolves outside the repository, where Antigravity does not follow it, holds no <code>.antigravity-plugin/plugin.json</code> naming a version, or names a different version than the pin. The fix is <code>mise install</code>, whose <code>postinstall</code> hook runs <code>workbench project link</code>; when the project&rsquo;s hook predates Antigravity support, <code>workbench project init</code> reports the hook to use. In Workbench&rsquo;s own repository the copy is a link to <code>plugin/</code> that <code>mise run link</code> makes.</li>
+<li>Antigravity&rsquo;s copy in <code>.agents/plugins/workbench/</code> is missing, fails to resolve inside the project root, lacks a version in <code>.antigravity-plugin/plugin.json</code>, or names a different version than the pin. A symlink to another project&rsquo;s copy in the same checkout fails this check. At the Git top level, <code>workbench project init</code> reports the <code>postinstall</code> hook to use and <code>mise install</code> refreshes the copy. In Workbench&rsquo;s own repository the copy is a link to <code>plugin/</code> that <code>mise run link</code> makes.</li>
 <li>A project skill <code>.agents/skills/&lt;name&gt;/</code> or rule <code>.agents/rules/&lt;name&gt;.md</code> reuses the name of a skill or rule this release of Workbench ships. The message names the file and says to remove or rename it.</li>
 <li>The project still vendors a Workbench file the package now supplies:
 <ul>
@@ -150,7 +151,7 @@
 			<tr>
 					<td><code>package-link</code></td>
 					<td><code>.workbench</code> resolves to the version <code>mise.toml</code> pins. Workbench&rsquo;s own repository, linked to its working tree, is exempt, as in <code>project validate</code>.</td>
-					<td><code>fail</code>: run <code>mise install</code>, or pin Workbench with <code>mise use github:markmals/workbench@&lt;version&gt;</code>.</td>
+					<td><code>fail</code>: <a href="#validate-the-projects-workbench-setup">repair the project&rsquo;s pin or link</a>.</td>
 			</tr>
 			<tr>
 					<td><code>git-hooks</code></td>
@@ -169,8 +170,8 @@
 			</tr>
 			<tr>
 					<td><code>harnesses</code></td>
-					<td><code>.claude/settings.json</code> and <code>.omp/config.yml</code> declare the package, and <code>.agents/plugins/workbench/</code> holds Antigravity&rsquo;s copy, as <code>project validate</code> checks them. Its detail reminds you that Claude Code asks to trust the folder, and that <code>/reload-plugins</code> loads Workbench into a session that started before <code>.workbench</code> existed.</td>
-					<td><code>warn</code>: run <code>workbench project init</code>, then <code>mise install</code>.</td>
+					<td><code>.claude/settings.json</code> and <code>.omp/config.yml</code> declare the package, and <code>.agents/plugins/workbench/</code> holds Antigravity&rsquo;s copy, as <code>project validate</code> checks them. Its detail reminds you that Claude Code asks to trust the folder and that <code>/reload-plugins</code> loads Workbench into a session that started before <code>.workbench</code> existed.</td>
+					<td><code>warn</code>: <a href="#validate-the-projects-workbench-setup">repair the nested project</a> or, at the Git top level, run <code>workbench project init</code>, then <code>mise install</code>.</td>
 			</tr>
 	</tbody>
 </table>
