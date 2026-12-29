@@ -1,19 +1,38 @@
-//! The project a command acts on: the Git top level of the current directory.
+//! A Workbench project can occupy just part of its Git checkout.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
+use crate::commands::project::setup::{self, Pin};
 use crate::failure::Failure;
 use crate::process::{Program, RunError};
 
 pub struct Project {
-    pub root: PathBuf,
+    pub repository: PathBuf,
+    nested: Option<PathBuf>,
 }
 
 impl Project {
-    /// Resolves the project from `cwd`, never from the location of the `workbench` binary.
     pub fn discover(cwd: &Path) -> Result<Project, Failure> {
+        let repository = Self::repository_root(cwd)?;
+        let cwd = cwd.canonicalize().map_err(|error| {
+            Failure::internal(format!("cannot resolve {}: {error}", cwd.display()))
+        })?;
+        // At the Git top level a pin and the fallback select the same directory.
+        let nested = cwd
+            .ancestors()
+            .take_while(|directory| directory.starts_with(&repository) && *directory != repository)
+            .find(|directory| matches!(setup::read_pin(directory), Pin::Pinned { .. }))
+            .map(Path::to_path_buf);
+        Ok(Project { repository, nested })
+    }
+
+    pub fn root(&self) -> &Path {
+        self.nested.as_deref().unwrap_or(&self.repository)
+    }
+
+    pub fn repository_root(cwd: &Path) -> Result<PathBuf, Failure> {
         let run = Program::new("git", cwd)
             .args(["rev-parse", "--show-toplevel"])
             .run()
@@ -30,18 +49,12 @@ impl Project {
             .with_details(json!({ "directory": cwd.display().to_string() }))
             .suggest("Run workbench from inside the project's Git checkout"));
         }
-        Ok(Project {
-            root: PathBuf::from(run.stdout.trim_end()),
-        })
-    }
-
-    pub fn path(&self, relative: &str) -> PathBuf {
-        self.root.join(relative)
+        Ok(PathBuf::from(run.stdout.trim_end()))
     }
 
     /// The package link: `.workbench` at the project root.
     pub fn workbench_link(&self) -> PathBuf {
-        self.root.join(".workbench")
+        self.root().join(".workbench")
     }
 
     /// The installed package the link points at, or a failure naming the fix.

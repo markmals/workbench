@@ -7,9 +7,17 @@ title: Record Validation and Workflow Status
 
 `workbench records validate` checks the current record metadata. `workbench workflow status` identifies the active proposal and the next actor. This page is their current public contract for what they detect and report; the [CLI reference](../plugin/reference/cli.md) states their arguments, result shapes, and error codes, and the [process](../PROCESS.md) defines the surrounding workflow. `mise run validate` and `mise run status` run the same commands with text output for humans.
 
+## Which project gets checked?
+
+Both validators use the same root as `workbench project link`. Starting in the current directory, Workbench looks up to and including the Git top level for the first `mise.toml` that pins `github:markmals/workbench`. If it finds no pin, it uses the Git top level.
+
+For example, if both `mise.toml` and `site/mise.toml` pin Workbench, running either validator from `site/src/` checks only `site/`. A violation at `guides/start.md` refers to `site/guides/start.md`. Use `workbench context show` to see the selected root.
+
+`project doctor` checks that project's setup, `docs search` uses its `.workbench` link, and `workflow status` selects from its `proposals/`. The branch, pull request, Git hooks, and Beads workspace belong to the enclosing checkout.
+
 ## Validate the record
 
-Run `workbench records validate` anywhere in the project's Git checkout; it checks the project root. Its result lists every violation with the file's `path` and a `message`, and their `count`. With no violations it exits zero. With any, it still writes the result to stdout, reports `CHECK_FAILED` on stderr, and exits 1. `mise run validate` runs it, and `workbench project validate`, with `--output text`.
+Run `workbench records validate` from the project or a directory below it. Its result lists every violation with the file's project-relative `path` and a `message`, and their `count`. With no violations it exits zero. With any, it still writes the result to stdout, reports `CHECK_FAILED` on stderr, and exits 1. `mise run validate` runs it, and `workbench project validate`, with `--output text`.
 
 The validator reads `VISION.md` and Markdown files directly inside `proposals/`, `policies/`, `decisions/`, and `guides/`. Directory READMEs are indexes, not records. Empty or absent optional record directories are allowed. Nested Markdown records are rejected. Symlinked regular files are checked; symlinked directories are not traversed.
 

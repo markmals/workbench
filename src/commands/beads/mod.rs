@@ -68,14 +68,14 @@ struct Replica {
 
 /// Resolves the project and its replica, and whether its Beads remote is the project's own.
 fn open_replica(invocation: &Invocation, limit: Duration) -> Result<Replica, Failure> {
-    let project = invocation.project()?;
-    workspace::check_workspace(&project.root).map_err(|unavailable| unavailable.to_failure())?;
-    let remotes = remote::read_remotes(&project.root, Instant::now() + limit);
+    let root = invocation.repository_root()?;
+    workspace::check_workspace(&root).map_err(|unavailable| unavailable.to_failure())?;
+    let remotes = remote::read_remotes(&root, Instant::now() + limit);
     Ok(Replica {
-        project: project.root.display().to_string(),
+        project: root.display().to_string(),
         remote: remotes.target(),
-        refusal: remotes.refusal(&project.root),
-        root: project.root,
+        refusal: remotes.refusal(&root),
+        root,
     })
 }
 

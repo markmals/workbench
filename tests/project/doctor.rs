@@ -116,6 +116,26 @@ fn doctor_passes_a_ready_machine_with_every_check_in_order() {
 }
 
 #[test]
+fn doctor_checks_the_nested_setup_but_the_checkouts_hooks_and_beads() {
+    let fixture = ready_machine();
+    fixture
+        .write("site/mise.toml", &crate::support::workbench_pin())
+        .write("hk.pkl", "")
+        .write(".beads/config.yaml", "issue-prefix: wb\n");
+    FakeBd::new()
+        .on("where", fake_bd::no_workspace())
+        .install(&fixture);
+
+    let outcome = fixture.run_in("site", &["project", "doctor"]);
+    let report = outcome.json();
+    assert_eq!(status(&report, "package-link"), "fail");
+    assert_eq!(status(&report, "harnesses"), "warn");
+    assert_eq!(status(&report, "git-hooks"), "fail");
+    assert_eq!(status(&report, "beads"), "fail");
+    assert_eq!(outcome.error_code(), "CHECK_FAILED");
+}
+
+#[test]
 fn doctor_fails_without_mise_and_points_to_the_bootstrap() {
     let fixture = ready_machine();
     fs::remove_file(fixture.path(".fixture-bin/mise")).unwrap();

@@ -42,7 +42,7 @@ impl RenderText for Validation {
 
 pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
     let project = invocation.project()?;
-    let root = project.root.as_path();
+    let root = project.root();
     let link = setup::read_link(root);
 
     let mut violations = pin_and_link(root, &link);

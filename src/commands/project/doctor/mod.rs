@@ -27,7 +27,7 @@ pub struct Machine<'a> {
 
 pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
     let project = invocation.project()?;
-    let root = project.root.as_path();
+    let root = project.root();
     let machine = Machine {
         root,
         home: non_empty_env("HOME").map(PathBuf::from),
@@ -40,8 +40,8 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
         agent_shell,
         mise::trusted(&machine, mise.as_deref()),
         checkout::package_link(root),
-        hooks::git_hooks(root),
-        services::beads(root),
+        hooks::git_hooks(&project.repository),
+        services::beads(&project.repository),
         services::gh_auth(root),
         checkout::harnesses(root),
     ];

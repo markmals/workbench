@@ -64,6 +64,8 @@ workbench context show --output text
 workbench project validate --output text
 ```
 
+If your project sits inside a larger checkout, run these checks from the directory with its Workbench pin or from below it. Check the `Project` line first. It should name the directory where `mise install` put `.workbench`. Both validators report paths [relative to that directory](./record-validation.md#which-project-gets-checked). `project init` still targets the Git top level.
+
 Last, add the project-owned pieces the receipt lists under `missing`. Workbench relies on a `setup` task, a `check` task that is the project's whole gate, and an `fmt` task, but their contents depend on the project's language and tools, so `project init` writes none of them. A `setup` task usually restores this machine's Beads replica and installs the Git hooks:
 
 ```toml

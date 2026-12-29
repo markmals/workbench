@@ -19,8 +19,9 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec {
     id: "docs.search",
     path: &["docs", "search"],
     summary: "Search the Workbench package's contract, rules, skills, templates, and CLI reference",
-    description: "Searches the Markdown in the project's Workbench package (the `.workbench` link) and \
-        returns the best-matching files with a `path` under `.workbench/`, a `title`, and a `snippet` \
+    description: "Searches the Markdown under `.workbench` in the same project as `workbench \
+        project link`, including in a nested project. Returns the best-matching files with a \
+        project-relative `path` under `.workbench/`, a `title`, and a `snippet` \
         around the best match. Read the file at `path` for detail. Runs offline and never changes \
         anything. Fails with PRECONDITION_FAILED when `.workbench` is missing; `mise install` restores it.",
     arguments: &[

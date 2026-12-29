@@ -8,9 +8,10 @@ use super::facts::Facts;
 use super::proposals::{read_proposals, select_proposal, successor};
 use super::pull_request::{gh, look_up};
 use crate::process::Program;
+use crate::project::Project;
 
-/// Reads the facts in `root`, giving each `gh` query up to `limit`.
-pub fn gather_facts(root: &Path, limit: Duration) -> Facts {
+pub fn gather_facts(project: &Project, limit: Duration) -> Facts {
+    let root = &project.repository;
     let branch = git(root, &["rev-parse", "--abbrev-ref", "HEAD"]);
     let default = default_branch(root, branch.as_deref(), limit);
     let upstream = git(
@@ -29,7 +30,7 @@ pub fn gather_facts(root: &Path, limit: Duration) -> Facts {
         None => 0,
     };
     let pull_request = look_up(root, branch.as_deref(), limit);
-    let proposals = read_proposals(root);
+    let proposals = read_proposals(project.root());
     let (proposal, proposal_selection) = select_proposal(&proposals, pull_request.found());
     let proposal_successor = proposal
         .as_ref()

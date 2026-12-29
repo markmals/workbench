@@ -118,9 +118,9 @@ enum Form {
 
 fn check(invocation: &Invocation) -> Result<Response, Failure> {
     let form = form(invocation)?;
-    let project = invocation.project()?;
-    let accepted_scopes = scopes::accepted(&project.root)?;
-    let project_root = project.root.display().to_string();
+    let root = invocation.repository_root()?;
+    let accepted_scopes = scopes::accepted(&root)?;
+    let project_root = root.display().to_string();
     let check = match form {
         Form::MessageFile(path) => {
             let message = read_message(invocation, &path)?;
@@ -132,7 +132,7 @@ fn check(invocation: &Invocation) -> Result<Response, Failure> {
         }
         Form::Range { base, head } => {
             // A commit made with an empty message has no subject to check.
-            let subjects = Range::resolve(&project.root, &base, &head)?
+            let subjects = Range::resolve(&root, &base, &head)?
                 .subjects()?
                 .into_iter()
                 .map(|(commit, subject)| (Some(commit), Some(subject).filter(|s| !s.is_empty())))

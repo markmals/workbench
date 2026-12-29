@@ -333,10 +333,14 @@ pub fn workbench_pin() -> String {
 /// Declares Workbench as an adopted project does: the pin and both harness declarations. The
 /// `.workbench` link is separate: `link_package`.
 pub fn declare_workbench(fixture: &Fixture) -> &Fixture {
+    declare_workbench_in(fixture, ".")
+}
+
+pub fn declare_workbench_in<'a>(fixture: &'a Fixture, directory: &str) -> &'a Fixture {
     fixture
-        .write("mise.toml", &workbench_pin())
+        .write(&format!("{directory}/mise.toml"), &workbench_pin())
         .write(
-            ".claude/settings.json",
+            &format!("{directory}/.claude/settings.json"),
             r#"{
     "extraKnownMarketplaces": {
         "workbench": { "source": { "source": "directory", "path": "./.workbench" } }
@@ -345,7 +349,10 @@ pub fn declare_workbench(fixture: &Fixture) -> &Fixture {
 }
 "#,
         )
-        .write(".omp/config.yml", "extensions:\n    - ./.workbench\n")
+        .write(
+            &format!("{directory}/.omp/config.yml"),
+            "extensions:\n    - ./.workbench\n",
+        )
 }
 
 /// The absolute path of `program` on the test's own PATH.

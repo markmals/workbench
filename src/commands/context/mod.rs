@@ -25,9 +25,11 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec {
     id: "context.show",
     path: &["context", "show"],
     summary: "Show the project, branch, pull request, Workbench pin and link, harnesses, Beads, and site",
-    description: "Reports the project's Workbench context without judging or changing it: the \
-        project root (the Git top level of the current directory), the branch (null when HEAD is \
-        detached), and the `origin` URL; the branch's pull request from `gh`, or `unknown` with the \
+    description: "Reports the project root and setup without judging or changing them. As in \
+        `workbench project link`, the root is the nearest directory from the current one up to \
+        the Git top level whose `mise.toml` pins `github:markmals/workbench`, or the Git top level \
+        when none does. Git and Beads use the enclosing checkout. Reports the branch (null when \
+        HEAD is detached) and `origin` URL; the branch's pull request from `gh`, or `unknown` with the \
         reason (no branch, no `origin`, `gh` missing or unauthenticated, no answer within the time \
         limit, or several pull requests for the branch); the `github:markmals/workbench` version \
         `mise.toml` pins, this binary's version, and where `.workbench` points with the package \
@@ -85,16 +87,22 @@ const TIMEOUT: ArgumentSpec = ArgumentSpec {
 
 fn show(invocation: &Invocation) -> Result<Response, Failure> {
     let project = invocation.project()?;
-    let root = project.root.as_path();
+    let root = project.root();
+    let repository = &project.repository;
     let timeout = invocation
         .integer("timeout")
         .expect("timeout has a default");
     let deadline = Instant::now() + Duration::from_secs(timeout);
 
-    let branch = github::branch(root);
-    let origin = setup::origin(root).map(|url| without_credentials(&url));
-    let pull_request =
-        github::pull_request(root, branch.as_deref(), origin.is_some(), deadline, timeout);
+    let branch = github::branch(repository);
+    let origin = setup::origin(repository).map(|url| without_credentials(&url));
+    let pull_request = github::pull_request(
+        repository,
+        branch.as_deref(),
+        origin.is_some(),
+        deadline,
+        timeout,
+    );
     let context = Context {
         project: root.display().to_string(),
         branch,
@@ -111,7 +119,7 @@ fn show(invocation: &Invocation) -> Result<Response, Failure> {
             antigravity: setup::antigravity_declaration(root),
             project_links: project_links(root),
         },
-        beads: beads::beads(root, deadline, timeout)?,
+        beads: beads::beads(repository, deadline, timeout)?,
         site: site::site(root),
     };
     Ok(Response::new(&context))

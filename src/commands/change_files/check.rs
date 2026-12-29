@@ -77,11 +77,11 @@ impl RenderText for ChangeFilesCheck {
 }
 
 pub fn check(invocation: &Invocation) -> Result<Response, Failure> {
-    let project = invocation.project()?;
+    let root = invocation.repository_root()?;
     let base = invocation.string("base").expect("base is required");
     let head = invocation.string("head").expect("head is required");
-    let range = Range::resolve(&project.root, &base, &head)?;
-    let config = KnopeConfig::load(&project.root)?;
+    let range = Range::resolve(&root, &base, &head)?;
+    let config = KnopeConfig::load(&root)?;
 
     let change_files = range
         .added_files(CHANGESET_DIRECTORY)?
@@ -97,7 +97,7 @@ pub fn check(invocation: &Invocation) -> Result<Response, Failure> {
         })
         .collect::<Result<Vec<_>, Failure>>()?;
     let result = ChangeFilesCheck {
-        project: project.root.display().to_string(),
+        project: root.display().to_string(),
         base,
         head,
         knope_toml: config.is_some(),

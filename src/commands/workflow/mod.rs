@@ -33,8 +33,9 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec {
     id: "workflow.status",
     path: &["workflow", "status"],
     summary: "Report where the work stands, what happens next and who does it, and this machine's Beads work",
-    description: "Reads the branch, its pull request (through `gh`), and the active proposal, and \
-        reports the phase, the situation, the next action, whether the agent or the human (`you`) \
+    description: "Selects the active proposal from `proposals/` in the same project as `workbench \
+        records validate`. Reads the branch, its pull request (through `gh`), and Beads from the \
+        enclosing checkout. Reports the phase, the situation, the next action, whether the agent or the human (`you`) \
         takes it, the skill that covers it, notices, and the `facts` they were derived from. A pull \
         request `gh` cannot look up — `gh` missing, not authenticated, or not answering — is \
         `unknown` with the reason, never `none`. Before reporting it runs one Beads sync with the \
@@ -139,8 +140,8 @@ impl RenderText for WorkflowStatus {
 fn report_status(invocation: &Invocation) -> Result<Response, Failure> {
     let limit = time_limit(invocation)?;
     let project = invocation.project()?;
-    let facts = gather::gather_facts(&project.root, limit);
+    let facts = gather::gather_facts(&project, limit);
     let sync_limit = (!invocation.flag("no-sync")).then_some(limit);
-    let beads = collect_report(&project.root, sync_limit);
+    let beads = collect_report(&project.repository, sync_limit);
     Ok(Response::new(&WorkflowStatus::new(facts, beads)))
 }

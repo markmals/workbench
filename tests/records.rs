@@ -102,6 +102,39 @@ fn paths_are_relative_to_the_project_root_from_any_subdirectory() {
 }
 
 #[test]
+fn nested_records_ignore_invalid_records_in_the_enclosing_checkout() {
+    let project = project_with_violations();
+    project
+        .write("site/mise.toml", &support::workbench_pin())
+        .write(
+            "site/proposals/0001-site.md",
+            &proposal_source("proposal.0001"),
+        );
+
+    let outcome = project.run_in("site", VALIDATE);
+    assert_eq!(outcome.status, 0, "{outcome:?}");
+    assert_eq!(outcome.json(), json!({ "violations": [], "count": 0 }));
+}
+
+#[test]
+fn nested_record_paths_are_relative_to_the_closest_pin() {
+    let project = project_with_violations();
+    project
+        .write("mise.toml", &support::workbench_pin())
+        .write("site/mise.toml", &support::workbench_pin())
+        .write("site/src/mise.toml", "[tools]\nhk = \"2.8.1\"\n")
+        .write("site/guides/start.md", "# No frontmatter\n");
+
+    let outcome = project.run_in("site/src", VALIDATE);
+    assert_eq!(outcome.status, 1, "{outcome:?}");
+    assert_eq!(outcome.error_code(), "CHECK_FAILED");
+    assert_eq!(
+        outcome.json()["violations"],
+        json!([{ "path": "guides/start.md", "message": "missing YAML frontmatter" }])
+    );
+}
+
+#[test]
 fn text_output_lists_each_violation_then_the_count() {
     let outcome = project_with_violations().run(&["records", "validate", "--output", "text"]);
 

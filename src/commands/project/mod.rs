@@ -21,8 +21,10 @@ pub static COMMANDS: &[CommandSpec] = &[
         id: "project.validate",
         path: &["project", "validate"],
         summary: "Check the project's Workbench setup: pin, link, harness declarations, Antigravity's copy, names, vendored files",
-        description: "Checks how the project uses Workbench and reports each problem as a violation \
-            with a `path` relative to the project root and a `message`: `mise.toml` pinning no \
+        description: "Checks the same project as `workbench project link`: the nearest directory \
+            from the current one up to the Git top level whose `mise.toml` pins \
+            `github:markmals/workbench`, or the Git top level when none does. Reports each problem \
+            as a violation with a `path` relative to that root and a `message`: `mise.toml` pinning no \
             `github:markmals/workbench` version (fix: `mise use github:markmals/workbench@<version>`); \
             a `.workbench` link that is missing, dangling, or holds a different version than the pin \
             (the link's version is the `version` in its `.claude-plugin/plugin.json`; fix: `mise \
@@ -79,8 +81,10 @@ pub static COMMANDS: &[CommandSpec] = &[
         id: "project.doctor",
         path: &["project", "doctor"],
         summary: "Check whether this machine and its agent shells are ready to work on the project",
-        description: "Checks this machine rather than the repository, and reports every check with \
-            a stable `id`, a `status` of `ok`, `warn`, or `fail`, a one-line `summary`, the observed \
+        description: "Checks this machine against the same project setup as `workbench project \
+            validate`, including in a nested project. Git hooks and Beads still use the Git top \
+            level. Reports every check with a stable `id`, a `status` of `ok`, `warn`, or `fail`, \
+            a one-line `summary`, the observed \
             `detail`, and a `fix`, in this order. `mise-installed`: `mise` is on `PATH` or at \
             `~/.local/bin/mise`. `agent-shell-path`: runs the shell named by `SHELL` the way a coding \
             agent's non-interactive tool calls do (`zsh -c`, `bash -c`, or `fish -c`) in a clean \

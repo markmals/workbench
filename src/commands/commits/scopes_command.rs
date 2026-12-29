@@ -75,7 +75,6 @@ impl RenderText for CommitScopes {
 }
 
 fn list_scopes(invocation: &Invocation) -> Result<Response, Failure> {
-    let project = invocation.project()?;
-    let items = scopes::accepted_with_sources(&project.root)?;
+    let items = scopes::accepted_with_sources(&invocation.repository_root()?)?;
     Ok(Response::new(&CommitScopes { items }))
 }
