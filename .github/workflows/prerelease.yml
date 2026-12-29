@@ -41,7 +41,7 @@ jobs:
                   TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
               run: |
                   version="${INPUT:-${TAG#v}}"
-                  if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.]+$'; then
+                  if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.]+$ ]]; then
                       echo "::error::'$version' is not a prerelease version such as 3.0.0-rc.1"
                       exit 1
                   fi
