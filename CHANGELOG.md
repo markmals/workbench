@@ -1,4 +1,13 @@
 # Changelog
+## 3.3.4 (2026-12-29)
+
+### Fixes
+
+#### Fix validation for nested Workbench projects
+
+- Check setup and records beside the nearest Workbench pin
+- Read that project’s package, harness settings and proposals
+
 ## 3.3.3 (2026-12-29)
 
 ### Fixes
