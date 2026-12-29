@@ -58,8 +58,8 @@ pub struct Harnesses {
     pub claude_code: Declaration,
     /// Oh My Pi's declaration of the package in `.omp/config.yml`.
     pub oh_my_pi: Declaration,
-    /// Antigravity's copy of the package in `.agents/plugins/workbench/`, which `workbench
-    /// project link` writes; in Workbench's own repository, a link to `plugin/`.
+    /// Antigravity's copy at `.agents/plugins/workbench/` must resolve inside the project root.
+    /// In Workbench's own repository it links to `plugin/`.
     pub antigravity: Declaration,
     /// `.claude/skills` and `.claude/rules`, through which Claude Code loads the project's own
     /// skills and rules from `.agents/`.

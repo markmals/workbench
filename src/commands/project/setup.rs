@@ -25,6 +25,12 @@ pub const PACKAGE_PATH: &str = "./.workbench";
 pub const CLAUDE_SETTINGS: &str = ".claude/settings.json";
 pub const OMP_CONFIG: &str = ".omp/config.yml";
 
+// `project init` would write to the enclosing checkout.
+pub(super) const NESTED_CLAUDE_FIX: &str = "In this project's `.claude/settings.json`, point the `workbench` marketplace at \
+     `./.workbench` and enable `workbench@workbench`.";
+pub(super) const NESTED_OMP_FIX: &str =
+    "Add `./.workbench` to `extensions` in this project's `.omp/config.yml`.";
+
 /// Claude Code's plugin manifest, whose `version` is the package's version.
 pub const PACKAGE_MANIFEST: &str = ".claude-plugin/plugin.json";
 /// Antigravity's copy of the package, which `project link` writes. Antigravity refuses plugin
@@ -279,9 +285,7 @@ pub fn antigravity_declaration(root: &Path) -> Declaration {
         return incomplete("it does not link this working tree's `plugin/`".into());
     }
     if !resolves_inside(root, &copy) {
-        return incomplete(
-            "it resolves outside the repository, where Antigravity does not follow it".into(),
-        );
+        return incomplete("it does not resolve inside the project root".into());
     }
     let Some(version) = manifest_version(&copy.join(ANTIGRAVITY_MANIFEST)) else {
         return incomplete(format!(

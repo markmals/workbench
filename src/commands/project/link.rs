@@ -172,7 +172,7 @@ fn refuse_to_replace(root: &Path) -> Result<(), Failure> {
         if fs::symlink_metadata(&path).is_ok() && !setup::resolves_inside(root, &path) {
             return Err(Failure::precondition(format!(
                 "{parent} resolves outside the project, so project link will not write \
-                 {ANTIGRAVITY_COPY} there, and Antigravity would not load it"
+                 {ANTIGRAVITY_COPY} there"
             ))
             .suggest(format!(
                 "Make {parent} a directory inside the project, then rerun `workbench project \

@@ -35,8 +35,9 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec {
         `mise.toml` pins, this binary's version, and where `.workbench` points with the package \
         version there (in Workbench's own repository it links to the working tree's `plugin/` and \
         nothing is pinned); whether `.claude/settings.json` and `.omp/config.yml` declare the \
-        package and whether `.agents/plugins/workbench/` holds Antigravity's copy of it at the \
-        pinned version, and the `.claude/skills` and `.claude/rules` links to the project's own skills \
+        package and whether `.agents/plugins/workbench/` resolves inside the project root and \
+        holds Antigravity's copy at the pinned version, and the `.claude/skills` and `.claude/rules` \
+        links to the project's own skills \
         and rules; the Beads workspace, its Dolt remote as `bd` reports it, and the claimant \
         claims and closes act as (`BEADS_ACTOR`, or `<login user>@<short host name>`); and the \
         documentation site: `docs/hugo.toml` and the workflows that build it, with their host. A \

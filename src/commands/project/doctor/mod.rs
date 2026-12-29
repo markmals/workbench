@@ -39,11 +39,11 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
         mise::installed(&machine, mise.as_deref()),
         agent_shell,
         mise::trusted(&machine, mise.as_deref()),
-        checkout::package_link(root),
+        checkout::package_link(&project),
         hooks::git_hooks(&project.repository),
         services::beads(&project.repository),
         services::gh_auth(root),
-        checkout::harnesses(root),
+        checkout::harnesses(&project),
     ];
     let report = DoctorReport::new(shell, checks);
     let response = Response::new(&report);

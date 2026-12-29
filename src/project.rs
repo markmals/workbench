@@ -32,6 +32,10 @@ impl Project {
         self.nested.as_deref().unwrap_or(&self.repository)
     }
 
+    pub fn is_nested(&self) -> bool {
+        self.nested.is_some()
+    }
+
     pub fn repository_root(cwd: &Path) -> Result<PathBuf, Failure> {
         let run = Program::new("git", cwd)
             .args(["rev-parse", "--show-toplevel"])
@@ -57,6 +61,14 @@ impl Project {
         self.root().join(".workbench")
     }
 
+    pub(crate) fn link_fix(&self) -> &'static str {
+        if self.is_nested() {
+            "Run `workbench project link` from the nested project root using its pinned release."
+        } else {
+            "Run `mise install` to link the pinned release."
+        }
+    }
+
     /// The installed package the link points at, or a failure naming the fix.
     pub fn package_root(&self) -> Result<PathBuf, Failure> {
         let link = self.workbench_link();
@@ -66,7 +78,7 @@ impl Project {
                 "the Workbench package link .workbench is missing or dangling",
             )
             .with_details(json!({ "link": link.display().to_string() }))
-            .suggest("Run `mise install`, which re-links .workbench to the pinned release")),
+            .suggest(self.link_fix())),
         }
     }
 }

@@ -23,7 +23,8 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec {
         project link`, including in a nested project. Returns the best-matching files with a \
         project-relative `path` under `.workbench/`, a `title`, and a `snippet` \
         around the best match. Read the file at `path` for detail. Runs offline and never changes \
-        anything. Fails with PRECONDITION_FAILED when `.workbench` is missing; `mise install` restores it.",
+        anything. Fails with PRECONDITION_FAILED when `.workbench` is missing. Restore it with \
+        the pinned `workbench project link` in a nested project or `mise install` at the Git top level.",
     arguments: &[
         ArgumentSpec {
             name: "query",

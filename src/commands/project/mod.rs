@@ -27,14 +27,13 @@ pub static COMMANDS: &[CommandSpec] = &[
             as a violation with a `path` relative to that root and a `message`: `mise.toml` pinning no \
             `github:markmals/workbench` version (fix: `mise use github:markmals/workbench@<version>`); \
             a `.workbench` link that is missing, dangling, or holds a different version than the pin \
-            (the link's version is the `version` in its `.claude-plugin/plugin.json`; fix: `mise \
-            install`); a missing or unreadable harness declaration (the `workbench` marketplace and the \
+            (the link's version is the `version` in its `.claude-plugin/plugin.json`); a missing, \
+            incomplete, or unreadable harness declaration (the `workbench` marketplace and the \
             `workbench@workbench` plugin in `.claude/settings.json`, the `./.workbench` extension in \
             `.omp/config.yml`); Antigravity's copy of the package in `.agents/plugins/workbench/` \
-            that is missing, resolves outside the repository (Antigravity does not follow it there), \
-            holds no `.antigravity-plugin/plugin.json` naming a version, or names a \
-            different version than the pin (fix: `workbench project init`, which reports the \
-            `postinstall` hook that runs `workbench project link`, then `mise install`); a project \
+            that is missing, does not resolve inside the project root, holds no \
+            `.antigravity-plugin/plugin.json` naming a version, or names a different version than \
+            the pin; a project \
             skill `.agents/skills/<name>/` or rule \
             `.agents/rules/<name>.md` that reuses the name of a skill or rule this release ships; and \
             vendored Workbench files the package now supplies: templates in `.agents/templates/` \
@@ -43,7 +42,11 @@ pub static COMMANDS: &[CommandSpec] = &[
             `.omp/tools/dynamic-workflows/`, the TypeScript tools this CLI replaces and their tests, \
             `.changeset/config.json`, `docs/.vitepress/`, and `fnox.toml`. Templates are compared \
             with `.workbench/templates/`, or with the copies built into workbench from the same \
-            release when the link is missing. Workbench's own repository, whose `.workbench` links \
+            release when the link is missing. In a nested project, edit the named declarations \
+            there and use the pinned `workbench project link` from that project root to refresh \
+            the link and copy. At the Git top level, `workbench project init` adds declarations \
+            and reports the `postinstall` hook to use, then `mise install` refreshes the link and \
+            copy. Workbench's own repository, whose `.workbench` links \
             to its working tree's `plugin/`, has no pin and skips the pin and link check; there \
             `.agents/plugins/workbench` must be a link to `plugin/` too (fix: `mise run link`). Any \
             violation fails with CHECK_FAILED, and the result still goes to stdout. Never changes \
@@ -84,8 +87,8 @@ pub static COMMANDS: &[CommandSpec] = &[
         description: "Checks this machine against the same project setup as `workbench project \
             validate`, including in a nested project. Git hooks and Beads still use the Git top \
             level. Reports every check with a stable `id`, a `status` of `ok`, `warn`, or `fail`, \
-            a one-line `summary`, the observed \
-            `detail`, and a `fix`, in this order. `mise-installed`: `mise` is on `PATH` or at \
+            a one-line `summary`, the observed `detail`, and a `fix`, in this order. \
+            `mise-installed`: `mise` is on `PATH` or at \
             `~/.local/bin/mise`. `agent-shell-path`: runs the shell named by `SHELL` the way a coding \
             agent's non-interactive tool calls do (`zsh -c`, `bash -c`, or `fish -c`) in a clean \
             environment holding only `HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, and \
@@ -110,8 +113,9 @@ pub static COMMANDS: &[CommandSpec] = &[
             Antigravity's copy of it, as `workbench project validate` checks them (`warn` \
             otherwise), with the reminder that Claude Code asks to trust the folder and that \
             `/reload-plugins` loads Workbench into a session that started before `.workbench` \
-            existed. Fixes name `./scripts/bootstrap` when the \
-            project has it. The result also has `ready` (no check failed), the `shell` named by \
+            existed. Nested setup fixes point to the project's own declarations and \
+            `workbench project link` for the link or copy. Fixes name `./scripts/bootstrap` when \
+            the project has it. The result also has `ready` (no check failed), the `shell` named by \
             `SHELL`, the `counts` of each status, and `nextSteps`, every distinct fix of a `fail` \
             or `warn` check in check order. Any `fail` fails with CHECK_FAILED, and the result \
             still goes to stdout; `warn` alone exits 0. Never changes anything. Its results depend \
@@ -149,8 +153,9 @@ pub static COMMANDS: &[CommandSpec] = &[
         id: "project.init",
         path: &["project", "init"],
         summary: "Add Workbench to this Git repository without overwriting anything",
-        description: "Adds what Workbench owns to the Git repository, creating each missing item and \
-            never overwriting or deleting a file. Runs only where `mise.toml` pins \
+        description: "Always targets the Git top level, even from inside a nested project. Adds \
+            what Workbench owns, creating each missing item and never overwriting or deleting a \
+            file. Runs only where the top-level `mise.toml` pins \
             `github:markmals/workbench` (otherwise PRECONDITION_FAILED; `mise use \
             github:markmals/workbench@<version>` writes the pin). To existing structured files it \
             adds only missing keys and entries: `mise.toml` gets the `postinstall` hook \

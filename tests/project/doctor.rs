@@ -133,6 +133,59 @@ fn doctor_checks_the_nested_setup_but_the_checkouts_hooks_and_beads() {
     assert_eq!(status(&report, "git-hooks"), "fail");
     assert_eq!(status(&report, "beads"), "fail");
     assert_eq!(outcome.error_code(), "CHECK_FAILED");
+    assert!(fix(&report, "package-link").contains("workbench project link"));
+    assert!(fix(&report, "harnesses").contains("workbench project link"));
+    assert!(fix(&report, "harnesses").contains("./.workbench"));
+    assert!(!outcome.stdout.contains("project init"));
+}
+
+#[test]
+fn nested_harnesses_reject_a_link_to_the_outer_copy_without_guessing_what_loads() {
+    use crate::support::{ANTIGRAVITY_COPY, declare_workbench_in};
+    use std::os::unix::fs::symlink;
+
+    let fixture = ready_machine();
+    declare_workbench_in(&fixture, "site");
+    symlink(fixture.path(".workbench"), fixture.path("site/.workbench")).unwrap();
+    fs::create_dir_all(fixture.path("site/.agents/plugins")).unwrap();
+    let copy = fixture.path("site").join(ANTIGRAVITY_COPY);
+    symlink(fixture.path(ANTIGRAVITY_COPY), &copy).unwrap();
+
+    let context = fixture.run_in("site", &["context", "show"]).json();
+    let declaration = &context["harnesses"]["antigravity"];
+    assert_eq!(declaration["state"], "incomplete");
+    let detail = declaration["detail"].as_str().unwrap();
+    assert!(detail.contains("inside the project root"), "{detail}");
+    assert!(!detail.contains("repository"));
+
+    let validation = fixture.run_in("site", &["project", "validate"]);
+    assert_eq!(validation.error_code(), "CHECK_FAILED");
+    assert_eq!(
+        crate::fixtures::paths(&validation.json()["violations"]),
+        [ANTIGRAVITY_COPY]
+    );
+    assert!(validation.stdout.contains(detail));
+    assert!(validation.stdout.contains("workbench project link"));
+    assert!(!validation.stdout.contains("project init"));
+    assert!(!validation.stdout.contains("does not load"));
+
+    let report = fixture.run_in("site", &["project", "doctor"]).json();
+    assert_eq!(status(&report, "harnesses"), "warn");
+    assert!(
+        check(&report, "harnesses")["detail"]
+            .as_str()
+            .unwrap()
+            .contains(detail)
+    );
+    assert!(
+        !check(&report, "harnesses")["summary"]
+            .as_str()
+            .unwrap()
+            .contains("does not load")
+    );
+    assert!(fix(&report, "harnesses").contains("workbench project link"));
+    assert!(!fix(&report, "harnesses").contains("project init"));
+    assert!(copy.is_symlink());
 }
 
 #[test]
