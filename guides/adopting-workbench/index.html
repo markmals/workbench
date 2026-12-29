@@ -50,6 +50,7 @@
 
 <h2 id="how-do-i-add-workbench-to-a-project">How do I add Workbench to a project? <a class="heading-anchor" href="#how-do-i-add-workbench-to-a-project" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p>Joining a project that already uses Workbench? Read <a href="/workbench/guides/joining-a-project/">Joining a Workbench Project</a> instead: clone it and run <code>./scripts/bootstrap</code>.</p>
+<p><strong>These setup steps target the Git top level.</strong> <code>workbench project init</code> can write to the enclosing repository even if you run it from a nested project. For an existing nested project, <a href="#repair-a-nested-project">check and repair its own files</a> instead.</p>
 <p>Workbench is a package: the <code>workbench</code> command-line tool plus the process contract, rules, skills, templates, and documentation-site theme your harness loads. A project depends on one pinned release through <a href="https://mise.jdx.dev">mise</a>. <code>workbench project init</code> then adds the files Workbench owns, and the package itself stays out of the repository behind <code>.workbench</code>, a gitignored link that <code>mise install</code> keeps pointed at the pinned release.</p>
 <p>This guide covers a new repository, a project made from a holotype template, and an existing project, including one copied from the old Workbench template repository. A new project needs only step 1 and step 7. An existing project works through all of them.</p>
 <p>You need mise activated in your shell (see <a href="https://mise.jdx.dev/getting-started.html">mise&rsquo;s guide</a>), a Git repository, and the <a href="https://cli.github.com">GitHub CLI</a>. If mise is not activated, prefix each <code>workbench</code> command below with <code>mise x --</code>.</p>
@@ -183,6 +184,14 @@
 <h2 id="8-optionally-let-renovate-update-the-pin">8. Optionally let Renovate update the pin <a class="heading-anchor" href="#8-optionally-let-renovate-update-the-pin" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <p><a href="https://docs.renovatebot.com">Renovate</a>&rsquo;s mise manager finds the <code>github:markmals/workbench</code> pin in <code>mise.toml</code> and opens a pull request for each release. When such a pull request changes the pin without updating <code>mise.lock</code>, regenerate the lock on its branch and push:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">mise lock</span></span></code></pre></div><p>After the pin changes and <code>mise install</code> runs, new sessions load the new release. A running session keeps what it loaded.</p>
+<h2 id="repair-a-nested-project">Repair a nested project <a class="heading-anchor" href="#repair-a-nested-project" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>From the directory with the Workbench pin, run <code>workbench context show --output text</code>. Check the <code>Project</code> line before making changes. Both validators report paths <a href="/workbench/guides/record-validation/#which-project-gets-checked">relative to that directory</a>.</p>
+<ul>
+<li>In <code>.claude/settings.json</code>, set the <code>workbench</code> marketplace&rsquo;s directory source to <code>./.workbench</code> and enable <code>workbench@workbench</code>.</li>
+<li>In <code>.omp/config.yml</code>, include <code>./.workbench</code> in <code>extensions</code>.</li>
+<li>If <code>docs search</code> cannot find <code>.workbench</code> or validation reports a stale link or copy, run <code>workbench project link</code> there using the pinned release. Antigravity&rsquo;s copy must resolve inside this project. A link to the enclosing checkout&rsquo;s copy fails validation.</li>
+</ul>
+<p>Run <code>workbench project validate</code> and <code>workbench records validate</code> again from that directory.</p>
 <h2 id="harness-notes">Harness notes <a class="heading-anchor" href="#harness-notes" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
 <ul>
 <li><strong>Claude Code</strong> loads the process contract as the <code>workbench</code> output style, forced while the plugin is enabled, so it replaces your own output style in Workbench projects.
@@ -220,6 +229,7 @@
     <li><a href="#6-replace-fnox-with-varlock">6. Replace Fnox with Varlock</a></li>
     <li><a href="#7-run-the-gate">7. Run the gate</a></li>
     <li><a href="#8-optionally-let-renovate-update-the-pin">8. Optionally let Renovate update the pin</a></li>
+    <li><a href="#repair-a-nested-project">Repair a nested project</a></li>
     <li><a href="#harness-notes">Harness notes</a>
       <ul>
         <li><a href="#check-how-your-harness-handles-explicit-instructions">Check how your harness handles explicit instructions</a></li>

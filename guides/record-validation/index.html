@@ -49,8 +49,12 @@
   <article class="content" data-pagefind-body><h1 id="record-validation-and-workflow-status">Record Validation and Workflow Status</h1>
 
 <p><code>workbench records validate</code> checks the current record metadata. <code>workbench workflow status</code> identifies the active proposal and the next actor. This page is their current public contract for what they detect and report; the <a href="/workbench/guides/cli-reference/">CLI reference</a> states their arguments, result shapes, and error codes, and the <a href="/workbench/process/">process</a> defines the surrounding workflow. <code>mise run validate</code> and <code>mise run status</code> run the same commands with text output for humans.</p>
+<h2 id="which-project-gets-checked">Which project gets checked? <a class="heading-anchor" href="#which-project-gets-checked" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p>Both validators use the same root as <code>workbench project link</code>. Starting in the current directory, Workbench looks up to and including the Git top level for the first <code>mise.toml</code> that pins <code>github:markmals/workbench</code>. If it finds no pin, it uses the Git top level.</p>
+<p>For example, if both <code>mise.toml</code> and <code>site/mise.toml</code> pin Workbench, running either validator from <code>site/src/</code> checks only <code>site/</code>. A violation at <code>guides/start.md</code> refers to <code>site/guides/start.md</code>. Use <code>workbench context show</code> to see the selected root.</p>
+<p><code>project doctor</code> checks that project&rsquo;s setup, <code>docs search</code> uses its <code>.workbench</code> link, and <code>workflow status</code> selects from its <code>proposals/</code>. The branch, pull request, Git hooks, and Beads workspace belong to the enclosing checkout.</p>
 <h2 id="validate-the-record">Validate the record <a class="heading-anchor" href="#validate-the-record" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
-<p>Run <code>workbench records validate</code> anywhere in the project&rsquo;s Git checkout; it checks the project root. Its result lists every violation with the file&rsquo;s <code>path</code> and a <code>message</code>, and their <code>count</code>. With no violations it exits zero. With any, it still writes the result to stdout, reports <code>CHECK_FAILED</code> on stderr, and exits 1. <code>mise run validate</code> runs it, and <code>workbench project validate</code>, with <code>--output text</code>.</p>
+<p>Run <code>workbench records validate</code> from the project or a directory below it. Its result lists every violation with the file&rsquo;s project-relative <code>path</code> and a <code>message</code>, and their <code>count</code>. With no violations it exits zero. With any, it still writes the result to stdout, reports <code>CHECK_FAILED</code> on stderr, and exits 1. <code>mise run validate</code> runs it, and <code>workbench project validate</code>, with <code>--output text</code>.</p>
 <p>The validator reads <code>VISION.md</code> and Markdown files directly inside <code>proposals/</code>, <code>policies/</code>, <code>decisions/</code>, and <code>guides/</code>. Directory READMEs are indexes, not records. Empty or absent optional record directories are allowed. Nested Markdown records are rejected. Symlinked regular files are checked; symlinked directories are not traversed.</p>
 <table>
 	<thead>
@@ -100,11 +104,12 @@
 </span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">active</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nn">---</span></span></span></code></pre></div><p>Revise its rule and applicable checks in the same change, keeping its logical identity. No replacement policy or supersession entry is needed. When the policy ceases to apply, repair its current links and remove the file. Preserve any historical link that still matters by pointing it at the Git revision that contains the old policy. See <a href="/workbench/guides/keeping-the-record/">Keeping the Record</a> for the human decision and migration procedure.</p>
 <h2 id="validate-the-projects-workbench-setup">Validate the project&rsquo;s Workbench setup <a class="heading-anchor" href="#validate-the-projects-workbench-setup" aria-label="Link to this section" data-pagefind-ignore>#</a></h2>
+<p><code>workbench project init</code> always writes at the Git top level. For a nested project, edit the reported declarations in that project. To refresh its link and Antigravity copy, run <code>workbench project link</code> from the nested root with the pinned release.</p>
 <p><code>workbench project validate</code> checks how the project uses Workbench rather than its records. Each problem is a violation with a <code>path</code> and a <code>message</code>, reported the same way as record violations, with <code>CHECK_FAILED</code> and exit status 1:</p>
 <ul>
-<li><code>mise.toml</code> pins no <code>github:markmals/workbench</code> version, or <code>.workbench</code> is missing or dangling, so harnesses load no Workbench content, or it points at a different Workbench version than the pin. The link&rsquo;s version is the <code>version</code> in its <code>.claude-plugin/plugin.json</code>. The fix for a missing pin is <code>mise use github:markmals/workbench@&lt;version&gt;</code>, and for the link, <code>mise install</code>. Workbench&rsquo;s own repository, whose <code>.workbench</code> links to its working tree&rsquo;s <code>plugin/</code>, has no pin and is exempt from this check.</li>
+<li><code>mise.toml</code> pins no <code>github:markmals/workbench</code> version, or <code>.workbench</code> is missing, dangling, or points at a different Workbench version than the pin. The link&rsquo;s version is the <code>version</code> in its <code>.claude-plugin/plugin.json</code>. At the Git top level, fix a missing pin with <code>mise use github:markmals/workbench@&lt;version&gt;</code> and the link with <code>mise install</code>. Workbench&rsquo;s own repository, whose <code>.workbench</code> links to its working tree&rsquo;s <code>plugin/</code>, has no pin and is exempt from this check.</li>
 <li>A harness declaration is missing or unreadable: the <code>.claude/settings.json</code> marketplace and enabled plugin, or the <code>./.workbench</code> entry in <code>.omp/config.yml</code>.</li>
-<li>Antigravity&rsquo;s copy of the package in <code>.agents/plugins/workbench/</code> is missing, resolves outside the repository, where Antigravity does not follow it, holds no <code>.antigravity-plugin/plugin.json</code> naming a version, or names a different version than the pin. The fix is <code>mise install</code>, whose <code>postinstall</code> hook runs <code>workbench project link</code>; when the project&rsquo;s hook predates Antigravity support, <code>workbench project init</code> reports the hook to use. In Workbench&rsquo;s own repository the copy is a link to <code>plugin/</code> that <code>mise run link</code> makes.</li>
+<li>Antigravity&rsquo;s copy in <code>.agents/plugins/workbench/</code> is missing, fails to resolve inside the project root, lacks a version in <code>.antigravity-plugin/plugin.json</code>, or names a different version than the pin. A symlink to another project&rsquo;s copy in the same checkout fails this check. At the Git top level, <code>workbench project init</code> reports the <code>postinstall</code> hook to use and <code>mise install</code> refreshes the copy. In Workbench&rsquo;s own repository the copy is a link to <code>plugin/</code> that <code>mise run link</code> makes.</li>
 <li>A project skill <code>.agents/skills/&lt;name&gt;/</code> or rule <code>.agents/rules/&lt;name&gt;.md</code> reuses the name of a skill or rule this release of Workbench ships. The message names the file and says to remove or rename it.</li>
 <li>The project still vendors a Workbench file the package now supplies:
 <ul>
@@ -146,7 +151,7 @@
 			<tr>
 					<td><code>package-link</code></td>
 					<td><code>.workbench</code> resolves to the version <code>mise.toml</code> pins. Workbench&rsquo;s own repository, linked to its working tree, is exempt, as in <code>project validate</code>.</td>
-					<td><code>fail</code>: run <code>mise install</code>, or pin Workbench with <code>mise use github:markmals/workbench@&lt;version&gt;</code>.</td>
+					<td><code>fail</code>: <a href="#validate-the-projects-workbench-setup">repair the project&rsquo;s pin or link</a>.</td>
 			</tr>
 			<tr>
 					<td><code>git-hooks</code></td>
@@ -165,8 +170,8 @@
 			</tr>
 			<tr>
 					<td><code>harnesses</code></td>
-					<td><code>.claude/settings.json</code> and <code>.omp/config.yml</code> declare the package, and <code>.agents/plugins/workbench/</code> holds Antigravity&rsquo;s copy, as <code>project validate</code> checks them. Its detail reminds you that Claude Code asks to trust the folder, and that <code>/reload-plugins</code> loads Workbench into a session that started before <code>.workbench</code> existed.</td>
-					<td><code>warn</code>: run <code>workbench project init</code>, then <code>mise install</code>.</td>
+					<td><code>.claude/settings.json</code> and <code>.omp/config.yml</code> declare the package, and <code>.agents/plugins/workbench/</code> holds Antigravity&rsquo;s copy, as <code>project validate</code> checks them. Its detail reminds you that Claude Code asks to trust the folder and that <code>/reload-plugins</code> loads Workbench into a session that started before <code>.workbench</code> existed.</td>
+					<td><code>warn</code>: <a href="#validate-the-projects-workbench-setup">repair the nested project</a> or, at the Git top level, run <code>workbench project init</code>, then <code>mise install</code>.</td>
 			</tr>
 	</tbody>
 </table>
@@ -229,6 +234,7 @@
   <p class="toc__title">On this page</p>
   <nav id="TableOfContents">
   <ul>
+    <li><a href="#which-project-gets-checked">Which project gets checked?</a></li>
     <li><a href="#validate-the-record">Validate the record</a></li>
     <li><a href="#revise-and-retire-a-policy">Revise and retire a policy</a></li>
     <li><a href="#validate-the-projects-workbench-setup">Validate the project&rsquo;s Workbench setup</a></li>
