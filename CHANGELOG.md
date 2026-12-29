@@ -1,4 +1,10 @@
 # Changelog
+## 3.3.3 (2026-12-29)
+
+### Fixes
+
+* Agents wait for commits and verify the remote branch tip by @markmals in #30
+
 ## 3.3.2 (2026-12-22)
 
 ### Fixes
