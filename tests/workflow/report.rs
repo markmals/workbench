@@ -129,6 +129,32 @@ fn does_not_select_an_arbitrary_pr_when_a_branch_name_has_been_reused() {
 }
 
 #[test]
+fn nested_status_selects_only_the_projects_proposals() {
+    let fixture = without_remote(&replica(), false);
+    fixture
+        .write("site/mise.toml", &crate::support::workbench_pin())
+        .write(
+            "proposals/0002-outer.md",
+            "---\nid: proposal.0002\ntitle: Outer\nstatus: draft\n---\n",
+        )
+        .write(
+            "site/proposals/0001-inner.md",
+            "---\nid: proposal.0001\ntitle: Inner\nstatus: draft\n---\n",
+        );
+
+    let outcome = fixture.run_in("site/proposals", &["workflow", "status", "--no-sync"]);
+    assert_eq!(outcome.status, 0, "{}", outcome.stderr);
+    let report = outcome.json();
+    assert_eq!(report["facts"]["proposal"]["id"], "proposal.0001");
+    assert_eq!(
+        report["facts"]["proposalSelection"]["otherCandidates"],
+        json!([])
+    );
+    assert_eq!(report["facts"]["branch"], "feature/x");
+    assert_eq!(report["beads"]["ready"][0]["id"], "wb-1");
+}
+
+#[test]
 fn recognizes_a_local_default_branch_when_there_is_no_remote_and_no_gh() {
     let fixture = without_remote(&FakeBd::new().on("where", no_workspace()), false);
     let report = status_text(&fixture);

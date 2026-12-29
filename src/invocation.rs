@@ -88,6 +88,10 @@ impl<'a> Invocation<'a> {
         Ok(Some(value))
     }
 
+    pub fn repository_root(&self) -> Result<PathBuf, Failure> {
+        Project::repository_root(&self.cwd)
+    }
+
     pub fn project(&self) -> Result<Project, Failure> {
         Project::discover(&self.cwd)
     }

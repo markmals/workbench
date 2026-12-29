@@ -9,6 +9,8 @@ title: Adopting Workbench
 
 Joining a project that already uses Workbench? Read [Joining a Workbench Project](./joining-a-project.md) instead: clone it and run `./scripts/bootstrap`.
 
+**These setup steps target the Git top level.** `workbench project init` can write to the enclosing repository even if you run it from a nested project. For an existing nested project, [check and repair its own files](#repair-a-nested-project) instead.
+
 Workbench is a package: the `workbench` command-line tool plus the process contract, rules, skills, templates, and documentation-site theme your harness loads. A project depends on one pinned release through [mise](https://mise.jdx.dev). `workbench project init` then adds the files Workbench owns, and the package itself stays out of the repository behind `.workbench`, a gitignored link that `mise install` keeps pointed at the pinned release.
 
 This guide covers a new repository, a project made from a holotype template, and an existing project, including one copied from the old Workbench template repository. A new project needs only step 1 and step 7. An existing project works through all of them.
@@ -189,6 +191,16 @@ mise lock
 ```
 
 After the pin changes and `mise install` runs, new sessions load the new release. A running session keeps what it loaded.
+
+## Repair a nested project
+
+From the directory with the Workbench pin, run `workbench context show --output text`. Check the `Project` line before making changes. Both validators report paths [relative to that directory](./record-validation.md#which-project-gets-checked).
+
+- In `.claude/settings.json`, set the `workbench` marketplace's directory source to `./.workbench` and enable `workbench@workbench`.
+- In `.omp/config.yml`, include `./.workbench` in `extensions`.
+- If `docs search` cannot find `.workbench` or validation reports a stale link or copy, run `workbench project link` there using the pinned release. Antigravity's copy must resolve inside this project. A link to the enclosing checkout's copy fails validation.
+
+Run `workbench project validate` and `workbench records validate` again from that directory.
 
 ## Harness notes
 

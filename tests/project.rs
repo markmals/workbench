@@ -21,5 +21,7 @@ mod init_site;
 mod init_unmergeable;
 #[path = "project/link.rs"]
 mod link;
+#[path = "project/nested.rs"]
+mod nested;
 #[path = "project/validate.rs"]
 mod validate;

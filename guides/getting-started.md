@@ -31,6 +31,8 @@ The commands below assume mise is activated. If it is not, prefix each `workbenc
 
 Work from the root of a Git repository: a new one (`git init`), one made from a holotype template, or an existing project. An existing project, especially one copied from the old Workbench template, has more to move; follow [Adopting Workbench](./adopting-workbench.md) instead.
 
+`workbench project init` always targets the Git top level. If you’re checking a project nested in a larger checkout, [repair the nested project](./adopting-workbench.md#repair-a-nested-project) instead.
+
 Pin Workbench. `mise use` writes the pin to `mise.toml` and installs that release:
 
 ```sh

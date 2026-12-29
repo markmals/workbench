@@ -31,8 +31,7 @@ const CANNOT_PREDICT: &[&str] = &[
 ];
 
 pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
-    let project = invocation.project()?;
-    let root = project.root.as_path();
+    let root = &invocation.repository_root()?;
     let mise = pinned_mise(root)?;
     let site = match invocation.string("site") {
         None => None,

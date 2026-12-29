@@ -10,7 +10,8 @@ use crate::response::RenderText;
 #[derive(Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct Context {
-    /// The project root: the Git top level of the current directory.
+    /// The nearest directory from the current one up to the Git top level whose `mise.toml`
+    /// pins `github:markmals/workbench`, or the Git top level when none does.
     pub project: String,
     /// The checked-out branch, or null when HEAD is detached.
     pub branch: Option<String>,
@@ -57,8 +58,8 @@ pub struct Harnesses {
     pub claude_code: Declaration,
     /// Oh My Pi's declaration of the package in `.omp/config.yml`.
     pub oh_my_pi: Declaration,
-    /// Antigravity's copy of the package in `.agents/plugins/workbench/`, which `workbench
-    /// project link` writes; in Workbench's own repository, a link to `plugin/`.
+    /// Antigravity's copy at `.agents/plugins/workbench/` must resolve inside the project root.
+    /// In Workbench's own repository it links to `plugin/`.
     pub antigravity: Declaration,
     /// `.claude/skills` and `.claude/rules`, through which Claude Code loads the project's own
     /// skills and rules from `.agents/`.
@@ -74,7 +75,7 @@ pub struct ProjectLink {
 
 #[derive(Serialize, JsonSchema)]
 pub struct Beads {
-    /// `.beads` when the project has a Beads workspace, otherwise null.
+    /// `.beads` when the Git checkout has a Beads workspace, otherwise null.
     pub workspace: Option<String>,
     /// The workspace's Dolt remote, which Beads syncs with.
     pub remote: BeadsRemote,

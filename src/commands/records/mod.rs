@@ -21,8 +21,10 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec {
     id: "records.validate",
     path: &["records", "validate"],
     summary: "Check the frontmatter of the project's proposals, policies, decisions, guides, and vision",
-    description: "Checks the records at the project root, the Git top level of the current directory: \
-        `VISION.md` and the Markdown files directly inside `proposals/`, `policies/`, `decisions/`, \
+    description: "Checks only the records of the project selected by `workbench project link`: \
+        the nearest directory from the current one up to the Git top level whose `mise.toml` pins \
+        `github:markmals/workbench`, or the Git top level when none does. Reads `VISION.md` and \
+        the Markdown files directly inside `proposals/`, `policies/`, `decisions/`, \
         and `guides/`. Directory READMEs are indexes and are skipped; absent or empty record \
         directories are allowed; a Markdown file nested deeper is a violation; symlinked files are \
         checked and symlinked directories are not traversed. Each record must have parsable \
@@ -94,7 +96,7 @@ fn count_line(count: usize) -> String {
 
 fn validate_records(invocation: &Invocation) -> Result<Response, Failure> {
     let project = invocation.project()?;
-    let collected = collect::collect(&project.root)?;
+    let collected = collect::collect(project.root())?;
     let mut violations = collected.violations;
     violations.extend(validate::validate(&collected.artifacts));
     let report = ValidationReport {

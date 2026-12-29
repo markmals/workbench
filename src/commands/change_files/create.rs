@@ -2,6 +2,7 @@
 
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
+use std::path::Path;
 
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -11,7 +12,6 @@ use super::change_file;
 use super::knope::{KNOPE_TOML, KnopeConfig, KnopePackage};
 use crate::failure::Failure;
 use crate::invocation::Invocation;
-use crate::project::Project;
 use crate::response::{RenderText, Response};
 
 /// What `change-files create` wrote, or would write.
@@ -60,14 +60,15 @@ impl RenderText for ChangeFileReceipt {
 }
 
 pub fn create(invocation: &Invocation) -> Result<Response, Failure> {
-    let project = invocation.project()?;
-    let config = KnopeConfig::load(&project.root)?.ok_or_else(missing_knope_toml)?;
+    let root = invocation.repository_root()?;
+    let config = KnopeConfig::load(&root)?.ok_or_else(missing_knope_toml)?;
     let package = choose_package(&config, invocation.string("package"))?;
     let change_type = invocation.string("type").expect("type is required");
     check_type(package, &change_type)?;
     let summary = summary(invocation.string("summary").expect("summary is required"))?;
     let path = format!(".changeset/{}.md", change_file::file_stem(&summary));
-    if project.path(&path).symlink_metadata().is_ok() {
+    let full = root.join(&path);
+    if full.symlink_metadata().is_ok() {
         return Err(already_exists(&path));
     }
     let body = invocation.text("body")?;
@@ -75,7 +76,7 @@ pub fn create(invocation: &Invocation) -> Result<Response, Failure> {
 
     let mut receipt = ChangeFileReceipt {
         status: Status::Created,
-        project: project.root.display().to_string(),
+        project: root.display().to_string(),
         path,
         change_type,
         package: package.name.clone(),
@@ -87,7 +88,7 @@ pub fn create(invocation: &Invocation) -> Result<Response, Failure> {
         receipt.content = Some(content);
         receipt.cannot_predict = Some(Vec::new());
     } else {
-        write_new(&project, &receipt.path, &content)?;
+        write_new(&full, &receipt.path, &content)?;
     }
     Ok(Response::new(&receipt))
 }
@@ -156,8 +157,7 @@ fn already_exists(path: &str) -> Failure {
     .suggest("Otherwise pass a --summary that names a different file")
 }
 
-fn write_new(project: &Project, path: &str, content: &str) -> Result<(), Failure> {
-    let full = project.path(path);
+fn write_new(full: &Path, path: &str, content: &str) -> Result<(), Failure> {
     let unwritable = |error: std::io::Error| {
         Failure::precondition(format!("cannot write {path}: {error}"))
             .with_details(json!({ "path": path }))
@@ -168,7 +168,7 @@ fn write_new(project: &Project, path: &str, content: &str) -> Result<(), Failure
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
-        .open(&full)
+        .open(full)
         .map_err(|error| match error.kind() {
             ErrorKind::AlreadyExists => already_exists(path),
             _ => unwritable(error),

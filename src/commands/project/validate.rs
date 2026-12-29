@@ -1,7 +1,5 @@
 //! `workbench project validate`: problems in how the project uses Workbench.
 
-use std::path::Path;
-
 use schemars::JsonSchema;
 use serde::Serialize;
 
@@ -9,6 +7,7 @@ use super::setup::{self, Declaration, DeclarationState, Link, LinkState, PIN_TOO
 use super::vendored::{self, TemplateMatch, VendoredFile};
 use crate::failure::{ErrorCode, Failure};
 use crate::invocation::Invocation;
+use crate::project::Project;
 use crate::response::{RenderText, Response};
 
 /// The project's Workbench setup problems.
@@ -42,12 +41,12 @@ impl RenderText for Validation {
 
 pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
     let project = invocation.project()?;
-    let root = project.root.as_path();
+    let root = project.root();
     let link = setup::read_link(root);
 
-    let mut violations = pin_and_link(root, &link);
-    violations.extend(harness_declarations(root));
-    violations.extend(antigravity_copy(root, &link));
+    let mut violations = pin_and_link(&project, &link);
+    violations.extend(harness_declarations(&project));
+    violations.extend(antigravity_copy(&project, &link));
     violations.extend(
         vendored::find(root, &link)
             .into_iter()
@@ -76,12 +75,12 @@ pub fn run(invocation: &Invocation) -> Result<Response, Failure> {
 }
 
 /// The pin and the link, except in Workbench's own repository, which links its working tree.
-fn pin_and_link(root: &Path, link: &Link) -> Vec<Violation> {
+fn pin_and_link(project: &Project, link: &Link) -> Vec<Violation> {
     if link.working_tree {
         return Vec::new();
     }
     let mut violations = Vec::new();
-    let pin = setup::read_pin(root);
+    let pin = setup::read_pin(project.root());
     match &pin {
         Pin::Pinned { .. } => {}
         Pin::Unpinned => violations.push(violation(
@@ -94,16 +93,15 @@ fn pin_and_link(root: &Path, link: &Link) -> Vec<Violation> {
         )),
         Pin::Unreadable { reason } => violations.push(violation("mise.toml", reason.clone())),
     }
-    let restore = "harnesses load no Workbench content; run `mise install`, which links it to \
-                   the pinned release";
+    let restore = project.link_fix();
     match (link.state, &pin) {
         (LinkState::Missing, _) => {
-            violations.push(violation(".workbench", format!("is missing, so {restore}")));
+            violations.push(violation(".workbench", format!("is missing. {restore}")));
         }
         (LinkState::Dangling, _) => violations.push(violation(
             ".workbench",
             format!(
-                "is dangling: it points at {}, which does not exist, so {restore}",
+                "is dangling: it points at {}, which does not exist. {restore}",
                 link.target.as_deref().unwrap_or("nothing")
             ),
         )),
@@ -111,8 +109,7 @@ fn pin_and_link(root: &Path, link: &Link) -> Vec<Violation> {
             violations.push(violation(
                 ".workbench",
                 format!(
-                    "links Workbench {} but mise.toml pins {version}; run `mise install`, which \
-                     re-links it to the pinned release",
+                    "links Workbench {} but mise.toml pins {version}. {restore}",
                     link.version.as_deref().unwrap_or("of an unknown version"),
                 ),
             ))
@@ -122,53 +119,43 @@ fn pin_and_link(root: &Path, link: &Link) -> Vec<Violation> {
     violations
 }
 
-fn harness_declarations(root: &Path) -> Vec<Violation> {
+fn harness_declarations(project: &Project) -> impl Iterator<Item = Violation> {
+    let root = project.root();
     [
-        ("Claude Code", setup::claude_declaration(root)),
-        ("Oh My Pi", setup::omp_declaration(root)),
+        (setup::claude_declaration(root), setup::NESTED_CLAUDE_FIX),
+        (setup::omp_declaration(root), setup::NESTED_OMP_FIX),
     ]
     .into_iter()
-    .filter_map(|(harness, declaration)| declaration_violation(harness, declaration))
-    .collect()
+    .filter_map(|(declaration, nested_fix)| {
+        let fix = if project.is_nested() {
+            nested_fix
+        } else if declaration.state == DeclarationState::Unreadable {
+            "Fix the file, then run `workbench project init`."
+        } else {
+            "Run `workbench project init` to add the declaration."
+        };
+        declaration_violation(declaration, fix)
+    })
 }
 
-fn declaration_violation(harness: &str, declaration: Declaration) -> Option<Violation> {
-    let detail = declaration.detail.unwrap_or_default();
-    let (problem, fix) = match declaration.state {
-        DeclarationState::Declared => return None,
-        DeclarationState::Missing => (
-            "is missing".to_string(),
-            "`workbench project init` creates it",
-        ),
-        DeclarationState::Incomplete => (detail, "`workbench project init` adds the declaration"),
-        DeclarationState::Unreadable => (detail, "fix it, then run `workbench project init`"),
-    };
-    Some(violation(
-        &declaration.path,
-        format!("{problem}, so {harness} does not load Workbench; {fix}"),
-    ))
+fn declaration_violation(declaration: Declaration, fix: &str) -> Option<Violation> {
+    if declaration.state == DeclarationState::Declared {
+        return None;
+    }
+    let problem = declaration.detail.as_deref().unwrap_or("is missing");
+    Some(violation(&declaration.path, format!("{problem}. {fix}")))
 }
 
-fn antigravity_copy(root: &Path, link: &Link) -> Option<Violation> {
-    let declaration = setup::antigravity_declaration(root);
-    let consequence = match declaration.state {
-        DeclarationState::Declared => return None,
-        DeclarationState::Missing => "is missing, so Antigravity does not load Workbench".into(),
-        _ => format!(
-            "{}, so Antigravity does not load the pinned Workbench",
-            declaration.detail.unwrap_or_default()
-        ),
-    };
+fn antigravity_copy(project: &Project, link: &Link) -> Option<Violation> {
     let fix = if link.working_tree {
-        "run `mise run link`, which links it to `plugin/`"
+        "Run `mise run link`, which links Antigravity's copy to `plugin/`."
+    } else if project.is_nested() {
+        project.link_fix()
     } else {
-        "run `mise install`, whose `postinstall` hook runs `workbench project link`; when the \
-         hook predates Antigravity support, `workbench project init` reports the hook to use"
+        "Run `mise install` to refresh Antigravity's copy. If the `postinstall` hook predates \
+         `workbench project link`, `workbench project init` reports the hook to use."
     };
-    Some(violation(
-        &declaration.path,
-        format!("{consequence}; {fix}"),
-    ))
+    declaration_violation(setup::antigravity_declaration(project.root()), fix)
 }
 
 /// Every vendored file but a template override. Skills and rules carry the collision message.

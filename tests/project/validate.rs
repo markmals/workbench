@@ -118,7 +118,7 @@ fn validate_reports_a_copy_that_resolves_outside_the_repository() {
     std::os::unix::fs::symlink(plugin_dir(), fixture.path(ANTIGRAVITY_COPY)).unwrap();
     assert_eq!(violation_paths(&fixture), [ANTIGRAVITY_COPY]);
     let message = message_for(&fixture, ANTIGRAVITY_COPY);
-    assert!(message.contains("outside the repository"), "{message}");
+    assert!(message.contains("inside the project root"), "{message}");
 }
 
 #[test]
