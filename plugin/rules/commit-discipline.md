@@ -93,6 +93,10 @@ Every pull request adds at least one change file in `.changeset/`, written for t
 
 Pushing the feature branch to `origin` is expected and routine: it creates and updates the pull request that serves as the durable workspace. It starts draft for proposal development and becomes ready after the complete implementation is verified and pushed. Push early and push often.
 
+Wait for the commit to succeed before starting `git push`. Never run them as parallel tool calls. In one shell, join the commands with `&&`.
+
+Before reporting success, check that the destination branch points to the commit you meant to push. For `origin`, set `$branch` to the destination branch name and run `git ls-remote --exit-code --refs origin "refs/heads/$branch"`. If the push URL differs from the fetch URL, query the push URL instead. Compare the first column for that exact ref with the full commit ID. Investigate a failed lookup or a mismatch before pushing again.
+
 Pushing directly to the default branch is prohibited. Work reaches the default branch only by merging its pull request.
 
 Force-pushing, deleting a branch, publishing a release, and merging require explicit human confirmation. Merging happens in phase 5 after human acceptance, not because the agent judges the work acceptable.
